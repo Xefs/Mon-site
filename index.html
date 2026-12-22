@@ -42203,7 +42203,7 @@ b.addEventListener('click',async()=>{
 #legendAuthDialog .lc-cadeau{margin:0 0 12px;padding:10px 14px;border-left:3px solid #ffc02e;background:#2a1f0c;font-weight:700;font-size:13px;line-height:1.4}
 </style>
 <script id="legend-inscription">
-/* Création de compte avec confirmation par e-mail, et cadeau de bienvenue. */
+/* Création de compte (avec ou sans confirmation par e-mail) et cadeau de bienvenue. */
 (()=>{
 const d=document.getElementById('legendAuthDialog'),form=document.getElementById('legendAuthForm');if(!d||!form)return;
 const pw=document.getElementById('legendAuthPassword'),mail=document.getElementById('legendAuthEmail'),envoyer=d.querySelector('[data-auth-submit]'),etat=d.querySelector('[data-auth-status]'),titre=document.getElementById('legendAuthHeading'),intro=document.getElementById('legendAuthIntro');
@@ -42240,6 +42240,8 @@ d.addEventListener('submit',async e=>{
  try{const sb=await window.LegendAuth.client();adresse=mail.value.trim();
   const {data,error}=await sb.auth.signUp({email:adresse,password:pw.value});if(error)throw error;
   if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw {code:'user_already_exists'};
+  /* Sans confirmation par e-mail, Supabase connecte tout de suite. */
+  if(data.session){pw.value='';mode(false);d.close();notify('Compte créé, tu es connecté.');return}
   pw.value=confirme.value='';dire('');form.hidden=true;attente.hidden=false;attente.querySelector('[data-li-mail]').textContent=adresse;titre.textContent='Presque fini';if(intro)intro.textContent='';
  }catch(x){dire(erreur(x),true)}finally{occupe=false;envoyer.disabled=false}
 },true);
