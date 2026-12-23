@@ -44186,3 +44186,8 @@ noelAfterAction=function(b,fighter,imp){noelDuoCheck(b,imp)};
 noelRoundEnd=function(b,imp){noelDuoCheck(b,imp)};
 })();
 </script>
+<script id="legend-booster-fermeture">
+/* Fermer puis rouvrir le booster aussitôt : le signal « fermé » de l'ancien arrivait après la réouverture
+   et annulait la nouvelle ouverture (écran sans aucune carte). On ignore ce signal périmé. */
+window.addEventListener('close',e=>{if(e.target?.id==='packDialog'&&e.target.open)e.stopImmediatePropagation()},true);
+</script>
