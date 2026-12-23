@@ -7048,7 +7048,7 @@ function openingPreviewHTML(){const c=cardById(currentPull[0]);if(!c)return '';r
 function beginPackReview(){packFlow.phase='review';packFlow.index=0;renderPackReview();}
 function updatePackReviewLabels(){const summary=packFlow.phase==='summary';if(summary){$('packTitle').textContent='Ton tirage · les plus rares en premier.';const hidden=currentPull.filter((_,i)=>!packFlow.revealed.has(i)).length;$('revealHint').textContent=hidden?`${hidden} carte${hidden>1?'s':''} mystère${hidden>1?'s':''} : clique dessus pour ${hidden>1?'les révéler':'la révéler'}.`:`Tes ${currentPull.length} cartes sont enregistrées dans ta collection.`;return;}const decoy=packDecoyCard(packFlow.index),c=decoy||cardById(currentPull[packFlow.index]),shown=!!decoy||packFlow.revealed.has(packFlow.index);if(['Mythique','Secret'].includes(c.rarity)&&packFlow.busy&&!reducedMotion()){$('packTitle').textContent='Une énergie se réveille…';$('revealHint').textContent='La rareté se dévoile';if($('packReviewHint'))$('packReviewHint').textContent='Révélation en cours…';return;}$('packTitle').textContent=shown?c.name:packFlow.index===currentPull.length-1?'Le meilleur pour la fin… touche pour révéler':'Carte mystère… touche pour la révéler';$('revealHint').innerHTML=shown?`<span class="review-rarity-chip" data-rarity="${c.rarity}" style="--r:${c.color}">${c.rarity}</span><span>${escapeHTML(c.series)}</span>`:packFlow.index===currentPull.length-1?'<span>La meilleure carte de cette ouverture.</span>':'<span>Une carte attend d’être révélée.</span>';if($('packReviewHint'))$('packReviewHint').textContent=shown?'Touche ou glisse pour continuer':'Touche la carte pour la révéler';}
 let packSummaryOrderKey='',packSummaryOrderMemo=[],packSummaryRenderToken=0;
-function packSummaryOrder(){const key=currentPull.join(',');if(key!==packSummaryOrderKey){const ranks=['Rare','Légendaire','Secret','Nova','Transcendant'],rank=currentPull.map(id=>ranks.indexOf(cardById(id)?.rarity));packSummaryOrderMemo=currentPull.map((_,i)=>i).sort((a,b)=>rank[b]-rank[a]||a-b);packSummaryOrderKey=key;}return packSummaryOrderMemo.slice();}
+function packSummaryOrder(){const key=currentPull.join(',');if(key!==packSummaryOrderKey){const ranks=['Rare','Légendaire','Mythique','Secret','Nova','Transcendant'],rank=currentPull.map(id=>ranks.indexOf(cardById(id)?.rarity));packSummaryOrderMemo=currentPull.map((_,i)=>i).sort((a,b)=>rank[b]-rank[a]||a-b);packSummaryOrderKey=key;}return packSummaryOrderMemo.slice();}
 function renderPackReview(){const dialog=$('packDialog'),summary=packFlow.phase==='summary';if($('openAnotherPack'))$('openAnotherPack').hidden=!summary;if(!summary&&typeof preloadCardArt==='function')preloadCardArt(currentPull.slice(packFlow.index,packFlow.index+3).map(cardById));dialog.classList.remove('staged','tearing');dialog.classList.toggle('even-pull',currentPull.length%2===0);dialog.classList.toggle('review-active',!summary);dialog.classList.toggle('summary-active',summary);$('packStage').classList.add('hidden');$('packReviewControls').hidden=summary;const renderToken=++packSummaryRenderToken;if(summary){
 const list=packSummaryPageIndices(),first=list.length>6?4:list.length;$('packCards').innerHTML=list.slice(0,first).map((i,position)=>pullPresentationHTML(i,position)).join('');const addSummaryChunk=from=>requestAnimationFrame(()=>setTimeout(()=>{if(renderToken!==packSummaryRenderToken||packFlow.phase!=='summary'||!$('packDialog').open)return;const to=Math.min(list.length,from+3);$('packCards').insertAdjacentHTML('beforeend',list.slice(from,to).map((i,k)=>pullPresentationHTML(i,from+k)).join(''));if(to<list.length)addSummaryChunk(to);else if(typeof updatePackPresentation==='function')updatePackPresentation();},0));if(first<list.length)addSummaryChunk(first);}else $('packCards').innerHTML=pullPresentationHTML(packFlow.index);const progressStart=Math.floor(packFlow.index/5)*5;$('packProgress').innerHTML=currentPull.slice(progressStart,progressStart+5).map((_,offset)=>{const i=progressStart+offset;return`<span class="${i===packFlow.index?'current':i<packFlow.index?'seen':''}" ${i===packFlow.index?'aria-current="step"':''}></span>`;}).join('');$('packProgress').setAttribute('aria-label',`Carte ${packFlow.index+1} sur ${currentPull.length}`);if($('packCounter'))$('packCounter').textContent=`${packFlow.index+1} / ${currentPull.length}`;updatePackReviewLabels();renderPackSummaryPager(summary);if(typeof restorePackEnergy==='function')restorePackEnergy();if(!summary)document.querySelector(`[data-reveal="${packFlow.index}"]`)?.focus({preventScroll:true});else{dialog.scrollTop=0;$('returnBoosterTab').focus({preventScroll:true});}}
 function showPackSummary(){packSummaryPage=0;cancelPackReview();currentPull.forEach((id,i)=>{if(!mysteryRarity(cardById(id)))packFlow.revealed.add(i);});packFlow.phase='summary';renderPackReview();}
@@ -10497,7 +10497,7 @@ globalThis.__yuroSkip=0;
 const packVisualTiers={Commun:{color:'#a5b4c9',glyph:'凡',short:'C'},Rare:{color:'#4099ff',glyph:'希',short:'R'},Épique:{color:'#b466ff',glyph:'紫',short:'SR'},Légendaire:{color:'#ffc642',glyph:'伝',short:'SSR'},Mythique:{color:'#db80ff',glyph:'幻',short:'UR'},Secret:{color:'#ff405f',glyph:'秘',short:'LR'},Nova:{color:'#2fe37a',glyph:'新',short:'NV'},Exclusive:{color:'#44edaa',glyph:'極',short:'EX'},Transcendant:{color:'#9eefff',glyph:'神',short:'SC'}};
 function packVisualTier(card){const r=card?.rarity,t=packVisualTiers[r]||packVisualTiers.Commun;return {...t,color:(typeof rarityColors!=='undefined'&&rarityColors[r])||t.color,glyph:(typeof cardRarityKanji!=='undefined'&&cardRarityKanji[r])||t.glyph};}
 const packMysteryTier={color:'#d8b25e',glyph:'運',short:'?'};
-function packSummaryFan(){return packFlow.phase==='summary'&&currentPull.length===5;}
+function packSummaryFan(){return packFlow.phase==='summary'&&currentPull.length>=5&&!packFlow.toutes;}
 function packSummaryFanOrder(){const o=packSummaryOrder();return [o[3],o[1],o[0],o[2],o[4]];}
 let packTileStatsFlow,packTileStatsMemo;
 if(!globalThis.__yuroSkip)try{packTileStatsFlow=null;
@@ -39886,6 +39886,29 @@ setInterval(()=>{if(d.open&&typeof view!=='undefined'&&view!=='home')d.close()},
 window.legendOpenHomeCustom=()=>{if(!d.isConnected)document.body.append(d);if(!d.open)d.show();dessiner()};
 })();
 </script>
+<style id="legend-eventail">
+/* Éventail de fin de booster : la plus rare au centre et la plus grande, puis deux moyennes, puis deux plus petites. */
+@media (min-width:900px){
+ html body #packDialog#packDialog.summary-active.pack-fan #packCards{--w:clamp(150px,min(15vw,27vh),250px)}
+ html body #packDialog#packDialog.pack-fan .pack-fan-slot{--s:1;--lap:-.07}
+ html body #packDialog#packDialog.pack-fan .pack-fan-slot[style*="--abs:2"]{flex-basis:var(--w);width:var(--w);--y:34px}
+ html body #packDialog#packDialog.pack-fan .pack-fan-slot[style*="--abs:1"]{flex-basis:calc(var(--w)*1.2);width:calc(var(--w)*1.2);--y:6px}
+ html body #packDialog#packDialog.pack-fan .pack-fan-slot[style*="--abs:0"]{flex-basis:calc(var(--w)*1.48);width:calc(var(--w)*1.48);--y:-18px}
+}
+#packDialog.pack-fan #packSummaryPager{display:none!important}
+#legendToutes{display:none;order:3;align-self:center;flex:none;margin:0 auto 14px;padding:9px 18px;border-radius:99px;border:1px solid #ffffff40;background:#ffffff10;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer;position:relative;z-index:30}
+#packDialog.summary-active #legendToutes.utile{display:block}
+</style>
+<script id="legend-eventail-js">
+(()=>{
+const d=document.getElementById('packDialog'),cartes=document.getElementById('packCards');if(!d||!cartes)return;
+const b=document.createElement('button');b.type='button';b.id='legendToutes';cartes.after(b);
+const maj=()=>{const utile=typeof packFlow!=='undefined'&&packFlow.phase==='summary'&&currentPull.length>5;b.classList.toggle('utile',utile);if(utile){const t=packFlow.toutes?'✦ Revenir à l’éventail':'Voir les '+currentPull.length+' cartes';if(b.textContent!==t)b.textContent=t}};
+b.onclick=()=>{packFlow.toutes=!packFlow.toutes;packSummaryPage=0;cancelPackReview();renderPackReview();maj()};
+new MutationObserver(maj).observe(cartes,{childList:true});
+new MutationObserver(maj).observe(d,{attributes:true,attributeFilter:['class','open']});
+})();
+</script>
 </body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
 <style id="legend-ichigo-store">#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f18a0,#100f1855),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Store.webp") center/cover no-repeat!important;}#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-snow{display:none!important}</style><script>(()=>{function sync(){const sel=globalThis.legendEventSelection;const active=!!sel&&/ichigo.*blood.*chain/i.test(sel.name);document.querySelectorAll('#viewRoot .nl').forEach(el=>{if(el.hasAttribute('data-legend-ichigo')!==active)el.toggleAttribute('data-legend-ichigo',active);});}new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();</script><style id="legend-ichigo-full-assets">html body #viewRoot .nl[data-legend-ichigo][data-view="lobby"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Menu.png") center/cover no-repeat!important;}
@@ -42212,7 +42235,7 @@ const appliquer=(ssr,lr,secret)=>{window.legendTaux=[ssr,lr,secret];
   w['Légendaire']=parCarte(ssr);w.Secret=parCarte(lr);w.Nova=parCarte(0.1);w.Transcendant=parCarte(secret);
   w.Commun=100-Object.entries(w).reduce((t,[r,v])=>r==='Commun'?t:t+v,0);}
  try{if(view==='boosters')renderBoosters();}catch(e){}};
-appliquer(5,.5,.001);
+appliquer(10,.5,.001);
 (async()=>{try{const c=await window.LegendAuth.client();const{data}=await c.from('legend_booster_rates_v1').select('ssr_par_booster,lr_par_booster,secret_par_booster').maybeSingle();
  if(!data)return;const v=[data.ssr_par_booster,data.lr_par_booster,data.secret_par_booster].map(Number);
  if(v.every(x=>x>=0&&x<=100)&&v[0]+v[1]+v[2]<=100){appliquer(...v);window.legendTauxServeur=v;}}catch(e){}})();
@@ -42339,7 +42362,7 @@ html body #viewRoot .nlsb-item{opacity:1!important}
 (()=>{
 window.legendCristal='data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZmY4YTlhJy8+PHN0b3Agb2Zmc2V0PScuNScgc3RvcC1jb2xvcj0nI2ZmMWY0NScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzhjMDAxYycvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9J3VybCgjZyknIHN0cm9rZT0nI2ZmZDBkNicgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJyBkPSdNMzIgMyA1MCAxOSA0NiA0NSAzMiA2MSAxOCA0NSAxNCAxOXonLz48cGF0aCBmaWxsPScjZmZmZmZmJyBmaWxsLW9wYWNpdHk9Jy40NScgZD0nTTMyIDMgMjQgMjEgMTQgMTl6Jy8+PHBhdGggZmlsbD0nI2ZmZmZmZicgZmlsbC1vcGFjaXR5PScuMjInIGQ9J00yNCAyMWgxNkwzMiA2MXonLz48cGF0aCBmaWxsPSdub25lJyBzdHJva2U9JyNmZmUzZTcnIHN0cm9rZS1vcGFjaXR5PScuNycgc3Ryb2tlLXdpZHRoPScxLjQnIGQ9J00xNCAxOSAyNCAyMSAzMiAzIDQwIDIxIDUwIDE5TTI0IDIxIDMyIDYxIDQwIDIxTTI0IDIxaDE2Jy8+PC9zdmc+';
 /* Boosters d'événement : mêmes chances par booster que l'onglet Booster. */
-noelBoosterOdds=function(){return averageRarityRates('multivers').map(x=>[x.rarity,x.chance*100]);const[s,l,sc]=window.legendTaux||[5,.5,.001],p=v=>100*(1-Math.pow(1-v/100,1/5)),a=p(s),b=p(l),d=p(sc);
+noelBoosterOdds=function(){return averageRarityRates('multivers').map(x=>[x.rarity,x.chance*100]);const[s,l,sc]=window.legendTaux||[10,.5,.001],p=v=>100*(1-Math.pow(1-v/100,1/5)),a=p(s),b=p(l),d=p(sc);
  return[['Rare',100-a-b-d],['Légendaire',a],['Secret',b],['Transcendant',d]];};
 /* Boss : une seule carte, et il faut au moins 3 cartes LR (ou SC) pour en venir à bout. */
 const forts=()=>storyAvailableTeam().filter(x=>x.rarity==='Secret'||x.rarity==='Transcendant'||x.rarity==='Nova').length;
