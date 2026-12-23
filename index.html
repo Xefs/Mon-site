@@ -43079,7 +43079,7 @@ for(let i=questOneTime.length-1;i>=0;i--){const q=questOneTime[i];
  q.ki=(q.ki||0)+100*((q.boosters||0)+(q.eclipse||0))+(q.card?1000:0);delete q.boosters;delete q.eclipse;delete q.card;}
 const jours=[...new Set(questOneTime.filter(q=>q.track==='guide').map(q=>q.day))].sort((a,b)=>a-b);
 for(const q of questOneTime)if(q.track==='guide')q.day=jours.indexOf(q.day)+1;
-/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 8. — */
+/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 1. — */
 const noelBase=noelState;
 noelState=function(){const n=noelBase.apply(this,arguments);
  if(!Number.isFinite(n.cr))n.cr=0;
@@ -43094,7 +43094,7 @@ noelState=function(){let n=noelEvt.apply(this,arguments);
  const lot=()=>n.ev[cle()]||(n.ev[cle()]={w:0});
  for(const k of PAR_EVT){delete n[k];Object.defineProperty(n,k,{configurable:true,enumerable:false,get:()=>lot()[k],set:v=>{lot()[k]=v}})}
  return noelEvt.apply(this,arguments);};
-for(const l of NOEL.levels){l.flakes=l.boss?8:10;l.replay=l.boss?8:0;delete l.cg;}
+for(const l of NOEL.levels){l.flakes=l.boss?1:10;l.replay=l.boss?1:0;delete l.cg;}
 NOEL.quests.forEach(q=>{q.flakes=q.per==='w'?60:30;q.cg=0;});
 /* — Story : plus d’objets, seulement des flammes. — */
 ECO.storyKi[1]=.5;ECO.storyKi[2]=.75;
