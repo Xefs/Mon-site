@@ -43709,20 +43709,40 @@ b.onclick=()=>{try{const r=tout();notify(r.count+' récompense'+(r.count>1?'s':'
 setInterval(maj,1000);
 })();
 </script>
+<style id="legend-css-tirages">
+html body .big-pulls .pull-track{padding:34px 26px!important;gap:44px!important}
+html body .pull-item.pv2.lg-tirage{flex:0 0 190px!important;overflow:visible!important;animation:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:26px}
+html body .pull-item.lg-tirage .lg-tc{position:relative!important;width:190px!important;height:281px!important;min-height:0!important;max-width:none!important;margin:0!important}
+html body .pull-item.lg-tirage .pv2-player{position:relative;z-index:2147483006}
+</style>
 <script id="legend-gros-tirages">
 /* Gros tirages : les cartes LR et secrètes de tous les comptes, notées par la sauvegarde en ligne. */
 (()=>{
 refreshPullFeed=async function(){
  if(feedBusy)return;feedBusy=true;
- try{const sb=await window.LegendAuth.client(),{data,error}=await sb.rpc('legend_gros_tirages_v1');if(error)throw error;
+ try{const sb=await window.LegendAuth.client();let{data,error}=await sb.rpc('legend_gros_tirages_v2');
+  if(error)({data,error}=await sb.rpc('legend_gros_tirages_v1'));if(error)throw error;
   livePulls=(data||[]).map(l=>{const c=/^\d+$/.test(l.card_ref)?cards.find(x=>x.id===Number(l.card_ref)):cards.find(x=>x.catalogKey===l.card_ref);
-   return c&&{name:c.name,anime:c.series,image:c.image,rarity:c.rarity,player_name:l.player_name||'Joueur',created_at:Date.parse(l.created_at)}}).filter(Boolean);
+   return c&&{card:c,name:c.name,anime:c.series,image:c.image,rarity:c.rarity,player_name:l.player_name||'Joueur',player_avatar:l.player_avatar||'',created_at:Date.parse(l.created_at)}}).filter(Boolean);
   feedState='ready';
  }catch(e){console.warn('[tirages]',e);feedState='error'}
  finally{feedBusy=false}
- const vide=pullCardsHTML();document.querySelectorAll('.big-pulls').forEach(z=>{
-  const liste=z.querySelector('.pull-list,.pull-track,.pull-rail')||z.querySelector('.pull-item,.pull-empty')?.parentElement;if(liste&&liste.innerHTML!==vide)liste.innerHTML=vide;});
+ dessiner();
 };
+/* La vraie carte du jeu (contour et animations compris), avec la photo et le nom du joueur. */
+pullCardsHTML=function(){
+ if(!livePulls.length)return '<div class="pull-empty"><strong>'+(feedState==='loading'?'Chargement des tirages…':'Les grandes découvertes arrivent ici.')+'</strong><p>Les cartes Nova, LR et secrètes obtenues en booster apparaissent ici pour tous les joueurs.</p></div>';
+ return livePulls.slice(0,10).map(p=>'<article class="pull-item pv2 lg-tirage" style="--r:'+(rarityColors[p.rarity]||'#ddd')+'"><div class="lg-tc collectible-card anime-card-frame portrait-card shiny-v">'+cardFrontHTML(p.card)+'</div><div class="pull-player pv2-player">'+yuroAvatarHTML(p.player_name,p.player_avatar)+'<div><b>'+escapeHTML(p.player_name)+'</b><small>'+pullAge(p.created_at)+'</small></div></div></article>').join('');
+};
+/* On ne redessine que si la liste change : les animations des cartes ne repartent pas de zéro. */
+function dessiner(){
+ const cle=feedState+livePulls.slice(0,10).map(p=>p.card.id+':'+p.created_at+':'+p.player_name+':'+p.player_avatar.length).join();
+ document.querySelectorAll('.big-pulls').forEach(z=>{
+  const liste=z.querySelector('.pull-list,.pull-track,.pull-rail')||z.querySelector('.pull-item,.pull-empty')?.parentElement;if(!liste)return;
+  if(liste.dataset.lgCle!==cle){liste.innerHTML=pullCardsHTML();liste.dataset.lgCle=cle}
+  else liste.querySelectorAll('.pv2-player small').forEach((e,i)=>{const t=livePulls[i]&&pullAge(livePulls[i].created_at);if(t&&e.textContent!==t)e.textContent=t});
+ });
+}
 const textes=()=>document.querySelectorAll('.big-pulls').forEach(z=>{
  const w=document.createTreeWalker(z,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){
   const t=n.nodeValue.replace(/Légendaires, mythiques et secrets/i,'Nova, LR et secrètes').replace('Joueurs anonymes · tirages vérifiés par le serveur.','Les derniers tirages des joueurs, enregistrés sur leur compte.').replace(/Les cartes SSR, UR, LR et Transcendantes obtenues en booster/,'Les cartes Nova, LR et secrètes obtenues en booster');
