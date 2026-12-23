@@ -39962,7 +39962,7 @@ html body #packDialog.pack-fan .lg-face>.card-face,html body #packDialog.pack-fa
 if(!window.caches||!/^https?:$/.test(location.protocol))return;
 const NOM='legend-animations-v1',CHOIX='legend-animations-tout';
 const pretes=new Map(),enCours=new Map(),echecs=new Map();
-let plein=false,tout=localStorage.getItem(CHOIX)==='1';
+let plein=false,tout=false;
 const ouvert=caches.open(NOM);
 async function depuisCache(url){
  if(pretes.has(url))return pretes.get(url);
@@ -40015,7 +40015,7 @@ function afficher(){
 window.LegendVideos={obtenir,src,etat:()=>({pretes:pretes.size,enCours:enCours.size,voulues:voulues().length,plein,tout})};
 (async()=>{
  try{for(const q of await(await ouvert).keys())await depuisCache(q.url)}catch(e){}
- document.body.append(boite);setInterval(afficher,1000);ouvrier();ouvrier();
+ ouvrier();ouvrier();
 })();
 })();
 </script>
@@ -40670,7 +40670,7 @@ function essai(depart){
  d.querySelector('.lg-x').onclick=()=>d.close();d.onclose=()=>d.remove();
  document.body.append(d);voir();d.showModal();
 }
-const b=document.createElement('button');b.id='lgHaloBtn';b.type='button';b.textContent='Voir les 12 cartes événement';b.onclick=()=>essai(0);document.body.append(b);
+
 window.LegendHalo={essai,etat:()=>({ok:!!gl,cadres:cadres.size})};
 })();
 </script>
@@ -40684,6 +40684,117 @@ html body #packDialog :is(.reveal-front,#lgz#lgz):has(canvas:is(.lg-petale,.lg-n
 html body .lrb-nv:is(.lrb-scene,.lrb-under){filter:hue-rotate(135deg) saturate(1.15)}
 html body .lrb-sc:is(.lrb-scene,.lrb-under){filter:grayscale(1) brightness(1.3)}
 </style>
+<script id="legend-evo-aura">
+(()=>{
+/* Ascension : contour des cartes évoluées.
+   ids : carte -> couleurs relevées sur son illustration (principale, accent). */
+const AMB={
+ 900001:{a:[.5,.28,1],b:[1,.78,.2]},    /* Mayuri : indigo et or */
+ 900002:{a:[.28,.5,1],b:[1,.74,.22]},   /* Vegeto : bleu et or */
+ 900003:{a:[.78,.1,.42],b:[.22,.92,.45]}, /* Pételgeuse : grenat et vert */
+ 900004:{a:[.3,.82,.6],b:[1,.62,.8]},   /* Sylphiette : vert tendre et rose */
+ 900005:{a:[.08,.85,.4],b:[.9,1,.5]},   /* Yuno : émeraude et or pâle */
+ 900006:{a:[.55,.28,.82],b:[1,.38,.1]}, /* Amin : crépuscule violet et braise */
+ 900007:{a:[.62,.6,1],b:[1,.18,.24]},   /* Klaus : blanc lavande et rouge */
+ 900008:{a:[1,.4,.07],b:[.3,.42,1]},    /* Sanji : feu orange et bleu */
+ 900009:{a:[1,.09,.12],b:[.12,.72,.75]},/* Guy Crimson : écarlate et sarcelle */
+ 900010:{a:[.07,.24,1],b:[1,.14,.62]}   /* Akaza : bleu profond et magenta */
+};
+const L=400,H=520,cadres=new Set();let boucle=0,dernier=0,tourniquet=0,gl,src,U={};
+const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const fs=`precision highp float;uniform float t,E;uniform vec3 ca,cb;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v*1.06;}
+void main(){
+vec2 s=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E);
+vec2 p=(s-vec2(200.,260.))*.75+vec2(150.,190.),v=p-vec2(150.,190.);
+vec2 q0=abs(v)-vec2(75.,111.)+10.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-10.,o=max(d,0.);
+if(d<-20.){gl_FragColor=vec4(0.);return;}
+vec2 w=vec2(fb(vec2(p.x*.03,p.y*.012+t*.7)),fb(vec2(p.x*.05+7.,p.y*.02+t*1.1)));
+float x=abs(v.x)+(w.x-.5)*36.;
+float f1=pow(1.-abs(2.*fb(vec2(x*.075,p.y*.01+t*.9)+w*1.3)-1.),10.);
+float f2=pow(1.-abs(2.*fb(vec2(x*.14+4.,p.y*.015+t*1.5)+w)-1.),14.);
+float pres=exp(-o/22.);
+float conv=smoothstep(130.,60.,p.y)*exp(-abs(v.x)/50.);
+float I=(f1*.85+f2*.45)*pres*(.55+.5*smoothstep(380.,100.,p.y))+exp(-o/12.)*.4+conv*(f1+.3)*.45;
+float or_=smoothstep(.5,.72,fb(vec2(x*.05+11.,p.y*.012+t*.6)));
+vec3 teinte=mix(ca,cb,or_*smoothstep(.22,.75,I));
+vec3 lum=teinte*I+vec3(.92,.96,1.)*pow(I,3.)*.3;
+float eclat=exp(-length((p-vec2(150.,77.))*vec2(1.,2.3))/19.);
+lum+=mix(ca,vec3(1.),.7)*eclat*(.6+.18*sin(t*2.4));
+float u=fract(t*.24),y=320.-u*270.;
+lum+=mix(ca,vec3(1.),.45)*exp(-abs(p.y-y+(w.y-.5)*14.)/3.)*exp(-o/28.)*(1.-u)*.75;
+vec2 g=vec2(p.x/11.,(p.y+t*52.)/34.);float e=h(floor(g));
+lum+=mix(cb,vec3(1.),.4)*step(.93,e)*smoothstep(.3,0.,length((fract(g)-.5)*vec2(1.,.55)))*exp(-o/40.);
+vec3 c=1.-exp(-lum*1.2);
+/* le bord de la carte se dissout dans la lumière */
+float ligne=d+(fb(p*.09+vec2(0.,t*1.2))-.5)*7.;
+c=max(c,mix(ca,vec3(1.),.35)*exp(-abs(ligne+1.)/3.4)*.95);
+c*=smoothstep(-13.,-2.,d);
+float bords=smoothstep(0.,34.,s.x)*smoothstep(400.,366.,s.x)*smoothstep(0.,34.,s.y)*smoothstep(520.,486.,s.y);
+c*=bords;
+gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
+function init(){
+ if(gl!==undefined)return gl;
+ src=document.createElement('canvas');src.width=480;src.height=624;
+ gl=src.getContext('webgl',{premultipliedAlpha:true});
+ if(!gl)return gl=null;
+ const P=gl.createProgram();
+ for(const[type,code]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('evo',gl.getShaderInfoLog(o));return gl=null}gl.attachShader(P,o)}
+ gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['t','E','ca','cb'])U[n]=gl.getUniformLocation(P,n);
+ return gl;
+}
+const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r.width:0};
+function peindre(o,E,ms){
+ const w=Math.round(L*E),ht=Math.round(H*E),A=AMB[o.id];
+ gl.viewport(0,0,w,ht);gl.uniform1f(U.E,E);gl.uniform1f(U.t,ms/1000%600);gl.uniform3fv(U.ca,A.a);gl.uniform3fv(U.cb,A.b);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
+ o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
+}
+function tour(ms){
+ boucle=0;
+ for(const o of cadres)if(!o.c.isConnected)cadres.delete(o);
+ if(!cadres.size)return;
+ if(ms-dernier>32&&!document.hidden){
+  dernier=ms;
+  /* les grandes cartes à chaque image, les petites à tour de rôle */
+  const grands=[],petits=[];
+  for(const o of cadres){const l=visible(o.carte);if(l)(l>240?grands:petits).push(o)}
+  for(const o of grands)peindre(o,1.2,ms);
+  const n=Math.min(petits.length,grands.length?2:5);
+  for(let i=0;i<n;i++)peindre(petits[(tourniquet+i)%petits.length],.6,ms);
+  tourniquet+=n;
+ }
+ boucle=requestAnimationFrame(tour);
+}
+let par=null,taille=-1;
+function carteDe(img){
+ if(typeof cards==='undefined')return null;
+ if(!par||taille!==cards.length){taille=cards.length;par=new Map(cards.filter(c=>AMB[c.id]).map(c=>[c.image,c.id]))}
+ return par.get(img.getAttribute('src'));
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte||carte.querySelector(':scope>canvas.lg-evo'))return;
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]');const id=img&&carteDe(img);
+ if(!id||!init())return;
+ carte.querySelector(':scope>canvas.lg-petale')?.remove();
+ /* la classe lg-halo reprend les réglages de cadre des auras événement */
+ const c=document.createElement('canvas');c.className='lg-halo lg-evo';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
+ cadres.add({c,x:c.getContext('2d'),carte,id});
+ if(!boucle)boucle=requestAnimationFrame(tour);
+}
+const SEL='.tcg-card-border';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+scan(document.documentElement);
+window.LegendEvo={etat:()=>({ok:!!gl,cadres:cadres.size})};
+})();
+</script>
 </body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
 <style id="legend-ichigo-store">#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f18a0,#100f1855),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Store.webp") center/cover no-repeat!important;}#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-snow{display:none!important}</style><script>(()=>{function sync(){const sel=globalThis.legendEventSelection;const active=!!sel&&/ichigo.*blood.*chain/i.test(sel.name);document.querySelectorAll('#viewRoot .nl').forEach(el=>{if(el.hasAttribute('data-legend-ichigo')!==active)el.toggleAttribute('data-legend-ichigo',active);});}new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();</script><style id="legend-ichigo-full-assets">html body #viewRoot .nl[data-legend-ichigo][data-view="lobby"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Menu.png") center/cover no-repeat!important;}
@@ -41994,14 +42105,15 @@ const hasard=l=>l.splice(Math.floor(Math.random()*l.length),1)[0];
 function page(){
  const lr=cards.filter(c=>c.rarity==='Secret'&&c.image&&!c.enemyOnly&&!c.videoUrl&&!String(c.catalogKey||'').startsWith('legend_evo_'));
  const sc=cards.filter(c=>c.legendSecret&&c.videoUrl);
- const gauche=hasard(lr),milieu=hasard(sc),droite=hasard(lr);
+ const nova=cards.filter(c=>c.rarity==='Nova'&&c.image&&!c.enemyOnly);
+ const gauche=hasard(nova),milieu=hasard(sc),droite=hasard(lr);
  const carte=(c,code,coul,x,y,r,video)=>c?`<button type="button" class="${video?'is-sc':''}" data-lb-card="${c.id}" aria-label="${escapeHTML(c.name)}, ${code}" style="--c:${coul};--x:${x};--y:${y};--r:${r}"><span class="card-open collectible-card portrait-card anime-card-frame shiny-v legend-vraie" style="--r:${c.color}">${video?cardFrontHTML(c).replace(/<img[^>]*data-card-art[^>]*>/,()=>`<video class="lb-video" muted loop autoplay playsinline poster="${escapeHTML(c.image||'')}" src="${escapeHTML(window.LegendVideos?.src(c.videoUrl)||c.videoUrl)}"></video>`):cardFrontHTML(c)}</span></button>`:'';
  const bande=['OUVRIR','COMBATTRE','COLLECTIONNER','ÉVEILLER','ÉCHANGER','ADMIRER'];
  return `<div class="u10 u31 lb">
  <section class="u10-hero u31-hero">
   <div class="u10-bg" aria-hidden="true"><i class="u10-rays"></i><i class="u10-grid"></i><i class="u10-burst"></i><i class="u10-slash"></i></div>
   <button class="u10-close" data-close="updateLogDialog" aria-label="Fermer">×</button>
-  <div class="lb-fan">${carte(gauche,'LR','#ff5a5f','-128px','22px','-15deg')}${carte(milieu,'✦ ANIMÉE','#f5ce65','0px','-8px','0deg',true)}${carte(droite,'LR','#ff5a5f','128px','22px','15deg')}</div>
+  <div class="lb-fan">${carte(gauche,'NV','#2fe37a','-128px','22px','-15deg')}${carte(milieu,'✦ ANIMÉE','#f5ce65','0px','-8px','0deg',true)}${carte(droite,'LR','#ff5a5f','128px','22px','15deg')}</div>
   <div class="u10-copy">
    <p class="u10-meta"><span class="u10-chip">Bêta</span><span>Saison 1 · Décembre</span></p>
    <h2 class="u10-title" data-no-i18n><span class="lb-h1">La bêta de</span>${logo()}</h2>
@@ -42079,7 +42191,7 @@ const parNom={};
 LISTE.forEach(([nom,serie,image],i)=>{
  const cle='legend_event_'+nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
  const c={...modele,id:910001+i,catalogKey:cle,key:'key:'+cle,name:nom,series:serie,image,legendEvent:nom};
- delete c.videoUrl;delete c.legendSecret;delete c.anilistCharacterId;
+ delete c.videoUrl;delete c.legendSecret;delete c.anilistCharacterId;delete c.nativeName;
  cards.push(c);parNom[nom]=c;
 });
 if(state.qty&&!Array.isArray(state.qty))state.qty=Object.assign([],state.qty);
@@ -43042,7 +43154,7 @@ function adapter(){
  let n=0;
  for(const l of NOEL.levels){
   const maj={series:sel.anime};
-  if(l.boss){maj.foes=[vedette.id];maj.duo=maj.kit=undefined;maj.fixHp=6000;maj.fixAtk=130;maj.title=maj.name=sel.name;}
+  if(l.boss){maj.foes=[vedette.id];maj.duo=maj.kit=undefined;maj.fixHp=3000;maj.fixAtk=80;maj.title=maj.name=sel.name;}
   else maj.foes=[0,1,2].map(()=>{const i=n++;return univers[univers.length>=total?Math.floor(i*univers.length/total):i%univers.length].id;});
   Object.assign(l,maj);const copie=D.levels.find(x=>x.id===l.id);if(copie)Object.assign(copie,maj);
  }
@@ -43901,3 +44013,66 @@ html body .anime-card-frame:has(>.legend-event-innerfx[data-le-key="ichigo_blood
 html body .anime-card-frame:has(>.legend-event-innerfx[data-le-key="golden_freezer"]){--le-event-glow:#ffcc22;--le-event-color:#f7b500}
 html body .anime-card-frame:has(>.legend-event-innerfx)>.tcg-card-border::before,html body .anime-card-frame:has(>.legend-event-innerfx)>.tcg-card-border::after{display:none!important;content:none!important}
 </style>
+<script id="legend-sans-booster-test">
+/* Menu « Booster test » retiré de la page (les modules qui s'y branchent au chargement restent intacts). */
+document.getElementById('legendTestOpen')?.remove();document.getElementById('legendTestMenu')?.remove();
+</script>
+<script id="legend-boss-evenement">
+/* Boss d'événement : avec au moins 3 cartes LR, ses PV et son attaque suivent la force de l'équipe (3000 et 80 au plus). */
+(()=>{
+const lancer=startNoelBattle;
+startNoelBattle=function(){
+ const ok=lancer.apply(this,arguments),b=state.story.battle;
+ if(ok&&b&&globalThis.legendEventSelection&&noelLevel(b.level)?.boss&&storyAvailableTeam().filter(x=>x.rarity==='Secret'||x.rarity==='Nova'||x.rarity==='Transcendant').length>=3){
+  const e=b.enemies[0],somme=k=>b.players.reduce((t,u)=>t+u[k],0);
+  e.hp=e.maxHp=Math.min(e.maxHp,Math.max(300,Math.round(somme('attack')*6)));
+  e.attack=Math.min(e.attack,Math.max(10,Math.round(somme('maxHp')/b.players.length*.08)));
+  save();try{if(view==='combat')renderCombat()}catch{}
+ }
+ return ok;
+};
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
+<style id="legend-css-signature">
+/* la signature remplace le nom imprimé */
+html body :is(.anime-card-frame,#lgz#lgz):has(>.lg-sign) .cf3-rule.cf3-rule:not(#lgz#lgz#lgz){display:none!important}
+html body :is(.anime-card-frame,#lgz#lgz):has(>.lg-sign) :is(.cf3-cap,.cf3-row,.cf3-series,#lgz#lgz#lgz)::before,html body :is(.anime-card-frame,#lgz#lgz):has(>.lg-sign) :is(.cf3-cap,.cf3-row,.cf3-series,#lgz#lgz#lgz)::after{display:none!important}
+html body :is(.anime-card-frame,#lgz#lgz):has(>.lg-sign) .tcg-card-name.tcg-card-name:not(#lgz#lgz#lgz){display:none!important}
+.lg-sign{position:absolute!important;inset:0!important;container-type:inline-size;pointer-events:none;z-index:2147483005;overflow:visible}
+.lg-sign>span{position:absolute;right:3%;bottom:13%;transform:rotate(-9deg);filter:drop-shadow(0 0 1px #2a1400) drop-shadow(0 0 1px #2a1400) drop-shadow(0 2px 3px #000d) drop-shadow(0 0 7px #ffb52e99)}
+.lg-sign i{display:block;position:relative;font-style:normal;animation:lgEcrit 6.4s linear infinite!important}
+.lg-sign b{display:block;white-space:nowrap;font:400 var(--t)/1.15 'Great Vibes','Segoe Script',cursive;letter-spacing:0;text-transform:none;padding:.12em .3em .2em;color:transparent;
+ background:linear-gradient(105deg,#a86f12 0%,#f7c948 18%,#fff6cf 28%,#fff 33%,#ffe082 40%,#d99a1e 55%,#ffd75e 72%,#fffdf0 82%,#c8891a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:lgOr 2.6s linear infinite!important}
+.lg-sign u{position:absolute;top:52%;left:0;width:3.4cqw;height:3.4cqw;margin:-1.7cqw;border-radius:50%;text-decoration:none;background:radial-gradient(circle,#fff 0 18%,#ffe9a0 35%,#ffb52e00 70%);animation:lgPlume 6.4s linear infinite!important}
+@keyframes lgOr{from{background-position:100% 0}to{background-position:-150% 0}}
+/* écrit, reste, s'efface, puis recommence */
+@keyframes lgEcrit{0%{clip-path:inset(-40% 100% -40% -10%)}46%,74%{clip-path:inset(-40% -10% -40% -10%)}93%,100%{clip-path:inset(-40% -10% -40% 100%)}}
+@keyframes lgPlume{0%{left:2%;opacity:0;transform:translateY(0)}3%{opacity:1}8%,24%,40%{transform:translateY(-35%)}16%,32%{transform:translateY(30%)}46%{left:100%;opacity:1}50%,100%{left:100%;opacity:0}}
+
+</style>
+<script id="legend-signature">
+(()=>{
+/* Signature dorée des cartes d'événement : le nom du personnage, écrit puis effacé en boucle. */
+const COURT={'Ichigo Blood Chain':'Ichigo','Goku SSJ3':'Goku','Gohan SSJ2':'Gohan','Golden Freezer':'Freezer','Rem Démon':'Rem'};
+let par=null,taille=-1;
+function nomDe(img){
+ if(typeof cards==='undefined')return null;
+ if(!par||taille!==cards.length){taille=cards.length;par=new Map(cards.filter(c=>c.legendEvent&&c.image).map(c=>[c.image,COURT[c.name]||c.name]))}
+ return par.get(img.getAttribute('src'));
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte)return;
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]'),nom=img&&nomDe(img),deja=carte.querySelector(':scope>.lg-sign');
+ if(!nom){deja?.remove();return}
+ if(deja?.dataset.nom===nom)return;deja?.remove();
+ const s=document.createElement('div');s.className='lg-sign';s.dataset.nom=nom;s.setAttribute('aria-hidden','true');
+ s.innerHTML='<span style="--t:'+Math.min(21,118/Math.max(4,nom.length)).toFixed(1)+'cqw"><i><b></b></i><u></u></span>';
+ s.querySelector('b').textContent=nom;carte.append(s);
+}
+const SEL='.tcg-card-border';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>{if(r.type==='attributes'){const b=r.target.closest('.anime-card-frame')?.querySelector(':scope>.tcg-card-border');if(b)poser(b)}else r.addedNodes.forEach(scan)})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+scan(document.documentElement);
+})();
+</script>
