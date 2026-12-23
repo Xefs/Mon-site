@@ -42211,7 +42211,7 @@ const garder=()=>{try{const m={};for(const c of Object.values(parNom))if(state.q
 const sauver=save;save=function(){const r=sauver.apply(this,arguments);garder();return r;};
 const vedette=()=>parNom[globalThis.legendEventSelection?.name];
 /* Chance de tirer la carte vedette, à chaque carte d’un booster de son événement. La valeur en ligne fait foi. */
-const TAUX=0.0005,taux={};
+const TAUX=0.00005,taux={};
 const chance=c=>taux[c.catalogKey]??TAUX;
 globalThis.legendEventPick=()=>{const v=vedette();return v&&Math.random()<chance(v)?v:null;};
 (async()=>{try{const sb=await window.LegendAuth.client(),{data}=await sb.from('legend_event_cards_v1').select('card_id,drop_rate');for(const l of data||[])taux[l.card_id]=Number(l.drop_rate);}catch{}})();
@@ -42538,7 +42538,7 @@ const menu=document.getElementById('legendTestMenu'),open=document.getElementByI
 const badge=document.createElement('div');badge.id='legendGodBadge';badge.textContent='GODPACK';pack.append(badge);
 function intro(suite){suite()}
 /* Godpack : 10 cartes au moins SSR, 2 LR garanties ; sur chacune des 8 autres, 1 % de LR et 0,2 % de secrète. */
-let chance=.05,servi=0;
+let chance=.007,servi=0;
 const BOOSTERS=['multivers','shonen','shojo','isekai'];
 function composer(pool){
  const pris=new Set(),tire=r=>{const tous=pool.filter(c=>c.rarity===r),l=tous.filter(c=>!pris.has(c.id)),s=l.length?l:tous,c=s[Math.floor(Math.random()*s.length)];if(c)pris.add(c.id);return c};
@@ -43060,7 +43060,7 @@ for(let i=questOneTime.length-1;i>=0;i--){const q=questOneTime[i];
  q.ki=(q.ki||0)+100*((q.boosters||0)+(q.eclipse||0))+(q.card?1000:0);delete q.boosters;delete q.eclipse;delete q.card;}
 const jours=[...new Set(questOneTime.filter(q=>q.track==='guide').map(q=>q.day))].sort((a,b)=>a-b);
 for(const q of questOneTime)if(q.track==='guide')q.day=jours.indexOf(q.day)+1;
-/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 15. — */
+/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 8. — */
 const noelBase=noelState;
 noelState=function(){const n=noelBase.apply(this,arguments);
  if(!Number.isFinite(n.cr))n.cr=0;
@@ -43075,7 +43075,7 @@ noelState=function(){let n=noelEvt.apply(this,arguments);
  const lot=()=>n.ev[cle()]||(n.ev[cle()]={w:0});
  for(const k of PAR_EVT){delete n[k];Object.defineProperty(n,k,{configurable:true,enumerable:false,get:()=>lot()[k],set:v=>{lot()[k]=v}})}
  return noelEvt.apply(this,arguments);};
-for(const l of NOEL.levels){l.flakes=l.boss?15:10;l.replay=l.boss?15:0;delete l.cg;}
+for(const l of NOEL.levels){l.flakes=l.boss?8:10;l.replay=l.boss?8:0;delete l.cg;}
 NOEL.quests.forEach(q=>{q.flakes=q.per==='w'?60:30;q.cg=0;});
 /* — Story : plus d’objets, seulement des flammes. — */
 ECO.storyKi[1]=.5;ECO.storyKi[2]=.75;
@@ -43123,10 +43123,11 @@ const IDS=['multivers','shonen','shojo','isekai'];
 const parCarte=p=>100*(1-Math.pow(1-p/100,1/5));
 const appliquer=(ssr,lr,secret)=>{window.legendTaux=[ssr,lr,secret];
  for(const p of packs){if(!IDS.includes(p.id))continue;const w=p.weights;
-  w['Légendaire']=parCarte(ssr);w.Secret=parCarte(lr);w.Nova=parCarte(0.1);w.Transcendant=parCarte(secret);
+  if(p.id==='multivers')p.price=200;
+  w['Légendaire']=parCarte(ssr);w.Secret=parCarte(lr);w.Nova=parCarte(0.01);w.Transcendant=parCarte(secret);
   w.Commun=100-Object.entries(w).reduce((t,[r,v])=>r==='Commun'?t:t+v,0);}
  try{if(view==='boosters')renderBoosters();}catch(e){}};
-appliquer(10,.5,.001);
+appliquer(10,.1,.001);
 (async()=>{try{const c=await window.LegendAuth.client();const{data}=await c.from('legend_booster_rates_v1').select('ssr_par_booster,lr_par_booster,secret_par_booster').maybeSingle();
  if(!data)return;const v=[data.ssr_par_booster,data.lr_par_booster,data.secret_par_booster].map(Number);
  if(v.every(x=>x>=0&&x<=100)&&v[0]+v[1]+v[2]<=100){appliquer(...v);window.legendTauxServeur=v;}}catch(e){}})();
