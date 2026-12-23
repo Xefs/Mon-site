@@ -1883,7 +1883,7 @@ const CARD_ROLE_2911=[ [/^muzan(kibutsuji)?$/,'stunner'],[/^shanks$/,'stunner'],
 function teamCategoryClash(team){const seen={};for(const c of team||[]){const k=techniqueCategory(c);if(!k)continue;if(seen[k])return {category:k,label:TECH_CATEGORIES[k].label,names:[seen[k].name,c.name]};seen[k]=c;}return null;}
 function teamCategoryError(team){const x=teamCategoryClash(team);return x?`Une seule carte « ${x.label} » par équipe : ${x.names[0]} et ${x.names[1]} sont dans la même catégorie.`:'';}
 let TECHNIQUE_LOW_TIERS;
-if(!globalThis.__yuroSkip)try{TECHNIQUE_LOW_TIERS=new Set(['Commun','Rare','Épique','Légendaire']);
+if(!globalThis.__yuroSkip)try{TECHNIQUE_LOW_TIERS={has:()=>true};
 }catch(e){globalThis.__yuroSkip=1;globalThis.__yuroBundleError(e,"tower-rules.js");}
 function techniqueTierBlocked(unit,card){const r=card&&typeof card==='object'&&card.rarity?card.rarity:unit?.rarity;return typeof r==='string'&&TECHNIQUE_LOW_TIERS.has(r);}
 let rwAlterDepth=false;
@@ -8994,7 +8994,7 @@ function renderDuelBadge(){const n=duelUI.list.filter(d=>d.status==='active'||d.
 async function duelSend(action,extra={}){if(duelUI.busy||duelUI.animating||(duelUI.assistHold&&action!=='abandon'))return;const d=duelSelected();duelUI.readVersion++;duelUI.busy=true;duelUI.error='';renderDuel();try{ if(action==='skill'&&(Number.isInteger(window.tojiPvpPick)&&window.tojiPvpPick>=0&&window.tojiPvpPick<=11))extra={...extra,weapon:window.tojiPvpPick};window.tojiPvpPick=undefined;const r=await duelApi({id:d?.id,revision:d?.revision,action,...extra});if('queue' in r)duelUI.queue=r.queue;if(r.duel){$fx(duelUI).id=r.duel.id;duelUI.list=[r.duel,...duelUI.list.filter(x=>x.id!==r.duel.id)];if(r.duel.unranked)duelUI.queue=null;}if(!r.duel?.battle?.teams?.[r.duel.side]?.[duelUI.active]||!duelReadyClient(r.duel.battle.teams[r.duel.side][duelUI.active]))duelUI.active=0;}catch(e){duelUI.error=e.message;}finally{duelUI.busy=false;renderDuel();loadDuels();}}
 function openDuels(id=null,mode='friends'){duelUI.mode=mode;if(typeof rankedUI!=='undefined'&&(rankedUI.data?.queue||rankedUI.data?.match?.status==='active')){notify('Termine ton combat Ranked ou annule ta recherche avant d’ouvrir un duel.');return;}if(state.story?.battle&&!state.story.battle.result||typeof infinityUI!=='undefined'&&infinityUI.data?.me?.battle&&!infinityUI.data.me.battle.result){notify('Termine ton combat en cours avant d’ouvrir un duel.');return;}$fx(duelUI).id=id;duelUI.signature='';let dialog=$('duelDialog');if(!dialog){dialog=document.createElement('dialog');$fx(dialog).id='duelDialog';$fx(dialog).className='duel-dialog';dialog.addEventListener('close',duelFinishVisual);document.body.append(dialog);}renderDuel();if(!dialog.open)dialog.showModal();loadDuels();}
 function duelCard(u,index,side,d){const own=side===d.side,picked=own?duelUI.active===index:duelUI.target===index;return '<button class="duel-card '+(picked?'selected ':'')+(u.hp<=0?'is-ko':'')+'" data-duel-'+(own?'unit':'target')+'="'+index+'" '+(u.hp<=0||d.status!=='active'?'disabled':'')+' style="--r:'+rarityCodeColors[rarityLabel(u.rarity)]+'"><img src="'+escapeHTML(u.image)+'" alt="" draggable="false"><b>'+escapeHTML(u.name)+'</b><small>'+rarityLabel(u.rarity)+' · ⚔ '+u.attack+'</small><meter min="0" max="'+u.maxHp+'" value="'+u.hp+'"></meter><span>'+u.hp+' / '+u.maxHp+' PV'+(u.guard?' · Défense':'')+'</span></button>';}
-function renderDuel(){const root=$('duelDialog');if(!root)return;const d=duelSelected(),ur=d?!!d.unranked:duelUI.mode==='unranked';$fx(root).classList.toggle('is-unranked',ur);let html='<header><div><span class="eyebrow">'+(ur?'CONTRE UN JOUEUR · SANS ELO':'JOUEZ ENSEMBLE')+'</span><h2>'+(ur?'Non classé':'Duel entre amis')+'</h2></div><button class="btn ghost" data-duel-close aria-label="Fermer les duels">×</button></header><p class="duel-note">'+(ur?'Alternance stricte : une action chacun, même après un K.O. · techniques spéciales activées':'Combat au tour par tour · chaque carte joue une fois · techniques spéciales activées')+'</p><p class="duel-error" role="status">'+escapeHTML(duelUI.error)+'</p>';
+function renderDuel(){const root=$('duelDialog');if(!root)return;const d=duelSelected(),ur=d?!!d.unranked:duelUI.mode==='unranked';$fx(root).classList.toggle('is-unranked',ur);let html='<header><div><span class="eyebrow">'+(ur?'CONTRE UN JOUEUR · SANS ELO':'JOUEZ ENSEMBLE')+'</span><h2>'+(ur?'Non classé':'Duel entre amis')+'</h2></div><button class="btn ghost" data-duel-close aria-label="Fermer les duels">×</button></header><p class="duel-note">'+(ur?'Alternance stricte : une action chacun, même après un K.O.':'Combat au tour par tour · chaque carte joue une fois')+'</p><p class="duel-error" role="status">'+escapeHTML(duelUI.error)+'</p>';
  if(!d&&ur)html+=duelUnrankedHTML();
  else if(!d){html+='<div class="duel-list">'+(duelUI.list.length?duelUI.list.map(x=>'<button class="btn ghost" data-duel-open="'+x.id+'">'+escapeHTML(x.names[1-x.side])+' <small>'+({pending:'Invitation',active:'En cours',finished:'Terminé',declined:'Refusé',cancelled:'Annulé'}[x.status]||x.status)+'</small></button>').join(''):'<p>Choisis « Défier » à côté d’un ami pour lui proposer un duel.</p>')+'</div>';}
  else if(d.status==='pending'){const expired=Date.now()-Date.parse(d.createdAt)>300000;html+='<div class="duel-wait"><span>⚔</span><h3>'+escapeHTML(d.names[1-d.side])+'</h3><p>'+(expired?'Cette invitation a expiré.':d.side===0?'Invitation envoyée. En attente de ton ami…':'Te propose un duel. Ta Squad actuelle sera utilisée.')+'</p>'+(d.side===1&&!expired?'<button class="btn primary" data-duel-action="accept">Accepter avec ma Squad</button><button class="btn ghost" data-duel-action="decline">Refuser</button>':d.side===0?'<button class="btn ghost" data-duel-action="cancel">Annuler l’invitation</button>':'')+'</div>';}
@@ -9946,7 +9946,7 @@ function rankedTeamHTML(){const team=storyAvailableTeam();return '<div class="ra
 function rankedLobbyHTML(){const data=rankedUI.data,p=data?.profile||{elo:0,wins:0,losses:0,draws:0},r=rankedRank(p.elo),queued=!!data?.queue,active=data?.match?.status==='active',ready=storyAvailableTeam().length===3,live=cloudIsLive()||globalThis.yuroRankedPreview===true,waiting=queued?Math.max(0,Math.floor((Date.now()-Date.parse(data.queue.joinedAt))/1000)):0;
   
  const tierTitle=n=>n.toLowerCase().replace(/(^|[\s'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ D(?=['’])/g,' d').replace(/ De /g,' de '),roman=d=>['I','II','III'][d-1]||'',rankTitle=x=>tierTitle(x.name)+' '+roman(x.division),nextR=r.next===null?null:rankedRank(r.next);
- return '<header class="ranked-profile rk3-hero" style="--rank-color:'+r.color+'"><div class="rk3-emblem">'+rankedBadgeHTML(r)+'</div><div class="rk3-rank"><p class="rk3-label">Ton rang</p><h1>'+rankTitle(r)+'</h1><p class="rk3-elo"><b>'+p.elo+'</b> Elo</p><div class="rk3-progress"><progress max="100" value="'+r.progress+'" aria-label="Progression du rang"></progress><span>'+(nextR===null?'Division la plus haute. Garde ta place.':(r.next-r.elo)+' Elo avant '+rankTitle(nextR))+'</span></div><dl class="rk3-record"><div><dt>Victoires</dt><dd>'+p.wins+'</dd></div><div><dt>Défaites</dt><dd>'+p.losses+'</dd></div><div><dt>Égalités</dt><dd>'+p.draws+'</dd></div></dl></div><div class="rk3-side"><p class="rk3-live"><i aria-hidden="true"></i>Duels en direct contre de vrais joueurs</p><ul class="rk3-rules"><li><b>+20</b><span>Elo par victoire</span></li><li><b>−'+r.loss+'</b><span>Elo par défaite, jamais sous 0</span></li><li><b>120 s</b><span>par tour, techniques spéciales comprises</span></li></ul></div></header>'
+ return '<header class="ranked-profile rk3-hero" style="--rank-color:'+r.color+'"><div class="rk3-emblem">'+rankedBadgeHTML(r)+'</div><div class="rk3-rank"><p class="rk3-label">Ton rang</p><h1>'+rankTitle(r)+'</h1><p class="rk3-elo"><b>'+p.elo+'</b> Elo</p><div class="rk3-progress"><progress max="100" value="'+r.progress+'" aria-label="Progression du rang"></progress><span>'+(nextR===null?'Division la plus haute. Garde ta place.':(r.next-r.elo)+' Elo avant '+rankTitle(nextR))+'</span></div><dl class="rk3-record"><div><dt>Victoires</dt><dd>'+p.wins+'</dd></div><div><dt>Défaites</dt><dd>'+p.losses+'</dd></div><div><dt>Égalités</dt><dd>'+p.draws+'</dd></div></dl></div><div class="rk3-side"><p class="rk3-live"><i aria-hidden="true"></i>Duels en direct contre de vrais joueurs</p><ul class="rk3-rules"><li><b>+20</b><span>Elo par victoire</span></li><li><b>−'+r.loss+'</b><span>Elo par défaite, jamais sous 0</span></li><li><b>120 s</b><span>par tour</span></li></ul></div></header>'
  +'<section class="ranked-matchmaking rk3-squad"><div class="rk3-squad-head"><div><h2>'+(active?'Ton combat t’attend':queued?'On cherche ton adversaire':'Ta Squad')+'</h2><p>'+storyAvailableTeam().length+' carte'+(storyAvailableTeam().length>1?'s':'')+' sur 3 prêtes au combat</p></div><button class="btn ghost small" data-combat-mode="squad" '+(queued||active?'disabled':'')+'>Modifier ma Squad</button></div>'+rankedTeamHTML()+(queued?'<div class="ranked-search-state" role="status"><div class="ranked-search-orbit" aria-hidden="true"><span>⚔</span></div><div><b>Recherche d’un vrai joueur</b><p>Aucun bot. La recherche s’élargit peu à peu autour de ton Elo.</p><small data-ranked-queue-clock>'+waiting+' s d’attente</small></div></div>':'')+(active?'<button class="btn primary ranked-search-button" data-ranked-resume>Reprendre mon combat</button>':queued?'<button class="btn ghost ranked-search-button" data-ranked-cancel '+(rankedUI.busy?'disabled':'')+'>Annuler la recherche</button>':'<button class="btn primary ranked-search-button" data-ranked-join '+(!live||!ready||rankedUI.busy||rankedUI.loading||!data?'disabled':'')+'>'+(rankedUI.busy?'Connexion à l’arène…':!live?'Connexion Discord requise':!ready?'Compose une Squad de 3 cartes':'Chercher un adversaire')+'</button>')+'<p class="ranked-search-note">'+(globalThis.yuroRankedPreview===true?'Entraînement local contre des bots : aucun Elo ni récompense en ligne.':!live?'Aperçu local : les vrais combats Ranked sont disponibles sur le site en ligne.':'Sans auto-play ni vitesse ×2. Une déconnexion prolongée ou un abandon compte comme une défaite.')+'</p></section>'
  +'<section class="ranked-ladder"><div class="rk3-ladder-head"><h2>Les rangs</h2><p>21 divisions de 100 Elo, de Givre à Calamité</p></div><div class="ranked-tier-grid">'+rankedRanks.map((tier,i)=>{const cur=r.name===tier.name;return '<article class="'+(cur?'current':'')+'" style="--rank-color:'+tier.color+'">'+rankedBadgeHTML(rankedRank(i*300+(cur?(r.division-1)*100:0)),true)+'<h3>'+tierTitle(tier.name)+'</h3><p>'+i*300+(i===6?' Elo et plus':' à '+(i*300+299)+' Elo')+'</p><small>Défaite −'+tier.loss+' Elo</small>'+(cur?'<em>Tu es ici</em>':'')+'</article>';}).join('')+'</div></section>'
  +'<section class="ranked-history"><div class="ranked-section-title"><h2>Derniers duels classés</h2><button class="btn ghost small" data-ranked-refresh '+(rankedUI.loading?'disabled':'')+'>Actualiser</button></div>'+(data?.history?.length?'<div class="ranked-history-list">'+data.history.map(m=>{const delta=m.eloDelta?.[m.side]||0,draw=m.battle.winner==='draw',win=m.battle.winner===m.side;return '<button data-ranked-history="'+m.id+'" class="'+(win?'won':draw?'draw':'lost')+'"><span>'+(draw?'ÉGALITÉ':win?'VICTOIRE':'DÉFAITE')+'</span><b>'+escapeHTML(m.names[1-m.side])+'</b><small>'+new Date(m.createdAt).toLocaleDateString('fr-FR')+'</small><strong>'+(delta>0?'+':'')+delta+' Elo</strong><i aria-hidden="true">↗</i></button>';}).join('')+'</div>':'<div class="ranked-empty-history">Ton premier combat classé ouvrira ton historique.</div>')+'</section>';}
@@ -43060,7 +43060,7 @@ for(let i=questOneTime.length-1;i>=0;i--){const q=questOneTime[i];
  q.ki=(q.ki||0)+100*((q.boosters||0)+(q.eclipse||0))+(q.card?1000:0);delete q.boosters;delete q.eclipse;delete q.card;}
 const jours=[...new Set(questOneTime.filter(q=>q.track==='guide').map(q=>q.day))].sort((a,b)=>a-b);
 for(const q of questOneTime)if(q.track==='guide')q.day=jours.indexOf(q.day)+1;
-/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 30. — */
+/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte 15. — */
 const noelBase=noelState;
 noelState=function(){const n=noelBase.apply(this,arguments);
  if(!Number.isFinite(n.cr))n.cr=0;
@@ -43075,7 +43075,7 @@ noelState=function(){let n=noelEvt.apply(this,arguments);
  const lot=()=>n.ev[cle()]||(n.ev[cle()]={w:0});
  for(const k of PAR_EVT){delete n[k];Object.defineProperty(n,k,{configurable:true,enumerable:false,get:()=>lot()[k],set:v=>{lot()[k]=v}})}
  return noelEvt.apply(this,arguments);};
-for(const l of NOEL.levels){l.flakes=l.boss?30:10;l.replay=l.boss?30:0;delete l.cg;}
+for(const l of NOEL.levels){l.flakes=l.boss?15:10;l.replay=l.boss?15:0;delete l.cg;}
 NOEL.quests.forEach(q=>{q.flakes=q.per==='w'?60:30;q.cg=0;});
 /* — Story : plus d’objets, seulement des flammes. — */
 ECO.storyKi[1]=.5;ECO.storyKi[2]=.75;
@@ -44094,5 +44094,95 @@ const SEL='.tcg-card-border';
 const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
 new MutationObserver(m=>m.forEach(r=>{if(r.type==='attributes'){const b=r.target.closest('.anime-card-frame')?.querySelector(':scope>.tcg-card-border');if(b)poser(b)}else r.addedNodes.forEach(scan)})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 scan(document.documentElement);
+})();
+</script>
+<style id="legend-css-sans-capacites">
+html body #viewRoot :is([data-story-action="skill"],[data-story-action="ultimate"],[data-story-action="purple"],[data-story-action="rage"],[data-story-action="page"],[data-infinity-action="skill"],[data-infinity-action="ultimate"],[data-infinity-action="purple"],[data-infinity-action="rage"],[data-infinity-action="page"]):not(#lgz#lgz#lgz),
+html body dialog :is([data-story-action="skill"],[data-story-action="ultimate"],[data-story-action="purple"],[data-story-action="rage"],[data-story-action="page"]):not(#lgz#lgz#lgz),
+html body .card-special{display:none!important}
+html body .fv-dmg>span:is(:first-child,:last-child):not(:only-child):not(#lgz#lgz){display:none!important}
+/* Combat : pas de flou d'arrière-plan, coûteux sur les appareils modestes. */
+html.in-battle .story-battle *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.in-battle :is(#legendBetaBooster3D,.legend-evolution-import-shell,#legendMuseumOverlay){display:none!important}
+</style>
+<script id="legend-sans-capacites">
+(()=>{
+/* Plus de capacités spéciales : attaque et garde seulement. */
+const INTERDITES=new Set(['skill','ultimate','purple','rage','page']);
+const histoire=performStoryAction;
+performStoryAction=function(action,auto){
+ if(INTERDITES.has(action)){if(!auto)return false;action='attack'}
+ return histoire.call(this,action,auto);
+};
+if(typeof performInfinityAction==='function'){const inf=performInfinityAction;performInfinityAction=function(action){return inf.call(this,INTERDITES.has(action)?'attack':action)}}
+cardSpecialTechniques=()=>null;
+})();
+</script>
+<script id="legend-combat-leger">
+(()=>{
+/* Pendant un combat, les vidéos cachées du menu continuaient de tourner : on les met en pause. */
+const stoppees=new Set();
+function regler(){
+ const combat=document.documentElement.classList.contains('in-battle');
+ if(combat)document.querySelectorAll('video.legend-menu-video').forEach(v=>{if(!v.paused){v.pause();stoppees.add(v)}});
+ else if(stoppees.size){stoppees.forEach(v=>{if(v.isConnected&&v.classList.contains('is-active'))v.play().catch(()=>{})});stoppees.clear()}
+}
+new MutationObserver(regler).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+const jouer=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+ if(this.classList.contains('legend-menu-video')&&document.documentElement.classList.contains('in-battle')){stoppees.add(this);this.pause();return Promise.resolve()}
+ return jouer.apply(this,arguments);
+};
+setInterval(regler,1000);
+})();
+</script>
+<script id="legend-story-mondes">
+(()=>{
+/* Des mondes Story n'avaient aucun adversaire : le nom de la série ne correspondait pas à celui des cartes. */
+const cle=s=>String(s||'').replace(/\(.*?\)|:.*$/g,'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+const listes=new Map();
+storyWorldCards=function(worldId){
+ const w=storyWorlds.find(w=>w.id===worldId);if(!w)return[];
+ const tout=combatEnemyCatalog(),k=worldId+':'+tout.length;
+ if(!listes.has(k)){
+  let l=tout.filter(c=>cle(c.series)===cle(w.series));
+  /* Aucune carte de cette série (Record of Ragnarok) : des combattants LR variés prennent la place. */
+  if(l.length<3){const vus=new Set();l=tout.filter(c=>c.rarity==='Secret'&&c.image&&!vus.has(c.series)&&vus.add(c.series)).slice(0,12)}
+  listes.set(k,l.sort((a,b)=>combatCardIdentity(a).localeCompare(combatCardIdentity(b))));
+ }
+ return listes.get(k).slice();
+};
+})();
+</script>
+<script id="legend-evenement-sans-capacites">
+(()=>{
+/* Histoire d'événement : sans capacités, les derniers niveaux devenaient perdants avec 3 LR. */
+const lancer=startNoelBattle;
+startNoelBattle=function(){
+ const ok=lancer.apply(this,arguments),b=state.story.battle;
+ if(ok&&b&&globalThis.legendEventSelection&&!noelLevel(b.level)?.boss&&storyAvailableTeam().filter(x=>x.rarity==='Secret'||x.rarity==='Nova'||x.rarity==='Transcendant').length>=3){
+  const somme=k=>b.players.reduce((t,u)=>t+u[k],0),pv=Math.max(150,Math.round(somme('attack')*6/b.enemies.length)),atk=Math.max(10,Math.round(somme('maxHp')/b.players.length*.05));
+  for(const e of b.enemies){e.hp=e.maxHp=Math.min(e.maxHp,pv);e.attack=Math.min(e.attack,atk)}
+  save();try{if(view==='combat')renderCombat()}catch{}
+ }
+ return ok;
+};
+})();
+</script>
+<style id="legend-css-boss-sans-capacites">
+html body #viewRoot :is(.nlb-phase,.nlb-more,[data-nlb-info]):not(#lgz#lgz){display:none!important}
+html body .story-battle .cm-ph-tag:not(#lgz#lgz#lgz){display:none!important}
+</style>
+<script id="legend-boss-sans-capacites">
+(()=>{
+/* Les boss d'événement n'ont plus de capacités non plus (phases, protection, soins, ripostes). */
+const unite=noelFoe;
+noelFoe=function(){const u=unite.apply(this,arguments);delete u.nlDr;delete u.nlPas;delete u.nlPasAlly;return u};
+noelKitOf=()=>null;
+noelPot=()=>1;
+if(typeof cellInit==='function')cellInit=()=>{};
+if(typeof noelRoundStart==='function')noelRoundStart=()=>{};
+noelAfterAction=function(b,fighter,imp){noelDuoCheck(b,imp)};
+noelRoundEnd=function(b,imp){noelDuoCheck(b,imp)};
 })();
 </script>
