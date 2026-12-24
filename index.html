@@ -4958,7 +4958,7 @@ function abyssHierroAfter(b,boss,hpBefore,imp,fighter,action){const A=boss.abyss
   if(A.hierro===0){A.broke=ABYSS.brokenTurns;boss.frozen=Math.max(Number(boss.frozen)||0,1);boss.frozenStun=true;if(boss.struck)boss.frozenFresh=true;ev.broke=true;b.log.push('HIERRO BRISÉ ! Ulquiorra est étourdi, subit +25 % de dégâts et redevient sensible aux contrôles pendant 2 tours.');}
   abyssEv(imp,ev);}
  
- if(fighter&&A.ph===2&&(fighter.critNow===1||((action==='skill'||action==='rage')&&typeof typeMultiplier==='function'&&typeMultiplier(fighter,boss)>1)))A.wound=true;}
+ if(fighter&&A.ph===2&&(fighter.critNow===1||(action==='skill'||action==='rage')))A.wound=true;}
 function abyssPurge(u){for(const k of ['assistShield','assistDodge','xebecWard','xebecFresh','blackHole','geass','geassTurns','geassFresh','shieldTurns','moonTaunt','erenTaunt','frierenWard'])delete u[k];}
 function abyssPhaseDown(b,boss,imp){const A=boss.abyss;if(A.ph>=3){completeStoryBattle(b,true);return;}const ph=A.ph+1;abyssSetPhase(boss,ph);
  for(const u of b.players){if(!(u.hp>0))continue;if(ph===2){abyssPurge(u);u.hp=Math.max(1,u.hp-Math.round(u.maxHp*.1));}else{u.hp=Math.max(1,u.hp-Math.round(u.hp*.15));}if(u.abSpd0!=null){u.spd=u.abSpd0;delete u.abSpd0;}}
@@ -4993,7 +4993,7 @@ function abyssRoundEnd(b,imp){const boss=abyssBoss(b);if(!boss||!imp||b.result)r
  if((b.turn-A.resFrom)>=1){A.res={};A.resFrom=b.turn+1;}}
 function completeAbyssBattle(b,won){const boss=abyssBoss(b);if(won&&boss&&boss.abyss&&boss.abyss.ph<3){boss.hp=0;abyssPhaseDown(b,boss,storyImpact);return;}
  b.result=won?'won':'lost';b.loot=[];for(const u of b.players)if(u.abSpd0!=null){u.spd=u.abSpd0;delete u.abSpd0;}
- if(!won){b.log.push('L’Abysse t’a repoussé. Avantage de type, rotation, et reviens plus fort.');return;}
+ if(!won){b.log.push('L’Abysse t’a repoussé. Fais tourner ton équipe et reviens plus fort.');return;}
  abyssEv(storyImpact,{k:'FX'});
  const ab=abyssEco(),e=ecoState(),R=ABYSS.reward;state.ki=Math.min(999999999,(Number(state.ki)||0)+R.ki);ecoGain(e,'modules',R.modules);ab.w++;
  
@@ -5271,7 +5271,7 @@ function cellRoundStart(b,imp){const boss=noelBossAny(b);if(!boss||!imp||b.resul
  if(!b.players.some(u=>u.hp>0)){if(typeof completeStoryBattle==='function')completeStoryBattle(b,false);return;}
  if(typeof speedNextIndex==='function'){const n=speedNextIndex(b.players);if(n>=0)b.active=n;}}
 function cellRoundEnd(b,imp){const boss=noelBossAny(b);if(!boss||!imp||b.result)return;const wasStun=boss.nlCmStun===1;boss.nlCmStun=0; const ph=Number(boss.nlPh)||0,idx=b.enemies.indexOf(boss),P=NOEL_KIT.cell.phases[ph];imp.counters||=[];
-  const d0=Number(imp.cmHp0);if(Number.isFinite(d0)&&boss.hp<d0){const loss=d0-boss.hp,peau=ph===0,res=ph===2&&!b.players.some(u=>u.hp>0&&typeof typeMultiplier==='function'&&typeMultiplier(u,boss)>1);boss.nlHit=true;const back=Math.min(boss.maxHp-boss.hp,Math.round(loss*(peau?P.peau:res?P.resist:0)));if(back>0){cellHealed(boss,back);noelPx(boss,peau?'PEAU DE CELL':'AFFINITÉ SANG','+'+back);if(!peau)noelEv(imp,{e:'resist',b:idx,d:back});b.log.push((peau?'PEAU DE CELL':'AFFINITÉ SANG')+' : dégâts différés, '+back+' PV regagnés.');}}
+  const d0=Number(imp.cmHp0);if(Number.isFinite(d0)&&boss.hp<d0){const loss=d0-boss.hp,peau=ph===0,res=false;boss.nlHit=true;const back=Math.min(boss.maxHp-boss.hp,Math.round(loss*(peau?P.peau:res?P.resist:0)));if(back>0){cellHealed(boss,back);noelPx(boss,peau?'PEAU DE CELL':'AFFINITÉ SANG','+'+back);if(!peau)noelEv(imp,{e:'resist',b:idx,d:back});b.log.push((peau?'PEAU DE CELL':'AFFINITÉ SANG')+' : dégâts différés, '+back+' PV regagnés.');}}
  cellCap(b,boss,imp);
  if(cellSealOn(b,boss))noelEv(imp,{e:'cmUnseal',b:idx});
  
@@ -5298,7 +5298,7 @@ function cellAfterAction(b,fighter,imp,hp0,snap){const boss=noelBossAny(b);if(!b
  boss.nlHit=true;
  const dmg=before-boss.hp;
  if(ph===0&&boss.hp>0){const back=Math.min(boss.maxHp-boss.hp,Math.round(dmg*P.peau));if(back>0){cellHealed(boss,back);noelPx(boss,'PEAU DE CELL','+'+back);b.log.push('PEAU DE CELL : Cell Max regagne '+back+' PV.');}}
- if(ph===2&&fighter&&boss.hp>0){const adv=typeof typeMultiplier==='function'&&typeMultiplier(fighter,boss)>1;if(!adv){const back=Math.min(boss.maxHp-boss.hp,Math.round(dmg*P.resist));if(back>0){cellHealed(boss,back);noelPx(boss,'AFFINITÉ SANG','−15 %');noelEv(imp,{e:'resist',b:idx,d:back});b.log.push('AFFINITÉ SANG : '+noelPName(fighter)+' n’a pas l’avantage de type, '+back+' dégâts annulés.');}}}
+ if(false){const adv=typeof typeMultiplier==='function'&&typeMultiplier(fighter,boss)>1;if(!adv){const back=Math.min(boss.maxHp-boss.hp,Math.round(dmg*P.resist));if(back>0){cellHealed(boss,back);noelPx(boss,'AFFINITÉ SANG','−15 %');noelEv(imp,{e:'resist',b:idx,d:back});b.log.push('AFFINITÉ SANG : '+noelPName(fighter)+' n’a pas l’avantage de type, '+back+' dégâts annulés.');}}}
  
   
  const net=before-boss.hp;if(P.thresh>0&&net>0&&net<P.thresh&&boss.hp>0 ){if(snap&&snap.hp===before)cellRestore(boss,snap);else boss.hp=before;noelEv(imp,{e:'cmThresh',b:idx,d:net,thresh:P.thresh});noelPx(boss,'SEUIL',String(P.thresh));b.log.push('CELL MAX · SEUIL : le coup de '+noelPName(fighter)+' ('+net+' dégâts) est sous les '+P.thresh+' : annulé.');return;}
@@ -7203,7 +7203,7 @@ function infinityTeamHTML(){const team=storyAvailableTeam();return `<section cla
 function infinityPickerCardsHTML(){const draft=infinityUI.draft||state.story.team,list=cards.filter(c=>state.qty[c.id]>0&&(infinityUI.rarity==='Toutes'||c.rarity===infinityUI.rarity)&&normalize(c.name+' '+c.series).includes(normalize(infinityUI.query))).sort((a,b)=>Number(draft.includes(b.id))-Number(draft.includes(a.id)));return list.slice(0,infinityUI.limit).map(c=>`<button data-infinity-pick="${c.id}" class="${draft.includes(c.id)?'chosen':''}" aria-pressed="${draft.includes(c.id)}"><img src="${escapeHTML(c.image)}" alt="" loading="lazy"><span>${escapeHTML(c.name)}${typeof techCategoryChip==='function'?' '+techCategoryChip(c,true):''}${typeof typeIconsHTML==='function'?typeIconsHTML(c):''}</span><small>${escapeHTML(c.rarity)} · ♥ ${towerUnit({...c,towerMods:state.story?.eco?.mods?.[c.id]}).maxHp} · ⚔ ${towerUnit({...c,towerMods:state.story?.eco?.mods?.[c.id]}).attack}</small>${draft.includes(c.id)?'<b>✓</b>':''}</button>`).join('')||'<p>Aucune carte trouvée.</p>';}
 function infinityPickerHTML(){const draft=infinityUI.draft||state.story.team;return `<header><div><span class="eyebrow">ARSENAL / CHÂTEAU DE L’INFINI</span><h2>Prépare ton ascension.</h2></div><button class="btn ghost" data-infinity-picker-close aria-label="Annuler et fermer">✕</button></header><p>Choisis un emplacement, puis une carte pour le remplacer. Le leader attaque en premier.</p><div class="infinity-draft">${[0,1,2].map(i=>{const c=cardById(draft[i]);return `<button data-infinity-slot="${i}" class="${infinityUI.slot===i?'active':''}"><small>${i===0?'♛ LEADER':'GARDE 0'+(i+1)}</small>${c?`<img src="${escapeHTML(c.image)}" alt=""><strong>${escapeHTML(c.name)}</strong><span>${escapeHTML(c.rarity)}</span>`:'<b>＋</b><span>Emplacement libre</span>'}</button>`;}).join('')}</div><div class="infinity-picker-toolbar"><label class="infinity-search">Ta collection<input id="infinityTeamSearch" type="search" placeholder="Rechercher un personnage ou animé…" value="${escapeHTML(infinityUI.query)}"></label><label>Rareté<select id="infinityRarity">${['Toutes',...Object.keys(rarityColors)].map(r=>`<option ${r===infinityUI.rarity?'selected':''}>${r}</option>`).join('')}</select></label></div><div class="infinity-team-choice">${infinityPickerCardsHTML()}</div><footer><button class="btn ghost" data-infinity-more>Afficher plus</button><button class="infinity-primary" data-infinity-validate ${!draft.filter(Boolean).length?'disabled':''}>Enregistrer l’équipe →</button></footer>`;}
 function infinityPickerUpdate(){let dialog=document.getElementById('infinityTeamDialog');if(!dialog){dialog=document.createElement('dialog');$fx(dialog).id='infinityTeamDialog';$fx(dialog).setAttribute('aria-label','Choisir mon équipe');$fx(dialog).className='infinity-picker';document.body.append(dialog);}$fx(dialog).innerHTML=infinityPickerHTML();return dialog;}
-function infinityAscensionHTML(){const d=infinityUI.data,best=d?.me?.best||0,room=best+1,team=storyAvailableTeam(),milestone=Math.ceil(room/5)*5;return `<div class="infinity-main"><section class="infinity-fortress"><nav class="infinity-local-nav" aria-label="Explorer le château"><button data-infinity-scroll="entry" class="active">Entrée</button><button data-infinity-scroll="rewards">Récompenses</button><button data-infinity-scroll="ladder">Classement</button></nav><div class="infinity-castle-scene" id="infinity-entry"><div class="infinity-castle-fog" aria-hidden="true"></div><img class="infinity-castle-building" src="assets/infinity-castle.svg" alt="Forteresse de pierre sombre aux ornements dorés"><div class="infinity-floor-seal"><span>Chambre</span><strong>${room}</strong><small>la prochaine à vaincre</small></div><div class="infinity-floor-details"><span>3 gardiens</span><span>${towerRoomStats(room).hp} PV et ${towerRoomStats(room).attack} ATQ chacun</span><span>Palier ${milestone} : ${towerMilestoneKi(milestone)} ki</span></div><div class="infinity-floor-enter"><p>Ennemis tirés au hasard parmi les persos du type du jour</p><button class="infinity-primary" ${d?.me?.battle&&!d.me.battle.result?'data-infinity-resume':'data-infinity-start'} ${infinityUI.busy||!d?.season?.active||!team.length?'disabled':''}>${infinityUI.busy?'Ouverture…':d?.me?.battle&&!d.me.battle.result?'Reprendre le combat':'Défier la chambre '+room}</button><small>${team.length?'Ton équipe récupère tous ses PV au début du combat.':'Compose ta Squad pour entrer dans le château.'}</small></div></div></section>${infinityTeamHTML()}${infinityMilestoneHTML(best,room,milestone)}<p class="infinity-note">Les stats sont fixes pour chaque chambre, les personnages changent, et ton record reste acquis même après une défaite.</p></div>`;}
+function infinityAscensionHTML(){const d=infinityUI.data,best=d?.me?.best||0,room=best+1,team=storyAvailableTeam(),milestone=Math.ceil(room/5)*5;return `<div class="infinity-main"><section class="infinity-fortress"><nav class="infinity-local-nav" aria-label="Explorer le château"><button data-infinity-scroll="entry" class="active">Entrée</button><button data-infinity-scroll="rewards">Récompenses</button><button data-infinity-scroll="ladder">Classement</button></nav><div class="infinity-castle-scene" id="infinity-entry"><div class="infinity-castle-fog" aria-hidden="true"></div><img class="infinity-castle-building" src="assets/infinity-castle.svg" alt="Forteresse de pierre sombre aux ornements dorés"><div class="infinity-floor-seal"><span>Chambre</span><strong>${room}</strong><small>la prochaine à vaincre</small></div><div class="infinity-floor-details"><span>3 gardiens</span><span>${towerRoomStats(room).hp} PV et ${towerRoomStats(room).attack} ATQ chacun</span><span>Palier ${milestone} : ${towerMilestoneKi(milestone)} ki</span></div><div class="infinity-floor-enter"><p>Ennemis tirés au hasard</p><button class="infinity-primary" ${d?.me?.battle&&!d.me.battle.result?'data-infinity-resume':'data-infinity-start'} ${infinityUI.busy||!d?.season?.active||!team.length?'disabled':''}>${infinityUI.busy?'Ouverture…':d?.me?.battle&&!d.me.battle.result?'Reprendre le combat':'Défier la chambre '+room}</button><small>${team.length?'Ton équipe récupère tous ses PV au début du combat.':'Compose ta Squad pour entrer dans le château.'}</small></div></div></section>${infinityTeamHTML()}${infinityMilestoneHTML(best,room,milestone)}<p class="infinity-note">Les stats sont fixes pour chaque chambre, les personnages changent, et ton record reste acquis même après une défaite.</p></div>`;}
 function renderInfinity(){storyAuto=infinityPlayback.auto;storyAnimating=infinityPlayback.animating;const d=infinityUI.data,best=d?.me?.best||0;$fx($('viewRoot')).innerHTML=`<section class="combat-page infinity-page">${infinityNavHTML()}<header class="infinity-hero"><div><p class="inf3-season">Saison ${d?.season?.id||'1'}<span aria-hidden="true">無限城</span></p><h1>Château de l’infini</h1><p>Chaque victoire ouvre une nouvelle chambre. Monte le plus haut possible avant la fin de la saison.</p></div><div class="infinity-metrics"><span><small>Ton record</small><b>${best}</b><em>chambre${best>1?'s':''} vaincue${best>1?'s':''}</em></span><span><small>Ta position</small><b>${d?.me?.rank?'#'+d.me.rank:'—'}</b><em>au classement de saison</em></span></div></header>${d?.preview?'<p class="infinity-preview">● APERÇU DEV · Progression et saison locales</p>':''}${infinityUI.error?`<p class="infinity-error" role="alert">${escapeHTML(infinityUI.error)} <button class="btn ghost small" data-infinity-refresh>Réessayer</button></p>`:''}${d?.season&&!d.season.active?'<p class="infinity-season-ended">Saison terminée · Les récompenses du top 3 ont été distribuées. La prochaine saison sera ouverte depuis Admin.</p>':''}<div class="infinity-layout ${d?.me?.battle&&!infinityUI.showLobby?'is-fighting':''}">${d?.me?.battle&&!infinityUI.showLobby?infinityBattleHTML(d.me.battle):infinityAscensionHTML()}${d?.me?.battle&&!infinityUI.showLobby?'':infinityLadderHTML()}</div></section>`;if(d?.me?.battle&&!infinityUI.showLobby){positionStoryEffects();infinityRefreshControls();}
 if((!d||Date.now()-infinityUI.loadedAt>30000)&&!(d?.me?.battle&&!d.me.battle.result)&&!infinityUI.loading&&!infinityUI.busy&&!infinityUI.error)loadInfinity();}
 function adminInfinityHTML(){const d=infinityUI.data;return `<section class="admin-settings"><span class="eyebrow">CHÂTEAU DE L’INFINI · SAISONS</span><h3>Saison ${d?.season?.id||'…'}</h3><p>La clôture fige le classement et remet une carte Black Freezer exclusive à chacun des trois premiers ayant vaincu au moins une chambre. Une récompense maximum par joueur et par saison.</p>${infinityUI.error?`<p role="alert">${escapeHTML(infinityUI.error)}</p>`:''}<button class="btn ghost" data-infinity-refresh ${infinityUI.loading||infinityUI.busy?'disabled':''}>${infinityUI.loading?'Actualisation en cours…':'Actualiser le classement'}</button>${d?.season?.active?`<button class="btn primary" data-infinity-close ${infinityUI.busy?'disabled':''}>${infinityUI.confirmClose?'Confirmer la clôture et distribuer les 3 cartes':'Terminer la saison'}</button>${infinityUI.confirmClose?'<button class="btn ghost" data-infinity-close-cancel>Annuler</button>':''}`:d?.season?'<button class="btn primary" data-infinity-new>Ouvrir une nouvelle saison</button>':''}${infinityLadderHTML()}</section>`;}
@@ -18845,7 +18845,7 @@ if(!globalThis.__yuroSkip)try{(function(){
    desc:'Premier gardien de l’Abysse. Il change de forme à chaque phase : tiens jusqu’au bout pour descendre plus bas.',
     
    mech:[
-    {ico:'assets/ui/ico-shield-m.webp',n:'Hierro',s:'−50 % de dégâts subis',d:'Phases 1 et 2. Chaque coup retire des points : avantage de type 2, neutre 1, désavantage 0, technique ×2. À 0, il se brise 2 tours : Ulquiorra est étourdi et subit +25 % de dégâts.'},
+    {ico:'assets/ui/ico-shield-m.webp',n:'Hierro',s:'−50 % de dégâts subis',d:'Phases 1 et 2. Chaque coup retire un point, une technique en retire deux. À 0, il se brise 2 tours : Ulquiorra est étourdi et subit +25 % de dégâts.'},
     {ico:'assets/ui/fiche/cat-stunner.webp',n:'Insensible aux contrôles',s:'Sauf Hierro brisé',d:'Étourdissement, arrêt du temps, paralysie et échange de PV n’ont aucun effet sur lui, sauf quand son Hierro est brisé.'},
     {ico:'assets/ui/ico-search2.webp',n:'Œil du Vide',s:'3 attaques = Observé',d:'Une carte qui l’attaque 3 fois en attaque normale devient Observée : −40 % sur ses attaques et cible prioritaire. Une technique ou une garde efface la marque.'},
     {ico:'assets/ui/fiche/tech.webp',n:'Résonance du Vide',s:'Varie les types',d:'4 actions du même type en 2 tours : Cero sur toutes les cartes de ce type, qui gagnent Vide (+15 % de dégâts subis, max 3).'},
@@ -18853,9 +18853,9 @@ if(!globalThis.__yuroSkip)try{(function(){
    phases:[
     {n:'Forme scellée',type:'ombre',d:'Il teste ton équipe : attaques rapides, peu de dégâts.',
      skills:[{n:'Bala',v:'60 % ATK',d:'Un tir rapide sur une carte.'},{n:'Cero',v:'110 % ATK',d:'Sur la carte qui a le plus d’attaque : +30 % de dégâts sur elle.'}],
-     tip:'Brise vite le Hierro avec des cartes qui ont l’avantage de type et des techniques.'},
+     tip:'Brise vite le Hierro avec des techniques.'},
     {n:'Murciélago',type:'sang',d:'Libération : ses ailes et ses lances de lumière frappent plus fort.',enter:'À son arrivée, la pluie noire efface tes bonus et retire 10 % des PV max.',
-     skills:[{n:'Luz de la Luna',v:'130 % ATK',d:'Vise une carte faible contre lui et lui vole 10 de vitesse (3 fois max).'},{n:'Cero Oscuras',v:'110 % à toute l’équipe',d:'Annoncé 3 tours à l’avance. La garde réduit les dégâts de moitié.'},{n:'Régénération',v:'+5 % PV par tour',d:'Bloquée pour le tour par un coup critique ou une technique avec avantage de type (Blessure ouverte).'}],
+     skills:[{n:'Luz de la Luna',v:'130 % ATK',d:'Vise une carte faible contre lui et lui vole 10 de vitesse (3 fois max).'},{n:'Cero Oscuras',v:'110 % à toute l’équipe',d:'Annoncé 3 tours à l’avance. La garde réduit les dégâts de moitié.'},{n:'Régénération',v:'+5 % PV par tour',d:'Bloquée pour le tour par un coup critique ou une technique (Blessure ouverte).'}],
      tip:'Mets-toi en garde quand le Cero Oscuras arrive et place un critique ou une technique chaque tour.'},
     {n:'Segunda Etapa',type:'lumiere',d:'Dernière forme : dégâts lourds et attaques de zone. Tout se joue ici.',enter:'À son arrivée, chaque carte perd 15 % de ses PV. Plus de Hierro.',
      skills:[{n:'Lanza del Relámpago',v:'300 % ATK',d:'Annoncée sur une carte, +50 % aux autres. La garde la divise par deux, un Tank qui provoque l’attire.'},{n:'Látigo',v:'70 % à toute l’équipe',d:'Ajoute Désespoir : −10 % d’attaque par marque (max 3).'},{n:'Rage',v:'+5 % ATK par tour',d:'Au tour 10, Cero Oscuras total : toute l’équipe tombe.'},{n:'Dernier Cero',v:'200 % à toute l’équipe',d:'Une seule fois, sous 15 % de PV. Annoncé un tour avant.'}],
@@ -39193,7 +39193,7 @@ if(!globalThis.__yuroSkip)try{(()=>{
    where:`L’Abysse · Boss 1 <i></i> Ulquiorra Cifer`,
    stats:baseStats(t,b.turn-1,b.players),team:storyTeam(b,t),
    prog:{label:'Morceaux de carte',done:have,all:need,note:have>=need?'Tous les morceaux : reconstitue la carte dans l’Abysse !':`${need-have} morceau${need-have>1?'x':''} avant la carte Ulquiorra`},
-   tiles:[],tip:'L’Abysse t’a repoussé. Avantage de type, rotation des cartes, et reviens plus fort.',none:KEEP,
+   tiles:[],tip:'L’Abysse t’a repoussé. Fais tourner tes cartes et reviens plus fort.',none:KEEP,
    buttons:[{label:'Rejouer',main:1,icon:'refresh',attrs:'data-ab-replay'},{label:'Retour à l’Abysse',attrs:'data-story-map'}]});}
   
   
@@ -39236,7 +39236,7 @@ if(!globalThis.__yuroSkip)try{(()=>{
     where:`Château de l’infini <i></i> Chambre ${b.room}`,
     stats:baseStats(t,b.turn-1,b.players),team,
     prog:{label:'Prochain palier de ki',done:best,all:Math.min(max,Math.floor(best/5)*5+5),note:`Record : chambre ${best} · ton record reste acquis`},
-    tiles:[],tip:'Le château ne t’a pas vaincu pour toujours. Regarde le type du jour, ajuste ta Squad et reviens plus fort.',none:KEEP,
+    tiles:[],tip:'Le château ne t’a pas vaincu pour toujours. Ajuste ta Squad et reviens plus fort.',none:KEEP,
     buttons:[{label:'Rejouer',main:1,icon:'refresh',attrs:'data-infinity-replay'},{label:'Retour au château',attrs:'data-infinity-lobby'}]});}
   infinityResultHTML=function(b){
    if(b?.result==='lost'&&b.players?.length){try{return towerDefeat(b)||baseRes(b);}catch(e){console.warn('défaite v2',e);return baseRes(b);}}
@@ -42557,7 +42557,7 @@ const menu=document.getElementById('legendTestMenu'),open=document.getElementByI
 const badge=document.createElement('div');badge.id='legendGodBadge';badge.textContent='GODPACK';pack.append(badge);
 function intro(suite){suite()}
 /* Godpack : 10 cartes au moins SSR, 2 LR garanties ; sur chacune des 8 autres, 1 % de LR et 0,2 % de secrète. */
-let chance=.09,servi=0;
+let chance=100/3600,servi=0;
 const BOOSTERS=['multivers','shonen','shojo','isekai'];
 function composer(pool){
  const pris=new Set(),tire=r=>{const tous=pool.filter(c=>c.rarity===r),l=tous.filter(c=>!pris.has(c.id)),s=l.length?l:tous,c=s[Math.floor(Math.random()*s.length)];if(c)pris.add(c.id);return c};
@@ -44045,7 +44045,7 @@ function poser(bord){
  if(!nom){deja?.remove();return}
  if(deja?.dataset.nom===nom)return;deja?.remove();
  const s=document.createElement('div');s.className='lg-sign';s.dataset.nom=nom;s.setAttribute('aria-hidden','true');
- s.innerHTML='<span style="--t:'+Math.min(21,118/Math.max(4,nom.length)).toFixed(1)+'cqw"><i><b></b></i><u></u></span>';
+ s.innerHTML='<span style="--t:'+Math.min(28,158/Math.max(4,nom.length)).toFixed(1)+'cqw"><i><b></b></i><u></u></span>';
  s.querySelector('b').textContent=nom;carte.append(s);
 }
 const SEL='.tcg-card-border';
@@ -44497,7 +44497,7 @@ html.legend-museum-active body>.topbar nav button{text-shadow:0 0 2px #000,0 0 2
 const nombre=n=>Math.round(n).toLocaleString('fr-FR');
 setInterval(()=>{
  document.querySelectorAll('#viewRoot .nlsb-odds li strong').forEach(s=>{
-  const pct=parseFloat(String(s.firstChild?.nodeValue||'').replace(/\s/g,'').replace(',','.'));if(!(pct>0))return;
+  const pct=Number(s.dataset.c)||parseFloat(String(s.firstChild?.nodeValue||'').replace(/\s/g,'').replace(',','.'));if(!(pct>0))return;
   const texte=pct>=99.5?'à chaque booster':'1 tous les '+nombre(100/pct)+' boosters';
   let n=s.querySelector('.lg-un');if(!n){n=document.createElement('span');n.className='lg-un';s.append(n)}
   if(n.textContent!==texte)n.textContent=texte;
@@ -44670,14 +44670,14 @@ window.legendFusees=(nb,rang)=>{
 <script id="legend-pity">
 /* Garantie : au plus tard une LR au 300e booster sans LR, et une Nova au 3 000e sans Nova. */
 (()=>{
-const MAX={lr:300,nv:3000,gp:1000},RARETE={lr:'Secret',nv:'Nova'};
+const MAX={lr:300,nv:3000,gp:3600},RARETE={lr:'Secret',nv:'Nova'};
 const CLE='legend-pity-v1';
 const compteur=()=>{let p;try{p=JSON.parse(localStorage.getItem(CLE))}catch(e){}const o={};for(const k in MAX)o[k]=Number.isInteger(p?.[k])&&p[k]>=0?p[k]:0;return o};
 const bas=['Commun','Rare','Épique','Légendaire','Mythique'];
 window.legendPity=(booster,pool,packId)=>{
  if(packId==='halloween'||!booster?.length)return booster;
  const p=compteur();let cartes=booster.slice();
- /* godpack garanti au plus tard au 1 000e booster sans godpack */
+ /* godpack garanti au plus tard au 3 600e booster sans godpack */
  p.gp++;if(cartes.length>=10)p.gp=0;else if(p.gp>=MAX.gp){const t=window.legendGodForcer?.(packId,pool);if(t){cartes=t;p.gp=0}}
  for(const k of ['nv','lr']){p[k]++;const r=RARETE[k];
   if(p[k]>=MAX[k]&&!cartes.some(c=>c.rarity===r)){
@@ -44689,7 +44689,6 @@ window.legendPity=(booster,pool,packId)=>{
  localStorage.setItem(CLE,JSON.stringify(p));
  return cartes};
 window.legendPityEtat=compteur;
-const INFOS={gp:['GP','linear-gradient(110deg,#ff4d6d,#ffb400,#f8f64a,#2fe37a,#3fb6ff,#a66bff,#ff4d6d)'],lr:['LR','#ff414e'],nv:['NV','#2fe37a']};
 /* Ligne GP (godpack) au-dessus de SC, et « Garantie dans X » sous GP, NV et LR. */
 setInterval(()=>{
  const liste=document.querySelector('#viewRoot .nlsb-odds');if(!liste||typeof window.legendGodChance!=='function')return;
@@ -44700,14 +44699,9 @@ setInterval(()=>{
  liste.querySelectorAll('li').forEach(li=>{const t=li.querySelector(':scope>b')?.textContent.trim(),k={GP:'gp',LR:'lr',NV:'nv'}[t],hote=li.querySelector('strong');if(!k||!hote)return;
   const reste=Math.max(1,MAX[k]-p[k]),texte='🎁 Garantie dans '+reste.toLocaleString('fr-FR')+' booster'+(reste>1?'s':'');
   let z=hote.querySelector('.lg-pity');if(!z){z=document.createElement('small');z.className='lg-pity';hote.append(z)}
-  if(z.textContent!==texte)z.textContent=texte})},500);
-setInterval(()=>{
- const liste=document.querySelector('#viewRoot .nlsb-odds');if(!liste)return;
- let z=liste.parentElement.querySelector(':scope>#legendPityBarres');
- if(!z){z=document.createElement('div');z.id='legendPityBarres';z.innerHTML='<p>🎁 Carte garantie</p>'+Object.entries(INFOS).map(([k,[nom,c]])=>`<div class="pb" data-pb="${k}" style="--c:${c}"><b>${nom}</b><div class="pb-rail" role="progressbar" aria-label="Garantie ${nom}" aria-valuemin="0" aria-valuemax="${MAX[k]}"><i></i><span></span></div></div>`).join('');liste.after(z)}
- const p=compteur();
- for(const k in MAX){const l=z.querySelector('[data-pb="'+k+'"]'),n=Math.min(p[k],MAX[k]),texte=n.toLocaleString('fr-FR')+' / '+MAX[k].toLocaleString('fr-FR'),t=l.querySelector('span');
-  if(t.textContent!==texte){t.textContent=texte;l.querySelector('i').style.width=(100*n/MAX[k])+'%';l.querySelector('.pb-rail').setAttribute('aria-valuenow',n)}}},500);
+  if(z.textContent!==texte)z.textContent=texte;
+  let j=hote.querySelector('.lg-jauge');if(!j){j=document.createElement('span');j.className='lg-jauge lg-j-'+k;j.setAttribute('role','progressbar');j.setAttribute('aria-label','Garantie '+t);j.setAttribute('aria-valuemin','0');j.setAttribute('aria-valuemax',MAX[k]);j.innerHTML='<i></i>';hote.append(j)}
+  const n=Math.min(p[k],MAX[k]);if(j.getAttribute('aria-valuenow')!==String(n)){j.setAttribute('aria-valuenow',n);j.title=n.toLocaleString('fr-FR')+' / '+MAX[k].toLocaleString('fr-FR');j.firstChild.style.width=(100*n/MAX[k])+'%'}})},500);
 })();
 </script>
 <style id="legend-css-god-detail">
@@ -44733,9 +44727,11 @@ const corps=chance=>`<h4>Fréquence</h4><ul><li><span>Un godpack tombe</span><em
 <h4>Chacune des 7 autres cartes</h4><ul>${ligne('SSR','Chance par carte',pc(98.8))}${ligne('LR','Chance par carte',pc(1))}${ligne('SC','Chance par carte',pc(.2))}</ul>
 <h4>Bonus par godpack</h4><ul>${ligne('NV','Une 2e Nova',pc(.7))}${ligne('LR','Au moins une 3e LR',pc(AU_MOINS(.01)))}${ligne('SC','Au moins une SC',pc(AU_MOINS(.002)))}</ul>
 <p style="margin:7px 0 0;font-size:10px;color:#b9b2c6">* 6 si une 2e Nova tombe.</p>`;
-setInterval(()=>{const god=document.querySelector('#viewRoot .lg-god');if(!god||typeof window.legendGodChance!=='function')return;
- let z=god.parentElement.querySelector(':scope>#legendGodDetail');if(!z){z=document.createElement('div');z.id='legendGodDetail';god.after(z)}
- const c=window.legendGodChance();if(z.dataset.c!==String(c)){z.dataset.c=c;z.innerHTML=corps(c)}},500);
+function ouvrir(){let d=document.getElementById('legendGodFenetre');
+ if(!d){d=document.createElement('dialog');d.id='legendGodFenetre';d.setAttribute('aria-label','Détails du godpack');d.innerHTML='<header><b>Détails du godpack</b><button type="button" aria-label="Fermer">×</button></header><div id="legendGodDetail"></div>';d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d)}
+ d.querySelector('#legendGodDetail').innerHTML=corps(window.legendGodChance());d.showModal()}
+setInterval(()=>{const place=document.querySelector('#viewRoot .nlsb-odds li.lg-gp .nlsb-bar');if(!place||place.querySelector('.lg-voir'))return;
+ const b=document.createElement('button');b.type='button';b.className='lg-voir';b.textContent='ⓘ Voir les détails';b.onclick=e=>{e.stopPropagation();ouvrir()};place.append(b)},300);
 })();
 </script>
 
@@ -44834,6 +44830,86 @@ startStoryBattle=function(id){
  const r=lancer.apply(this,arguments);
  try{const b=state.story.battle;if(r&&b?.mode==='story'){const d=b.diff||0;if(!suffit(storyAvailableTeam(),d)){b.log.push('⚠ Équipe sous le minimum ('+NOMS[d]+') : les ennemis sont enragés.');save();if(view==='combat')renderCombat()}}}catch(e){}
  return r;
+};
+})();
+</script>
+
+<style id="legend-css-badges">
+html body [data-rr]{background-image:var(--deg)!important;background-size:220% 100%!important;color:#14061c!important;text-shadow:none!important;animation:lg-gp 3s linear infinite!important}
+html body [data-rr="NV"]{--deg:linear-gradient(110deg,#0fbf6a,#7dffb0,#e6fff0,#2fe37a,#12d6c4,#0fbf6a)}
+html body [data-rr="LR"]{--deg:linear-gradient(110deg,#e0122e,#ff6a4d,#ffd0c2,#ff414e,#ff2d8a,#e0122e)}
+html body [data-rr="SSR"]{--deg:linear-gradient(110deg,#e0a21c,#ffe27a,#fffbe0,#f5ce65,#ff9e2c,#e0a21c)}
+html body [data-rr="R"]{--deg:linear-gradient(110deg,#2f7fe0,#7fc4ff,#e6f4ff,#59a8ff,#7b7bff,#2f7fe0)}
+@media (prefers-reduced-motion:reduce){html body [data-rr]{animation:none!important}}
+</style>
+<script id="legend-badges">
+/* Badges de rareté en dégradé, comme SC et GP. */
+setInterval(()=>{document.querySelectorAll('#viewRoot .nlsb-odds li>b,#legendGodDetail i.gr').forEach(b=>{const t=b.textContent.trim();if(/^(NV|LR|SSR|R)$/.test(t)&&b.dataset.rr!==t)b.dataset.rr=t})},400);
+</script>
+<style id="legend-css-presentation">
+html body #viewRoot .nlsb-odds li>strong{display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;align-content:center}
+html body #viewRoot .nlsb-odds li>strong>.lg-un{order:1;flex:0 0 100%;text-align:right}
+html body #viewRoot .nlsb-odds li>strong>.lg-pity{order:2;flex:0 0 100%;text-align:right;margin-top:3px}
+html body #viewRoot .nlsb-odds li>strong>.lg-jauge{order:3;display:block;flex:0 0 130px;height:5px;margin-top:4px;border-radius:99px;background:#ffffff26;overflow:hidden}
+.lg-jauge>i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s}
+.lg-j-gp>i{background:linear-gradient(90deg,#ff4d6d,#ffb400,#2fe37a,#3fb6ff,#a66bff)}
+.lg-j-nv>i{background:linear-gradient(90deg,#0fbf6a,#7dffb0)}
+.lg-j-lr>i{background:linear-gradient(90deg,#e0122e,#ff6a4d)}
+html body .lg-voir{display:inline-block;justify-self:start;align-self:flex-start;width:max-content;margin-top:5px;padding:5px 12px;border:1px solid #d9c2ff88;border-radius:99px;background:#a64fff38;color:#fff;font:800 11px/1 Outfit,system-ui,sans-serif;cursor:pointer;pointer-events:auto;position:relative;z-index:2}
+html body .lg-voir:hover,html body .lg-voir:focus-visible{background:#a64fff80;border-color:#fff}
+#legendGodFenetre{width:min(440px,calc(100vw - 24px));max-height:86vh;padding:0;border:1px solid #c9a8ff66;border-radius:16px;background:#140b22;color:#fff;font-family:Outfit,system-ui,sans-serif;overflow:auto}
+#legendGodFenetre::backdrop{background:#000b}
+#legendGodFenetre header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#22123a;font-size:14px}
+#legendGodFenetre header button{width:30px;height:30px;border:0;border-radius:99px;background:#ffffff1f;color:#fff;font-size:18px;cursor:pointer}
+#legendGodFenetre #legendGodDetail{margin:0;border:0;border-radius:0;background:none}
+</style>
+<style id="legend-css-sans-types">
+.ty-badges,.ty-icons,.ty-chips,[class*="ty-help"],.ty-note,.tower-day,[data-team-type],.story-weather-type{display:none!important}
+/* cartes en combat : rien qui se chevauche */
+html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .cf3-serial,html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .cf3-hp,html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .tcg-card-hp,html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .cf3-native,html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .card-evolution-stars,html body .story-fighter>button.lg-a-carte .lg-cf .cf3 .cf3-rule{display:none!important}
+html body .story-fighter>button.lg-a-carte>.spd-badge{top:5px!important;right:5px!important;left:auto!important;bottom:auto!important;translate:none!important;margin:0!important}
+html body .story-fighter>button.lg-a-carte>.story-active-marker{display:none!important}
+html body .story-fighter>button>.lg-cf .cf3-row{display:block!important}
+html body .story-fighter>button>.lg-cf .cf3-series{display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body .story-fighter>button>.lg-cf .cf3-name{line-height:1.05!important}
+</style>
+<script id="legend-sans-types">
+/* Les types (feu, eau, ombre…) sont retirés : plus de badge, de filtre ni de bonus de dégâts. */
+(()=>{
+if(typeof CARD_TYPES!=='undefined')for(const k of Object.keys(CARD_TYPES))delete CARD_TYPES[k];
+if(typeof cardTypes==='function')cardTypes=()=>[];
+if(typeof typeBadgesHTML==='function')globalThis.typeBadgesHTML=typeBadgesHTML=()=>'';
+if(typeof typeHelpButton==='function')globalThis.typeHelpButton=typeHelpButton=()=>'';
+})();
+</script>
+
+<style id="legend-css-phase2">
+#legendPhase2{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#b0002066,#000c);animation:lg-ph2 1.8s ease forwards}
+#legendPhase2 b{font:900 clamp(34px,9vw,84px)/1 Outfit,system-ui,sans-serif;color:#fff;text-shadow:0 0 24px #ff2d4d,0 4px 0 #7a0016;letter-spacing:.06em}
+@keyframes lg-ph2{0%{opacity:0;transform:scale(1.2)}15%,70%{opacity:1;transform:none}100%{opacity:0}}
+</style>
+<script id="legend-boss-phase2">
+/* Boss d’événement : à sa première mort il reprend tous ses PV (phase 2). La seconde est définitive.
+   Les boss qui ont déjà plusieurs phases (duo de la Bête, Cell Max) ne sont pas doublés. */
+(()=>{
+function niveau(b){try{
+ if(b.mode==='noel')return noelLevel(b.level);
+ if(b.mode==='event')return halloweenLevels.find(l=>l.id===b.level);
+ if(b.mode==='hw26')return hw26Level(b.level);
+}catch(e){}return null}
+function concerne(b){const l=b&&niveau(b);return !!l&&!!l.boss&&!l.duo&&!l.kit?.cell&&!(l.kit?.phases?.length>1)}
+const avant=completeStoryBattle;
+completeStoryBattle=function(b,won){
+ if(won&&b&&!b.result&&!b.phase2&&concerne(b)&&b.players.some(u=>u.hp>0)){
+  const boss=b.enemies.reduce((m,u)=>!m||u.maxHp>m.maxHp?u:m,null);
+  if(boss){b.phase2=true;boss.hp=boss.maxHp;boss.struck=false;delete boss.bleed;delete boss.burn;delete boss.frozen;delete boss.frozenStun;
+   b.players.forEach(u=>{u.acted=false});const i=b.players.findIndex(u=>u.hp>0);if(i>=0)b.active=i;b.target=b.enemies.indexOf(boss);
+   b.log.push('☠ '+(boss.name||'Le boss')+' se relève avec tous ses PV : PHASE 2 !');b.log=b.log.slice(-6);
+   document.getElementById('legendPhase2')?.remove();const e=document.createElement('div');e.id='legendPhase2';e.innerHTML='<b>PHASE 2</b>';(document.fullscreenElement||[...document.querySelectorAll('dialog:modal')].pop()||document.body).append(e);setTimeout(()=>e.remove(),1900);
+   try{save()}catch(x){}
+   return;}
+ }
+ return avant.apply(this,arguments);
 };
 })();
 </script>
