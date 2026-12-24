@@ -40216,7 +40216,7 @@ html body :is(.anime-card-frame,#lgz#lgz):has(>canvas.lg-nebu){background:transp
 html body .anime-card-frame:has(>canvas.lg-nebu)::before,html body .anime-card-frame:has(>canvas.lg-nebu)::after{display:none!important}
 html body .anime-card-frame:has(>canvas.lg-nebu)>.tcg-card-portrait{box-shadow:none!important;-webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000),linear-gradient(#0000,#000 5%,#000 95%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
 html body .anime-card-frame:has(>canvas.lg-nebu)>.cf3{transform:scale(.89)!important;transform-origin:50% 50%!important}
-html body .anime-card-frame:has(>canvas.lg-nebu)>.legend-note{margin-top:3.5%!important}
+
 </style>
 <script id="legend-nebu">
 (()=>{
@@ -40323,7 +40323,7 @@ html body :is(.anime-card-frame,#lgz#lgz):has(>canvas.lg-petale){background:tran
 html body .anime-card-frame:has(>canvas.lg-petale)::before,html body .anime-card-frame:has(>canvas.lg-petale)::after{display:none!important}
 html body .anime-card-frame:has(>canvas.lg-petale)>.tcg-card-portrait{box-shadow:none!important;inset:0!important;width:100%!important;height:100%!important;border-radius:6%!important}
 html body .anime-card-frame:has(>canvas.lg-petale)>.cf3{transform:scale(.89)!important;transform-origin:50% 50%!important}
-html body .anime-card-frame:has(>canvas.lg-petale)>.legend-note{margin-top:3.5%!important}
+
 </style>
 <script id="legend-petale">
 (()=>{
@@ -41456,7 +41456,7 @@ return {select,mount};
 <script id="legend-imported-music-reveal">(()=>{'use strict';
 const config=JSON.parse(document.getElementById('legend-imported-music-library').textContent);
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/×/g,'x').replace(/[^a-z0-9]/g,'');
-const alias={kurokonobasket:'kurokobasket',hunterhunter:'hunterxhunter',fullmetalalchemistbrotherhood:'fullmetalalchemist',thattimeigotreincarnatedasaslime:'tensura',rezerostartinglifeinanotherworld:'rezero',parasyte:'parasite',shingekinokyojin:'attackontitan',kimetsunoyaiba:'demonslayer'};
+const alias={haikyu:'haikyuu',boruto:'naruto',lattaquedestitans:'attackontitan',kurokonobasket:'kurokobasket',hunterhunter:'hunterxhunter',fullmetalalchemistbrotherhood:'fullmetalalchemist',thattimeigotreincarnatedasaslime:'tensura',rezerostartinglifeinanotherworld:'rezero',parasyte:'parasite',shingekinokyojin:'attackontitan',kimetsunoyaiba:'demonslayer'};
 // Import both original track collections, including unassigned original links; route only by matching series.
 const index=new Map();for(const library of [config.anime,...Object.values(config.hosted)])for(const [name,tracks] of Object.entries(library)){const key=norm(name);const old=index.get(key)||[];index.set(key,[...new Map([...old,...tracks].filter(x=>x?.url).map(x=>[x.url,x])).values()]);}
 const tracks=c=>index.get(norm(c?.series))||index.get(alias[norm(c?.series)])||[];
@@ -42557,7 +42557,7 @@ const menu=document.getElementById('legendTestMenu'),open=document.getElementByI
 const badge=document.createElement('div');badge.id='legendGodBadge';badge.textContent='GODPACK';pack.append(badge);
 function intro(suite){suite()}
 /* Godpack : 10 cartes au moins SSR, 2 LR garanties ; sur chacune des 8 autres, 1 % de LR et 0,2 % de secrète. */
-let chance=.007,servi=0;
+let chance=.09,servi=0;
 const BOOSTERS=['multivers','shonen','shojo','isekai'];
 function composer(pool){
  const pris=new Set(),tire=r=>{const tous=pool.filter(c=>c.rarity===r),l=tous.filter(c=>!pris.has(c.id)),s=l.length?l:tous,c=s[Math.floor(Math.random()*s.length)];if(c)pris.add(c.id);return c};
@@ -42566,6 +42566,7 @@ function composer(pool){
  return t.every(Boolean)?t:null;
 }
 window.legendGodTirage=(id,pool)=>{if(!BOOSTERS.includes(id)||Math.random()>=chance/100)return null;const t=composer(pool);if(t)servi++;return t};
+window.legendGodForcer=(id,pool)=>{if(!BOOSTERS.includes(id))return null;const t=composer(pool);if(t)servi++;return t};
 window.legendGodChance=v=>{if(v>=0&&v<=100)chance=v;return chance};
 const ouvrir=openPack;
 openPack=function(){const avant=servi,r=ouvrir.apply(this,arguments);
@@ -42711,69 +42712,6 @@ html body{-webkit-user-select:none;user-select:none}
 html body input,html body textarea,html body [contenteditable=true]{-webkit-user-select:text;user-select:text}
 html body img{-webkit-user-drag:none}
 </style>
-<style id="legend-css-notes">
-.legend-note{position:absolute!important;left:50%!important;top:2.6%!important;transform:translateX(-50%)!important;width:21%!important;aspect-ratio:2/1;container-type:inline-size;z-index:12;pointer-events:none;margin:0!important;padding:0!important}
-.legend-note>b{position:absolute;left:0;right:0;top:0;text-align:center;font-weight:900;font-style:normal;font-size:max(9px,27cqw);line-height:1.25;letter-spacing:0;color:transparent!important;-webkit-text-fill-color:transparent;-webkit-background-clip:text!important;background-clip:text!important;background-size:200% 100%!important;background-repeat:repeat!important;text-shadow:none;animation:legend-note-flux var(--vite,3s) linear infinite;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000c)}
-@keyframes legend-note-flux{from{background-position:0 0}to{background-position:200% 0}}
-.legend-note>small{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;color:#fff;font:700 9px/1.3 Outfit,sans-serif;text-shadow:0 1px 2px #000,0 0 4px #000}
-</style>
-<script id="legend-notes">
-/* Gradation : chaque exemplaire reçoit une note de 1 à 100, tirée au hasard et indépendante de la rareté. */
-(()=>{
-const CLE='legend-notes-v1',vus={},essais=new WeakMap();let notes={},sale=false;
-try{notes=JSON.parse(localStorage.getItem(CLE))||{}}catch(e){}
-const tirer=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967200);return 1+a[0]%100};
-function accorder(){
- for(const id in {...state.qty,...vus}){const n=Math.min(9999,Math.max(0,state.qty[id]|0)),avant=vus[id];if(avant===n)continue;const l=notes[id]||(notes[id]=[]);
-  if(avant!==undefined&&n!==avant)l.length=Math.min(l.length,Math.min(avant,n));
-  while(l.length<n){l.push(tirer());sale=true}vus[id]=n;sale=true}
- if(sale){sale=false;try{localStorage.setItem(CLE,JSON.stringify(notes))}catch(e){}}
-}
-const mes=id=>(notes[id]||[]).slice(0,state.qty[id]|0);
-window.legendNotes=mes;
-/* Une couleur par dizaine ; à l'intérieur d'une dizaine, le dégradé s'enrichit de x0 à x9. */
-const TEINTES=['#d5dbe6','#2fe07a','#17e0ce','#3aa5ff','#7478ff','#bb6bff','#ff4fa8','#ff4d45','#ff8a1f','#ffc800'];
-/* Seul le chiffre est coloré : un dégradé qui défile, de plus en plus riche de x0 à x9. */
-function habiller(el,n){
- const b=el.querySelector('b');if(b.dataset.n===String(n))return;b.dataset.n=n;b.textContent=n;
- const base=TEINTES[Math.floor(n/10)]||'#fff',u=n%10,clair=`color-mix(in srgb,${base},#fff ${35+u*6}%)`,fonce=`color-mix(in srgb,${base},#000 ${8+u*4}%)`;
- let motif=[base,clair];for(let i=0;i<Math.ceil(u/2);i++)motif.push(i%2?clair:fonce,base,i%2?'#fff':clair);
- if(n===100)motif=['#ff3b3b','#ffb000','#33d17a','#21c7ff','#7a5cff','#ff3bd0'];
- b.style.backgroundImage=`linear-gradient(100deg,${[...motif,motif[0]].join(',')})`;
- b.style.setProperty('--vite',(n===100?1.6:3.4-u*.2)+'s');
-}
-let images=null;
-function identifier(face){
- const d=face.closest('[data-card]');if(d)return Number(d.dataset.card);
- const img=face.querySelector('img'),u=img&&(img.dataset.full||img.getAttribute('src'));if(!u)return null;
- images||=new Map(cards.map(c=>[c.image,c.id]));return images.get(u)??null;
-}
-function noteDe(face){
- const pack=face.closest('#packDialog');
- if(pack){const r=face.closest('[data-reveal]');if(!r||typeof currentPull==='undefined')return null;const i=Number(r.dataset.reveal),id=currentPull[i];if(id==null)return null;
-  if(pack.classList.contains('legend-test-pack')){let t=essais.get(currentPull);if(!t)essais.set(currentPull,t=currentPull.map(tirer));return{n:t[i]}}
-  const l=mes(id),apres=currentPull.slice(i+1).filter(x=>x===id).length,n=l[l.length-1-apres];return n?{n}:null}
- if(face.closest('#updateLogDialog,#legendNuit'))return null;
- const id=identifier(face);if(id==null)return null;const l=mes(id);if(!l.length)return null;
- return{n:Math.max(...l),toutes:face.closest('#cardDialog')&&l.length>1?[...l].sort((a,b)=>b-a):null};
-}
-function poser(face){
- let el=face.querySelector(':scope>.legend-note');const v=noteDe(face);
- if(!v){el?.remove();return}
- if(!el){el=document.createElement('span');el.className='legend-note';el.innerHTML='<b></b>';const nom=face.querySelector('.cf3-name,strong');if(nom)el.style.fontFamily=getComputedStyle(nom).fontFamily;el.firstChild.style.fontFamily='inherit';if(getComputedStyle(face).position==='static')face.style.position='relative';face.append(el)}
- el.setAttribute('aria-label','Note '+v.n+' sur 100');habiller(el,v.n);
- let s=el.querySelector('small');const txt=v.toutes?v.toutes.slice(0,8).join(' · ')+(v.toutes.length>8?' …':''):'';
- if(txt){if(!s){s=document.createElement('small');el.append(s)}if(s.textContent!==txt)s.textContent=txt}else s?.remove();
-}
-const REPERE='.tcg-card-border,.transcendent-card-face';
-const attente=new Set();let prevu=false;
-function traiter(){prevu=false;try{accorder()}catch(e){}for(const r of attente){if(!r.isConnected)continue;if(r.matches?.(REPERE))poser(r.parentElement);r.querySelectorAll?.(REPERE).forEach(x=>poser(x.parentElement))}attente.clear()}
-const prevoir=n=>{attente.add(n);if(!prevu){prevu=true;setTimeout(traiter,30)}};
-new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&!n.classList.contains('legend-note'))prevoir(n.parentElement?.closest('[data-card],[data-reveal]')||n)}).observe(document.body,{childList:true,subtree:true});
-setInterval(()=>prevoir(document.querySelector('dialog[open]')||document.getElementById('viewRoot')||document.body),900);
-prevoir(document.body);
-})();
-</script>
 <script id="legend-hors-booster">
 /* Les évolutions ne sortent d’aucun tirage ; une carte d’événement ne sort que du booster de son événement (legendEventPick). */
 (()=>{
@@ -42847,8 +42785,8 @@ html body .ps7e-pick-btn[data-studio-panel="titles"] .yt .yt-img-name{font-size:
 </style>
 
 <style id="legend-css-reglages">
-html.lr-sans-notes .legend-note{display:none!important}
-html.lr-notes-fixes .legend-note>b{animation:none!important}
+
+
 html.lr-sans-nom .cf3-name,html.lr-sans-nom .cf3-series,html.lr-sans-nom .cf3-rule{visibility:hidden!important}
 html.lr-sans-infos .cf3-serial,html.lr-sans-infos .tcg-card-hp{display:none!important}
 html.lr-sans-etoiles .card-evolution-stars{display:none!important}
@@ -42856,7 +42794,7 @@ html.lr-sans-rarete .cf3-tag{display:none!important}
 html.lr-sans-reflets .yuro-material-shine,html.lr-sans-reflets .yuro-material-glare{display:none!important}
 html.lr-sans-barre,html.lr-sans-barre *{scrollbar-width:none!important}
 html.lr-musee-barre .mp-bar{display:flex!important}
-.legend-note{scale:var(--lr-note,1);transform-origin:top center}
+
 /* Paramètres, dans le style du site */
 html body #legendSettings{width:min(900px,94vw)!important;max-width:94vw!important;height:min(680px,90vh)!important;max-height:90vh!important;padding:0!important;border:0!important;border-radius:0!important;background:#100c18!important;color:#f4eefc!important;box-shadow:0 30px 90px #000c,inset 0 0 0 1px #ffffff1f!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%);overflow:hidden!important;font-family:Outfit,system-ui,sans-serif!important}
 html body #legendSettings[open]{display:flex!important;flex-direction:column}
@@ -42888,12 +42826,12 @@ html body #legendSettings .ls-footer .ls-done{background:linear-gradient(100deg,
 <script id="legend-reglages">
 (()=>{
 const d=document.getElementById('legendSettings');if(!d)return;
-const CLE='legend-reglages-plus-v1',BASE={notes:true,notesAnim:true,notesTaille:100,nom:true,infos:true,etoiles:true,rarete:true,reflets:true,musique:true,flou:100,battement:100,vagues:100,cases:true,arcs:true,sonsInterface:true,sonsRarete:true,nuitOuverte:false,museeBarre:false,barre:true,lumiere:100,couleurs:100};
+const CLE='legend-reglages-plus-v1',BASE={nom:true,infos:true,etoiles:true,rarete:true,reflets:true,musique:true,flou:100,battement:100,vagues:100,cases:true,arcs:true,sonsInterface:true,sonsRarete:true,nuitOuverte:false,museeBarre:false,barre:true,lumiere:100,couleurs:100};
 let r={...BASE};try{Object.assign(r,JSON.parse(localStorage.getItem(CLE))||{})}catch(e){}
 function appliquer(){
  window.legendReglages=r;const h=document.documentElement,classe=(n,v)=>h.classList.toggle(n,!!v);
- classe('lr-sans-notes',!r.notes);classe('lr-notes-fixes',!r.notesAnim);classe('lr-sans-nom',!r.nom);classe('lr-sans-infos',!r.infos);classe('lr-sans-etoiles',!r.etoiles);classe('lr-sans-rarete',!r.rarete);classe('lr-sans-reflets',!r.reflets);classe('lr-sans-barre',!r.barre);classe('lr-musee-barre',r.museeBarre);
- h.style.setProperty('--lr-note',r.notesTaille/100);
+ classe('lr-sans-nom',!r.nom);classe('lr-sans-infos',!r.infos);classe('lr-sans-etoiles',!r.etoiles);classe('lr-sans-rarete',!r.rarete);classe('lr-sans-reflets',!r.reflets);classe('lr-sans-barre',!r.barre);classe('lr-musee-barre',r.museeBarre);
+ 
  h.style.filter=r.lumiere===100&&r.couleurs===100?'':`brightness(${r.lumiere}%) saturate(${r.couleurs}%)`;
 }
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(r))}catch(e){}appliquer()};
@@ -42904,7 +42842,7 @@ function panneau(id,onglet,titre,html){
  const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.lsTab=id;b.setAttribute('aria-selected','false');b.textContent=onglet;nav.append(b);
  const s=document.createElement('section');s.className='ls-panel';s.dataset.lsPanel=id;s.setAttribute('role','tabpanel');s.hidden=true;s.innerHTML=`<h3>${titre}</h3>${html}`;corps.append(s);
 }
-panneau('cartes','✦ Cartes','Cartes',oui('notes','Note sur 100','En haut de chaque carte possédée')+oui('notesAnim','Dégradé animé des notes')+jauge('notesTaille','Taille de la note',60,160)+oui('nom','Nom et série')+oui('infos','Numéro et PV')+oui('rarete','Étiquette de rareté')+oui('etoiles','Étoiles d’évolution')+oui('reflets','Reflets brillants'));
+panneau('cartes','✦ Cartes','Cartes',oui('nom','Nom et série')+oui('infos','Numéro et PV')+oui('rarete','Étiquette de rareté')+oui('etoiles','Étoiles d’évolution')+oui('reflets','Reflets brillants'));
 panneau('revelation','◆ Révélation','Révélation',oui('musique','Écran musical','Désactivé : la carte s’affiche directement')+jauge('flou','Flou des trois cases',0,200)+oui('cases','Afficher les trois cases')+jauge('battement','Battement du rond central',0,250)+jauge('vagues','Taille des vagues',30,170)+oui('arcs','Arcs tournants'));
 panneau('plus','＋ Plus','Plus',oui('nuitOuverte','Night Market déjà retourné','Plus besoin de toucher les cartes')+oui('museeBarre','Barre de visite du Musée','Pause, grille, recherche')+`<div class="ls-row"><span>Plein écran</span><button type="button" data-lr-plein>Activer</button></div>`);
 d.querySelector('[data-ls-panel="audio"]').insertAdjacentHTML('beforeend',oui('sonsInterface','Sons des clics et de l’interface')+oui('sonsRarete','Sons de rareté à l’ouverture'));
@@ -43616,7 +43554,7 @@ for(const t of ['story','booster','tower']){const rang=questOneTime.filter(o=>o.
 (()=>{
 const TABLE='legend_saves_v1',JEU='legend-partie-v2',TOUR='legend-tour-v2',PROPRIO='legend-nuage-compte',REV='legend-nuage-rev',EMPREINTE='legend-nuage-empreinte';
 /* Rangés à part de la partie : cartes d’événement et notes de cartes. */
-const A_PART={evenement:'legend-cartes-evenement-v1',notes:'legend-notes-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1'};
+const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1'};
 const poser=(k,v)=>{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)};
 /* Au démarrage, sans partie dans le navigateur, c’est la version en ligne qui fait foi. */
 let absente=localStorage.getItem(JEU)===null;
@@ -44713,17 +44651,34 @@ window.legendFusees=(nb,rang)=>{
  };
 };
 </script>
-<style id="legend-css-pity">#viewRoot .lg-pity{display:block;margin-top:3px;font:800 10px/1.2 Outfit,system-ui,sans-serif;color:#ffd96a;text-shadow:0 1px 3px #000;white-space:nowrap}</style>
+<style id="legend-css-pity">
+#viewRoot .nlsb-odds li.lg-gp>b,#legendPityBarres [data-pb="gp"]>b{background:linear-gradient(110deg,#ff4d6d,#ffb400,#f8f64a,#2fe37a,#3fb6ff,#a66bff,#ff4d6d)!important;background-size:220% 100%!important;color:#14061c!important;animation:lg-gp 3s linear infinite}
+#viewRoot .nlsb-odds li.lg-gp .nlsb-bar>i{background:linear-gradient(90deg,#ff4d6d,#ffb400,#2fe37a,#3fb6ff,#a66bff)!important}
+@keyframes lg-gp{to{background-position:220% 0}}
+@media (prefers-reduced-motion:reduce){#viewRoot .lg-gp>b,#legendPityBarres [data-pb="gp"]>b{animation:none!important}}
+#viewRoot .lg-god{display:none!important}
+#viewRoot .nlsb-odds li .lg-pity{display:block;margin-top:3px;font:800 10px/1.2 Outfit,system-ui,sans-serif;color:#ffd96a;text-shadow:0 1px 3px #000;white-space:nowrap}
+
+#legendPityBarres{margin:12px 0;padding:12px 14px;border:1px solid #ffd96a55;border-radius:14px;background:#140b22cc;font-family:Outfit,system-ui,sans-serif;color:#fff}
+#legendPityBarres p{margin:0 0 8px;font-size:13px;font-weight:900;color:#ffd96a;text-transform:uppercase;letter-spacing:.06em}
+#legendPityBarres .pb{display:flex;align-items:center;gap:10px;margin-top:8px}
+#legendPityBarres .pb>b{width:34px;text-align:center;padding:3px 0;border-radius:6px;background:var(--c);color:#14061c;font-size:12px}
+#legendPityBarres .pb-rail{position:relative;flex:1;height:20px;border-radius:99px;background:#ffffff1a;overflow:hidden}
+#legendPityBarres .pb-rail i{position:absolute;inset:0 auto 0 0;width:0;min-width:0;background:var(--c);box-shadow:0 0 12px #ffffff55;transition:width .5s}
+#legendPityBarres .pb-rail span{position:absolute;inset:0;display:grid;place-items:center;font:800 11px/1 Outfit,sans-serif;text-shadow:0 1px 3px #000,0 0 3px #000}
+</style>
 <script id="legend-pity">
-/* Garantie : au plus tard une LR au 700e booster sans LR, et une Nova au 7 000e sans Nova. */
+/* Garantie : au plus tard une LR au 300e booster sans LR, et une Nova au 3 000e sans Nova. */
 (()=>{
-const MAX={lr:700,nv:7000},RARETE={lr:'Secret',nv:'Nova'};
+const MAX={lr:300,nv:3000,gp:1000},RARETE={lr:'Secret',nv:'Nova'};
 const CLE='legend-pity-v1';
 const compteur=()=>{let p;try{p=JSON.parse(localStorage.getItem(CLE))}catch(e){}const o={};for(const k in MAX)o[k]=Number.isInteger(p?.[k])&&p[k]>=0?p[k]:0;return o};
 const bas=['Commun','Rare','Épique','Légendaire','Mythique'];
 window.legendPity=(booster,pool,packId)=>{
  if(packId==='halloween'||!booster?.length)return booster;
- const p=compteur(),cartes=booster.slice();
+ const p=compteur();let cartes=booster.slice();
+ /* godpack garanti au plus tard au 1 000e booster sans godpack */
+ p.gp++;if(cartes.length>=10)p.gp=0;else if(p.gp>=MAX.gp){const t=window.legendGodForcer?.(packId,pool);if(t){cartes=t;p.gp=0}}
  for(const k of ['nv','lr']){p[k]++;const r=RARETE[k];
   if(p[k]>=MAX[k]&&!cartes.some(c=>c.rarity===r)){
    let choix=pool.filter(c=>c.rarity===r);if(!choix.length)choix=cards.filter(c=>c.rarity===r&&c.image&&!c.retired&&!window.legendHorsBooster?.(c));
@@ -44734,11 +44689,151 @@ window.legendPity=(booster,pool,packId)=>{
  localStorage.setItem(CLE,JSON.stringify(p));
  return cartes};
 window.legendPityEtat=compteur;
+const INFOS={gp:['GP','linear-gradient(110deg,#ff4d6d,#ffb400,#f8f64a,#2fe37a,#3fb6ff,#a66bff,#ff4d6d)'],lr:['LR','#ff414e'],nv:['NV','#2fe37a']};
+/* Ligne GP (godpack) au-dessus de SC, et « Garantie dans X » sous GP, NV et LR. */
 setInterval(()=>{
- document.querySelectorAll('#viewRoot .nlsb-odds li').forEach(li=>{
-  const t=li.textContent.trim(),k=/^LR/.test(t)?'lr':/^NV/.test(t)?'nv':null,hote=li.querySelector('strong');if(!k||!hote)return;
-  const reste=MAX[k]-compteur()[k],texte='🎁 Garantie dans '+reste.toLocaleString('fr-FR')+' booster'+(reste>1?'s':'');
+ const liste=document.querySelector('#viewRoot .nlsb-odds');if(!liste||typeof window.legendGodChance!=='function')return;
+ const chance=window.legendGodChance();let gp=liste.querySelector('li.lg-gp');
+ if(!gp){gp=document.createElement('li');gp.className='lg-gp';gp.style.setProperty('--r','#c9a8ff');gp.style.setProperty('--w','0.1%');gp.innerHTML='<b>GP</b><span class="nlsb-bar"><small><em>Godpack · chance par booster</em></small><i></i></span><strong></strong>';const sc=liste.querySelector('li:not(.lg-gp)');if(!sc)return;sc.before(gp)}
+ const s=gp.querySelector('strong');if(s.dataset.c!==String(chance)){s.dataset.c=chance;s.innerHTML=chance.toLocaleString('fr-FR',{maximumFractionDigits:4})+'<small>%</small>'}
+ const p=compteur();
+ liste.querySelectorAll('li').forEach(li=>{const t=li.querySelector(':scope>b')?.textContent.trim(),k={GP:'gp',LR:'lr',NV:'nv'}[t],hote=li.querySelector('strong');if(!k||!hote)return;
+  const reste=Math.max(1,MAX[k]-p[k]),texte='🎁 Garantie dans '+reste.toLocaleString('fr-FR')+' booster'+(reste>1?'s':'');
   let z=hote.querySelector('.lg-pity');if(!z){z=document.createElement('small');z.className='lg-pity';hote.append(z)}
   if(z.textContent!==texte)z.textContent=texte})},500);
+setInterval(()=>{
+ const liste=document.querySelector('#viewRoot .nlsb-odds');if(!liste)return;
+ let z=liste.parentElement.querySelector(':scope>#legendPityBarres');
+ if(!z){z=document.createElement('div');z.id='legendPityBarres';z.innerHTML='<p>🎁 Carte garantie</p>'+Object.entries(INFOS).map(([k,[nom,c]])=>`<div class="pb" data-pb="${k}" style="--c:${c}"><b>${nom}</b><div class="pb-rail" role="progressbar" aria-label="Garantie ${nom}" aria-valuemin="0" aria-valuemax="${MAX[k]}"><i></i><span></span></div></div>`).join('');liste.after(z)}
+ const p=compteur();
+ for(const k in MAX){const l=z.querySelector('[data-pb="'+k+'"]'),n=Math.min(p[k],MAX[k]),texte=n.toLocaleString('fr-FR')+' / '+MAX[k].toLocaleString('fr-FR'),t=l.querySelector('span');
+  if(t.textContent!==texte){t.textContent=texte;l.querySelector('i').style.width=(100*n/MAX[k])+'%';l.querySelector('.pb-rail').setAttribute('aria-valuenow',n)}}},500);
+})();
+</script>
+<style id="legend-css-god-detail">
+#legendGodDetail{margin:8px 0 12px;padding:12px 14px;border:1px solid #c9a8ff55;border-radius:14px;background:#140b22d9;font-family:Outfit,system-ui,sans-serif;color:#fff}
+#legendGodDetail h4{margin:8px 0 5px;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#d9c2ff}
+#legendGodDetail h4:first-child{margin-top:0}
+#legendGodDetail ul{margin:0;padding:0;list-style:none}
+#legendGodDetail li{display:flex;align-items:center;gap:9px;padding:4px 0;border-bottom:1px solid #ffffff14;font-size:12px}
+#legendGodDetail li i.gr{font-style:normal;font-weight:900;flex:none;width:34px;padding:3px 0;border-radius:6px;text-align:center;color:#14061c;background:var(--c)!important;font-size:11px}
+#legendGodDetail li span{flex:1}
+#legendGodDetail li em{font-style:normal;font-weight:800;white-space:nowrap;font-size:13px}
+</style>
+<script id="legend-god-detail">
+/* Tout ce qu’un godpack peut contenir. Les chiffres suivent le tirage (module legend-godpack) :
+   2 LR + 1 Nova garanties, 0,7 % de 2e Nova, puis chaque autre carte : 0,2 % SC, 1 % LR, sinon SSR. */
+(()=>{
+const C={SC:'#fff',NV:'#2fe37a',LR:'#ff414e',SSR:'#f5ce65'};
+const pc=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+const ligne=(r,texte,val)=>`<li style="--c:${C[r]}"><i class="gr">${r}</i><span>${texte}</span><em>${val}</em></li>`;
+const AU_MOINS=p=>100*(1-(.993*Math.pow(1-p,7)+.007*Math.pow(1-p,6)));
+const corps=chance=>`<h4>Fréquence</h4><ul><li><span>Un godpack tombe</span><em>${chance.toLocaleString('fr-FR',{maximumFractionDigits:4})} %${chance>0?' · 1 tous les '+Math.round(100/chance).toLocaleString('fr-FR')+' boosters':''}</em></li></ul>
+<h4>Toujours dedans (10 cartes)</h4><ul>${ligne('LR','Garanties','2 cartes')}${ligne('NV','Garantie','1 carte')}${ligne('SSR','Minimum pour les autres','7 cartes*')}</ul>
+<h4>Chacune des 7 autres cartes</h4><ul>${ligne('SSR','Chance par carte',pc(98.8))}${ligne('LR','Chance par carte',pc(1))}${ligne('SC','Chance par carte',pc(.2))}</ul>
+<h4>Bonus par godpack</h4><ul>${ligne('NV','Une 2e Nova',pc(.7))}${ligne('LR','Au moins une 3e LR',pc(AU_MOINS(.01)))}${ligne('SC','Au moins une SC',pc(AU_MOINS(.002)))}</ul>
+<p style="margin:7px 0 0;font-size:10px;color:#b9b2c6">* 6 si une 2e Nova tombe.</p>`;
+setInterval(()=>{const god=document.querySelector('#viewRoot .lg-god');if(!god||typeof window.legendGodChance!=='function')return;
+ let z=god.parentElement.querySelector(':scope>#legendGodDetail');if(!z){z=document.createElement('div');z.id='legendGodDetail';god.after(z)}
+ const c=window.legendGodChance();if(z.dataset.c!==String(c)){z.dataset.c=c;z.innerHTML=corps(c)}},500);
+})();
+</script>
+
+<style id="legend-css-combat-cartes">
+.story-fighter>button>.lg-cf{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:11px!important;pointer-events:none;z-index:1;transform:none!important;translate:none!important;scale:1!important;aspect-ratio:auto!important}
+.story-fighter>button.lg-a-carte>img:not(.burn-name-ico),.story-fighter>button.lg-a-carte>strong,.story-fighter>button.lg-a-carte>.story-fighter-tier{display:none!important}
+.story-fighter>button.lg-a-carte:after{content:none!important}
+.story-fighter>button.lg-a-carte>:not(.lg-cf){z-index:14}
+.story-fighter.is-fainted>button>.lg-cf{filter:grayscale(1) brightness(.5)}
+.mission-enemy-art>.lg-cf{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border:0!important;pointer-events:none;z-index:1}
+.mission-enemy-art>b{z-index:14}
+.mission-enemy-art:has(>.lg-cf)>span:not(.lg-cf){display:none!important}
+html body .story-fighter>button.lg-a-carte>.tcg-atk{left:50%!important;right:auto!important;translate:-50% 0!important;top:5px!important;margin:0!important}
+</style>
+<script id="legend-combat-cartes">
+/* En combat, chaque combattant (le tien comme l’ennemi) est dessiné exactement comme dans la Collection. */
+(()=>{
+function carteDe(id,enemy){let c=null;try{if(enemy)c=combatEnemyById(id)}catch(e){}try{c=c||cardById(id)||(!enemy&&combatEnemyById(id))}catch(e){}return c||null}
+function habiller(bouton){
+ if(bouton.querySelector(':scope>.lg-cf'))return;
+ const zone=bouton.closest('.story-fighter'),img=bouton.querySelector(':scope>img:not(.burn-name-ico)');if(!zone||!img)return;
+ const brut=zone.dataset.fighterId,id=Number.isFinite(Number(brut))?Number(brut):brut,base=carteDe(id,zone.dataset.fighterSide==='enemy');if(!base)return;
+ const nom=bouton.querySelector(':scope>strong')?.textContent.trim()||base.name,src=img.getAttribute('src')||base.image;
+ let face;try{face=cardFrontHTML({...base,name:nom,image:src,rarity:base.rarity||'Rare',series:base.series||''},{collection:false,first:true})}catch(e){return}
+ const s=document.createElement('span');s.className='lg-cf collectible-card portrait-card anime-card-frame shiny-v';s.style.setProperty('--r',base.color||'#a6a4b8');s.innerHTML=face;
+ s.querySelectorAll('[data-card-art]').forEach(i=>i.classList.add('art-ready'));
+ bouton.classList.add('lg-a-carte');bouton.prepend(s);
+}
+/* aperçu avant le combat : même carte, quand l’ennemi correspond à une carte du catalogue */
+function apercu(zone){
+ if(zone.querySelector(':scope>.lg-cf'))return;const img=zone.querySelector(':scope>img');if(!img)return;
+ const src=img.getAttribute('src'),nom=zone.parentElement.querySelector('figcaption')?.textContent.trim();
+ const base=cards.find(c=>c.image===src)||cards.find(c=>c.name===nom);if(!base)return;
+ let face;try{face=cardFrontHTML({...base,image:src||base.image},{collection:false,first:true})}catch(e){return}
+ const s=document.createElement('span');s.className='lg-cf collectible-card portrait-card anime-card-frame shiny-v';s.style.setProperty('--r',base.color||'#a6a4b8');s.innerHTML=face;
+ s.querySelectorAll('[data-card-art]').forEach(i=>i.classList.add('art-ready'));img.style.visibility='hidden';zone.prepend(s);
+}
+const passer=()=>{document.querySelectorAll('.story-fighter>button').forEach(habiller);document.querySelectorAll('.mission-enemy-art').forEach(apercu)};
+new MutationObserver(liste=>{if(liste.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches('.story-fighter,.story-fighter>button')||n.querySelector('.story-fighter,.mission-enemy-art')))))passer()}).observe(document.body,{childList:true,subtree:true});
+setInterval(passer,600);
+})();
+</script>
+<style id="legend-css-maj">
+#legendMaj{position:fixed;inset:10px auto auto 50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:12px;margin:0;width:max-content;max-width:calc(100vw - 20px);padding:9px 10px 9px 16px;border:2px solid #fff;border-radius:99px;background:linear-gradient(100deg,#ff4d6d,#a64fff 55%,#3fb6ff);box-shadow:0 8px 30px #000a;color:#fff;font:800 13px/1.3 Outfit,system-ui,sans-serif;overflow:visible}
+#legendMaj:not(:popover-open):not(.sans-popover){display:none}
+#legendMaj button{flex:none;padding:8px 14px;border:0;border-radius:99px;background:#fff;color:#3b1170;font:900 13px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+</style>
+<script id="legend-maj">
+/* « Le site a été mis à jour » : on compare la date de la version en ligne à celle de la page ouverte. */
+(()=>{
+if(!/^https?:$/.test(location.protocol))return;
+const ici=Date.parse(document.lastModified);let bandeau=null,dernier=0;
+function montrer(){
+ if(!bandeau){bandeau=document.createElement('div');bandeau.id='legendMaj';bandeau.setAttribute('role','alert');bandeau.setAttribute('popover','manual');bandeau.innerHTML='<span>✨ Le site a été mis à jour</span><button type="button">Rafraîchir</button>';bandeau.querySelector('button').onclick=()=>location.reload()}
+ /* par-dessus tout : dans la fenêtre ouverte s’il y en a une */
+ let hote=document.fullscreenElement;if(!hote){const d=[...document.querySelectorAll('dialog:modal')];hote=d[d.length-1]||document.body}
+ if(bandeau.parentElement!==hote)hote.append(bandeau);
+ if(!bandeau.showPopover)bandeau.classList.add('sans-popover');else if(!bandeau.matches(':popover-open'))bandeau.showPopover();
+}
+async function verifier(){
+ if(bandeau||Date.now()-dernier<15000)return;dernier=Date.now();
+ try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),la=Date.parse(r.headers.get('last-modified'));if(r.ok&&la>ici+1000)montrer()}catch(e){}
+}
+setInterval(verifier,60000);setTimeout(verifier,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifier()});addEventListener('focus',verifier);
+setInterval(()=>{if(bandeau)montrer()},1000);
+})();
+</script>
+
+<script id="legend-story-equilibre">
+/* Mode Story : chaque difficulté est réglée sur une équipe minimum, la même dans tous les mondes.
+   Les PV des ennemis ne s’adaptent jamais à ton équipe. Sous le minimum, ils frappent beaucoup plus fort. */
+(()=>{
+const RANG={'Commun':0,'Rare':1,'Épique':2,'Légendaire':3,'Mythique':4,'Secret':5,'Nova':6,'Exclusive':6.5,'Transcendant':7};
+const MINI=[['Secret','Légendaire','Légendaire'],['Nova','Secret','Secret'],['Transcendant','Nova','Nova']];
+const NOMS=['2 SSR + 1 LR','2 LR + 1 Nova','2 Nova + 1 SC'];
+/* PV total et attaque totale de l’équipe minimum (cartes sans étoile) */
+const REF=[{pv:1806,atq:350},{pv:3282,atq:600},{pv:3875,atq:719}];
+const RAGE=8;
+const suffit=(equipe,d)=>{const r=equipe.map(c=>RANG[c.rarity]??0).sort((a,b)=>b-a);return MINI[d].every((n,i)=>(r[i]??-1)>=RANG[n])};
+window.legendStoryMini={noms:NOMS,suffit};
+const avant=storyMobUnits;
+storyMobUnits=function(level,diff=0){
+ const foes=avant(level,diff);if(!foes.length||!level||!storyLevels.some(l=>l.id===level.id&&l.worldId===level.worldId))return foes;
+ const d=Math.min(2,Math.max(0,diff|0)),ref=REF[d],actes=storyLevels.filter(l=>l.worldId===level.worldId),boss=level.act>=Math.max(...actes.map(l=>l.act));
+ /* tours nécessaires et part des PV de l’équipe que les ennemis peuvent retirer */
+ const tours=boss?6:level.act>1?5:4,part=boss?.62:level.act>1?.5:.4;
+ const pv=ref.atq*tours*.9,atq=ref.pv*part/tours;
+ const sp=foes.reduce((s,u)=>s+u.maxHp,0)||1,sa=foes.reduce((s,u)=>s+u.attack,0)||1;
+ const rage=suffit(storyAvailableTeam(),d)?1:RAGE;
+ return foes.map(u=>{const h=Math.max(1,Math.round(pv*u.maxHp/sp));return {...u,hp:h,maxHp:h,attack:Math.max(1,Math.round(atq*u.attack/sa*rage))}});
+};
+if(typeof ecoScaleFoes==='function')ecoScaleFoes=foes=>foes;
+const lancer=startStoryBattle;
+startStoryBattle=function(id){
+ const r=lancer.apply(this,arguments);
+ try{const b=state.story.battle;if(r&&b?.mode==='story'){const d=b.diff||0;if(!suffit(storyAvailableTeam(),d)){b.log.push('⚠ Équipe sous le minimum ('+NOMS[d]+') : les ennemis sont enragés.');save();if(view==='combat')renderCombat()}}}catch(e){}
+ return r;
+};
 })();
 </script>
