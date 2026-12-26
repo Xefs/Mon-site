@@ -48069,39 +48069,9 @@ startNoelBattle=function(){
 })();
 </script>
 <script id="legend-veille">
-/* Veille du site : quand le fichier en ligne change (mise à jour ou maintenance),
-   les pages déjà ouvertes se rechargent toutes seules. */
-(()=>{
-if(!/^https?:$/.test(location.protocol))return;
-const adresse=location.origin+location.pathname;
-let repere=null,ecarts=0,parti=false;
-const empreinte=async()=>{
- try{const r=await fetch(adresse+'?veille='+Date.now(),{method:'HEAD',cache:'no-store'});
-  return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):'';}catch{return ''}
-};
-const recharger=()=>{
- parti=true;
- const voile=document.createElement('div');
- voile.setAttribute('role','alert');
- voile.textContent='Mise à jour du site… la page se recharge.';
- voile.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;text-align:center;background:#0d0d14f2;color:#eeedf5;font:600 20px Outfit,system-ui,sans-serif';
- (document.querySelector('dialog[open]')||document.body).appendChild(voile);
- setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)},3000);
-};
-const verifier=async()=>{
- if(parti)return;
- const e=await empreinte();
- if(!e)return;
- if(repere===null){repere=e;return}
- ecarts=e===repere?0:ecarts+1;
- if(ecarts===1)setTimeout(verifier,5000);
- else if(ecarts>=2)recharger();
-};
-window.legendVeille={verifier};
-verifier();
-setInterval(verifier,45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifier()});
-})();
+/* Plus de rechargement automatique : après une mise en ligne, le bandeau « Rafraîchir » (legend-maj) prévient
+   et c'est le joueur qui décide. */
+window.legendVeille={verifier(){}};
 </script>
 <script id="legend-boss-pause">
 /* Boss d'événement (Bleach, Dragon Ball, Re:Zero, Mushoku) en pause : trop faciles à exploiter.
