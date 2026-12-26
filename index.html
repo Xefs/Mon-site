@@ -160,6 +160,8 @@ function ready(){const z=document.getElementById('yuroStartup');if(z&&!z.__passe
 document.addEventListener('DOMContentLoaded',ready,{once:true});
 addEventListener('pageshow',event=>{if(event.persisted)ready();});})();
 </script><style data-yuro-startup>
+#yuroStartup .lg-c:not(.lg-ok){visibility:hidden!important}
+
 #yuroStartup{display:none}html[data-yuro-boot="loading"]{background:#0d0c10;overflow:hidden}html[data-yuro-boot="loading"] body>:not(#yuroStartup){visibility:hidden!important}html[data-yuro-boot="loading"] #yuroStartup{display:grid;position:fixed;inset:0;z-index:2147483647;place-content:center;justify-items:center;gap:0;overflow:hidden;background:radial-gradient(ellipse 60% 48% at 50% 46%,#1b1519 0,#110f13 55%,#0a090c 100%);color:#f2ece0;font:500 13px/1.4 Outfit,system-ui,sans-serif}#yuroStartup .ys-k{position:absolute;left:50%;top:46%;font:400 min(62vw,340px)/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#f2ece0;opacity:.035;transform:translate(-50%,-50%);pointer-events:none;user-select:none}#yuroStartup .ys-seal{width:74px;height:74px;animation:ys-stamp .55s cubic-bezier(.2,1.4,.4,1) both,ys-breath 2.6s ease-in-out .7s infinite}#yuroStartup .ys-name{margin-top:18px;font:800 15px/1 Archivo,"Arial Black",system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em;animation:ys-up .5s ease-out .2s both}#yuroStartup .ys-bar{position:relative;width:132px;height:2px;margin-top:22px;border-radius:2px;background:#f2ece01f;overflow:hidden;animation:ys-up .5s ease-out .3s both}#yuroStartup .ys-bar::before{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:linear-gradient(90deg,#e8433a00,#e8433a 40%,#f5c84b);animation:ys-run 1.25s cubic-bezier(.45,0,.55,1) infinite}#yuroStartup .ys-txt{margin-top:14px;color:#a49c8c;font-size:12px;letter-spacing:.02em;animation:ys-up .5s ease-out .38s both}@keyframes ys-stamp{0%{opacity:0;transform:scale(1.35) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}@keyframes ys-breath{0%,100%{transform:none}50%{transform:scale(1.04)}}@keyframes ys-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ys-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style><script data-yuro-desktop-init>if(/\b(?:YURODesktop|yuro-desktop|YURO)\//i.test(navigator.userAgent))document.documentElement.dataset.yuroDesktop="true";</script><script>try{if(localStorage.getItem("yuro-install-banner-closed")==="1")document.documentElement.dataset.installClosed="1"}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1"><script data-yuro-phone>/* 30/11 · Téléphone = interface PC : la page est dessinée sur 1366 px de large (plus sur les écrans allongés, pour garder 700 px de haut) puis réduite à l'écran (même rendu que sur PC, téléphone à l'horizontale).
 À la verticale dans le navigateur : guide d'installation (phone-install.js : boutons iPhone / Android, tutos illustrés).
@@ -17448,7 +17450,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  
  let island=null,legacyOnly=false;const isle=()=>!!(island&&island.isConnected);
  const later=()=>{if(view!=='boosters')return;const box=document.getElementById('bv4Later');if(box&&!box.childElementCount)box.outerHTML=(typeof personalBestPullsHTML==='function'?personalBestPullsHTML():'')+(typeof boosterCommunityHTML==='function'?boosterCommunityHTML().replace(/<section class="booster-how">[\s\S]*?<\/section>/,''):'');{const H=globalThis.yuroHydrate;if(H){H('meilleurs',document.querySelector('#viewRoot .personal-best-panel'));H('tirages',document.querySelector('#viewRoot .big-pulls'));}}if(!isle())ambFill();};
- function afterRender(){(window.requestIdleCallback||((f)=>setTimeout(f,120)))(later,{timeout:700});
+ function afterRender(){try{later();}catch{}(window.requestIdleCallback||((f)=>setTimeout(f,120)))(later,{timeout:700});
   if(typeof loadFeaturedArtwork==='function')(window.requestIdleCallback||setTimeout)(()=>{try{loadFeaturedArtwork();}catch{}},{timeout:2000});
   if(typeof globalThis.yuroWeatherBoosters==='function')try{globalThis.yuroWeatherBoosters();}catch{}}
  renderBoosters=function(){
@@ -17460,7 +17462,7 @@ if(!globalThis.__yuroSkip)try{(function(){
    if(isle()&&page&&island.parentNode===page){const same=key===lastKey;lastKey=key;globalThis.yuroReactFlush?.();
     
     if(same&&(soon||api.shown!==offer.id)){api.shown=offer.id;return;}
-    api.shown=offer.id;while(island.nextSibling)$fx(island.nextSibling).remove();$fx(island).insertAdjacentHTML('afterend','<div class="bv4-later" id="bv4Later"></div>');afterRender();return;}
+    api.shown=offer.id;if(!page.querySelector(':scope>.big-pulls')){while(island.nextSibling)$fx(island.nextSibling).remove();$fx(island).insertAdjacentHTML('afterend','<div class="bv4-later" id="bv4Later"></div>');}afterRender();return;}
    lastKey=key;soon=false;api.shown=offer.id;if(island)globalThis.yuroReact.unmount(island);
    $fx($('viewRoot')).innerHTML='<div class="bv4-page"><div data-react-island="boosters" data-no-icons style="display:contents"></div><div class="bv4-later" id="bv4Later"></div></div>';
    const el=island=document.querySelector('#viewRoot [data-react-island="boosters"]');
@@ -41350,7 +41352,9 @@ html body section:is(.big-pulls,.personal-best-panel).lgh-pret:not(#_a):not(#_b)
 html body section:is(.big-pulls,.personal-best-panel).lgh-pret>div.lgh:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g){display:flex!important;visibility:visible!important;flex-direction:column;gap:8px;flex:1;min-height:0;min-width:0;width:100%!important;position:relative!important}
 .lgh-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}
 .lgh-tete b{font:italic 900 16px/1.1 Archivo,"Arial Black",sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap}
+html body #viewRoot section:is(.big-pulls,.personal-best-panel).lgh-pret{height:200px;min-height:0;flex:none}
 .lgh-bande{flex:1;min-height:0;overflow:hidden}
+.lgh-bande:has(>.tourne){-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .lgh-fil{display:flex;gap:8px;width:max-content;height:100%;padding:0 14px}
 .lgh-fil.tourne{gap:0;padding:0;animation:lghDefile var(--d) linear infinite}
 .lgh-fil.tourne>.lgh-carte{margin-right:8px}
@@ -41381,7 +41385,7 @@ const rang=r=>['Commun','Rare','Épique','Légendaire','Mythique','Secret','Nova
 const SORTES={
  miens:{titre:'Tes meilleurs tirages',liste:()=>miens().sort((a,b)=>rang(b.rarity)-rang(a.rarity)||b.at-a.at).slice(0,20),vide:'Tes cartes SSR et mieux apparaîtront ici à ton prochain booster.'},
  gros:{titre:'Gros tirages',liste:()=>gros().slice(0,20),vide:'Les cartes Nova, LR et secrètes de tous les joueurs apparaîtront ici.'}};
-const tuile=p=>'<button type="button" class="lgh-carte" data-lgh-carte="'+p.card.id+'" style="--r:'+couleur(p.rarity)+'" title="'+h(p.card.name)+'"><img loading="lazy" decoding="async" alt="" draggable="false" src="'+h(image(p.card))+'"><span>'+h(p.card.name)+'<small>'+h(p.qui||age(p.at))+'</small></span></button>';
+const tuile=p=>'<button type="button" class="lgh-carte" data-lgh-carte="'+p.card.id+'" style="--r:'+couleur(p.rarity)+'" title="'+h(p.card.name)+'"><img alt="" draggable="false" src="'+h(image(p.card))+'"><span>'+h(p.card.name)+'<small>'+h(p.qui||age(p.at))+'</small></span></button>';
 function remplir(section,sorte){
  let z=section.querySelector(':scope>.lgh');
  if(!z){z=document.createElement('div');z.className='lgh';z.innerHTML='<div class="lgh-tete"><b>'+SORTES[sorte].titre+'</b></div><div class="lgh-bande"></div>';section.append(z);section.classList.add('lgh-pret')}
@@ -41400,7 +41404,7 @@ function peindre(){
 document.addEventListener('click',e=>{
  const c=e.target.closest?.('.lgh-bande [data-lgh-carte]');if(c&&typeof openDetail==='function'){e.preventDefault();e.stopPropagation();openDetail(Number(c.dataset.lghCarte))}
 },true);
-let attente=0;new MutationObserver(()=>{/* un cadre tout neuf est habillé avant d'être affiché */if(document.querySelector('section.big-pulls:not(.lgh-pret),section.personal-best-panel:not(.lgh-pret)'))peindre();if(!attente)attente=setTimeout(()=>{attente=0;peindre()},200)}).observe(document.body,{childList:true,subtree:true});
+let attente=0;new MutationObserver(()=>{/* un cadre tout neuf est habillé avant d'être affiché */if([...document.querySelectorAll('section.big-pulls,section.personal-best-panel')].some(x=>!x.classList.contains('lgh-pret')||!x.querySelector(':scope>.lgh>.lgh-bande[data-cle]')))peindre();if(!attente)attente=setTimeout(()=>{attente=0;peindre()},200)}).observe(document.body,{childList:true,subtree:true});
 setInterval(()=>{if(!document.hidden)peindre()},4000);peindre();
 })();
 </script>
@@ -41439,7 +41443,12 @@ zone.classList.add('lg-reel');try{localStorage.setItem('legend-mur-v1',cible.inn
    on repose chaque face à sa place, sans déplacer les cartes, et on leur laisse le temps de s'afficher. */
 mur.querySelectorAll('.lg-c .card-tile').forEach(t=>{t.querySelectorAll('canvas').forEach(c=>c.remove());const f=t.querySelector(':scope>.card-face');if(f)t.append(f)});
 window.__lgCartes=performance.now();
-}catch(e){console.warn('[chargement]',e)}})();</script></body>
+const t0=performance.now();(function montrer(){
+ let reste=0;mur.querySelectorAll('.lg-c:not(.lg-ok)').forEach(b=>{
+  const attend=b.querySelector('.tcg-card-border[data-rarity="Secret"],.tcg-card-border[data-rarity="Nova"],.tcg-card-border[data-rarity="Transcendant"],.legend-event-innerfx');
+  if(!attend||[...b.querySelectorAll('canvas')].some(c=>c.width>0)||performance.now()-t0>1500)requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('lg-ok')));else reste++});
+ if(reste&&zone.isConnected)setTimeout(montrer,60)})();
+}catch(e){console.warn('[chargement]',e);document.querySelectorAll('#yuroStartup .lg-c').forEach(b=>b.classList.add('lg-ok'))}})();</script></body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
 <style id="legend-ichigo-store">#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f18a0,#100f1855),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Store.webp") center/cover no-repeat!important;}#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-snow{display:none!important}</style><script>(()=>{function sync(){const sel=globalThis.legendEventSelection;const active=!!sel&&/ichigo.*blood.*chain/i.test(sel.name);document.querySelectorAll('#viewRoot .nl').forEach(el=>{if(el.hasAttribute('data-legend-ichigo')!==active)el.toggleAttribute('data-legend-ichigo',active);});}new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();</script><style id="legend-ichigo-full-assets">html body #viewRoot .nl[data-legend-ichigo][data-view="lobby"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Menu.png") center/cover no-repeat!important;}
 html body #viewRoot .nl[data-legend-ichigo][data-view="boss"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Boss.jpg?v=2") center/cover no-repeat!important;}
@@ -42279,14 +42288,16 @@ L.load=async function(){
  if(marketUI.loading)return;marketUI.loading=true;marketUI.error='';
  try{await limite((async()=>{const sb=await db(),{data:s}=await sb.auth.getSession();
    if(!s?.session){L.signedOut=true;marketUI.data=null;marketUI.error='Connecte-toi pour accéder au marché des joueurs.';return;}
-   L.signedOut=false;srv=await rpc('state');version++;marketUI.data=construire(srv,s.session.user.id);lu=Date.now();})(),20000);
+   L.signedOut=false;srv=await limite(rpc('state'),8000).catch(e=>{console.warn('[marché]',e);return {}});version++;marketUI.data=construire(srv,s.session.user.id);
+   await troc.etat();troc.ajouter(marketUI.data);lu=Date.now();})(),20000);
  }catch(e){marketUI.error=e.message||'Le marché ne répond pas.';}
  marketUI.loading=false;afficher();
 };
 L.tick=()=>{if(marketUI.data&&!marketUI.loading&&!marketUI.busy&&Date.now()-lu>30000){lu=Date.now();setTimeout(L.load);}};
 const stock=c=>inv.get(c?.catalogKey||cards.find(x=>x.id===c?.id)?.catalogKey);
-L.qty=c=>Number(stock(c)?.available)||0;
-L.unsellable=c=>{const i=stock(c);return !i||![2,4,6].includes(Number(i.tier));};
+const mienne=c=>c?.catalogKey?cards.find(x=>x.catalogKey===c.catalogKey):null;
+L.qty=c=>Number(state.qty[mienne(c)?.id])||0;
+L.unsellable=c=>!mienne(c)||!!mienne(c).legendEvent;
 L.bounds=c=>{if(view!=='market'||!marketUI.data||!c?.catalogKey)return null;const i=stock(c),min=Number(i?.minimum)||minTier[TIERS[c.rarity]]||1;return {min,max:1000000,recommended:Math.max(min,Math.round(Number(i?.reference)||min*1.5))};};
 L.net=price=>{const p=Math.max(0,Math.floor(Number(price)||0));return p-Math.floor(p*8/100);};
 L.balance=()=>marketUI.data?.balance||0;
@@ -42295,6 +42306,8 @@ function boite(genre,html){const d=ensureMarketDialog();d.classList.remove('mko'
 const fermer='<button type="button" class="mkx-x" data-market-close aria-label="Fermer">×</button><p class="mkx-kicker">Le Marché</p>';
 L.act=async function(payload,reprise){
  if(marketUI.busy&&!reprise)return;
+ if(!reprise&&troc.concerne(payload))return troc.agir(payload);
+ if(!reprise&&payload.action==='create'&&payload.kind!=='trade')return troc.refus('La vente contre des pièces n’est pas encore disponible. Choisis « Échange ».');
  let action,args,message;
  if(reprise){if(!demande)return;({action,args,message}=demande);}
  else{
@@ -42322,6 +42335,105 @@ new MutationObserver(()=>{for(const r of document.querySelectorAll('.market-page
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-market-quote]');if(!b||view!=='market'||!marketUI.data)return;const c=marketUI.data.catalog.find(x=>x.key===b.dataset.marketQuote);if(!c)return;
  rpc('history',{card_id:c.catalogKey}).then(h=>{if(!marketUI.data)return;const autres=marketUI.data.sales.filter(s=>s.card_key!==c.key);marketUI.data.sales=[...autres,...(h.sales||[]).map(s=>({card_key:c.key,price:Number(s.price),created_at:s.created_at}))];if((h.sales||[]).length)afficher();}).catch(()=>{});},true);
 document.getElementById('legendAuthDialog')?.addEventListener('close',()=>{marketUI.data=null;marketUI.error='';afficher();});
+/* Échange entre joueurs, avec les cartes de la collection. La carte proposée quitte la collection le temps de
+   l'annonce ; le serveur garde les « colis » (cartes reçues ou rendues) jusqu'à ce que le jeu les range. */
+const troc=(()=>{
+ const CLE='legend-troc-v1';let srvT=null,enCours=false,vues=null;
+ const lire=()=>{try{const t=JSON.parse(localStorage.getItem(CLE));if(t&&Array.isArray(t.recus)&&Array.isArray(t.attente))return t}catch(e){}return {recus:[],attente:[]}};
+ const ecrire=t=>localStorage.setItem(CLE,JSON.stringify(t));
+ const carte=k=>cards.find(c=>c.catalogKey===k);
+ const compter=cles=>cles.reduce((m,k)=>m.set(k,(m.get(k)||0)+1),new Map());
+ function bouger(cles,sens){for(const k of cles){const c=carte(k);if(!c)continue;const n=(Number(state.qty[c.id])||0)+sens;if(n>0)state.qty[c.id]=n;else delete state.qty[c.id]}}
+ const appel=async(action,data={})=>{const sb=await db();const {data:r,error}=await sb.rpc('legend_troc_v1',{p_action:action,p_data:data});
+  if(error)throw Object.assign(Error(/legend_troc_v1/.test(error.message)?'Les échanges ne sont pas encore activés sur le serveur.':error.message),{serveur:!!error.code});return r};
+ const refus=texte=>{marketUI.busy=false;boite('error',`${fermer}<h2>Impossible</h2><p class="mkx-dlg-text is-neg">${escapeHTML(texte)}</p><div class="mkx-dlg-act"><button type="button" class="mkx-btn is-ghost" data-market-close>Fermer</button></div>`)};
+ /* Range les cartes reçues, une seule fois chacune, puis le confirme au serveur une fois la sauvegarde partie. */
+ function ranger(){
+  const u=window.LegendAuth?.user;if(!srvT||!u||window.legendNuagePret!==u.id||srvT.moi!==u.id)return;
+  const t=lire(),neufs=(srvT.colis||[]).filter(c=>!t.recus.includes(c.id)&&c.cards.every(carte));
+  for(const c of neufs){bouger(c.cards,1);t.recus.push(c.id);
+   notify((c.motif==='echange'?'Échange conclu, tu as reçu : ':'Carte rendue : ')+c.cards.map(k=>carte(k).name).join(', '))}
+  t.recus=t.recus.slice(-300);
+  if(neufs.length){ecrire(t);save()}
+  const ids=(srvT.colis||[]).map(c=>c.id).filter(id=>t.recus.includes(id));
+  if(ids.length)setTimeout(async()=>{try{await window.legendNuage?.();if(lire().recus.length)await appel('accuser',{ids})}catch(e){}},6000);
+ }
+ /* Une demande partie sans réponse (coupure) est renvoyée ; le serveur ne la compte qu'une fois. */
+ async function envoyer(d){
+  try{srvT=await appel(d.action,d.data)}
+  catch(e){if(e.serveur){const t=lire();if(t.attente.some(x=>x.data.id===d.data.id)){t.attente=t.attente.filter(x=>x.data.id!==d.data.id);bouger(d.data.cards,1);ecrire(t);save()}}throw e}
+  const t=lire();t.attente=t.attente.filter(x=>x.data.id!==d.data.id);ecrire(t);
+ }
+ async function etat(){
+  try{
+   const u=window.LegendAuth?.user;
+   if(u&&window.legendNuagePret===u.id)for(const d of lire().attente)if(!enCours&&d.moi===u.id&&Date.now()-d.t>25000)await envoyer(d).catch(()=>{});
+   srvT=await appel('etat');ranger();
+  }catch(e){console.warn('[échange]',e);srvT=null}
+ }
+ function ajouter(data){
+  if(!srvT||!data)return;
+  const moi=srvT.moi,par=new Map(data.catalog.map(c=>[c.catalogKey,c]));
+  const annonces=new Map();
+  for(const a of srvT.annonces){const l=a.cards.map(k=>par.get(k));if(l.some(c=>!c))continue;const mien=a.seller===moi;
+   annonces.set(a.id,{id:a.id,kind:'trade',card_key:l[0].key,card:l[0],extra_cards:l.slice(1),price:0,note:a.note,seller_id:a.seller,seller_name:mien?'Toi':a.nom,
+    status:a.status==='done'?'sold':a.status,created_at:a.created_at})}
+  const actives=[...annonces.values()].filter(a=>a.status==='active');
+  data.listings=[...actives,...data.listings.filter(l=>l.kind!=='trade')];
+  data.mine=[...[...annonces.values()].filter(a=>a.seller_id===moi),...data.mine.filter(l=>l.kind!=='trade')];
+  const offres=[];
+  for(const o of srvT.offres){const a=annonces.get(o.annonce),l=o.cards.map(k=>par.get(k));if(!a||l.some(c=>!c))continue;
+   offres.push({id:o.id,troc:true,status:o.status,listing:a,card:l[0],extra_cards:l.slice(1),proposer_id:o.proposer,proposer_name:o.proposer===moi?'Toi':o.nom})}
+  data.offers=[...offres,...data.offers.filter(o=>!o.troc)];
+  data.events=[...actives.slice(0,8).map(a=>({id:a.id,kind:'listed',listing_kind:'trade',card:a.card,actor_name:a.seller_name,price:0,created_at:a.created_at})),...data.events.filter(e=>e.listing_kind!=='trade')];
+ }
+ function concerne(p){
+  if(p.action==='create')return p.kind==='trade';
+  if(p.action==='offer'||p.action==='decline'||p.action==='cancel-offer')return true;
+  if(p.action==='accept')return !!srvT?.offres.some(o=>o.id===p.offerId);
+  if(p.action==='cancel-listing')return !!srvT?.annonces.some(a=>a.id===p.listingId);
+  return false;
+ }
+ async function agir(p){
+  if(enCours)return;
+  const u=window.LegendAuth?.user;if(!u)return refus('Connecte-toi pour échanger.');
+  if(window.legendNuagePret!==u.id)return refus('Ta sauvegarde en ligne se prépare. Réessaie dans quelques secondes.');
+  enCours=true;marketUI.busy=true;boite('busy','<div class="mkx-busy" role="status"><span class="mkx-spin" aria-hidden="true"></span><h2>Un instant…</h2></div>');
+  try{
+   await limite(appel('etat'),15000);
+   let message;
+   if(p.action==='create'||p.action==='offer'){
+    const cat=marketUI.data.catalog,cles=[p.cardIndex,...(p.extraIndexes||[])].map(i=>cat.find(c=>c.index===i)?.catalogKey);
+    if(!cles.length||cles.some(k=>!k))throw Error('Choisis une carte.');
+    for(const[k,n]of compter(cles))if((Number(state.qty[carte(k).id])||0)<n)throw Error('Tu n’as plus assez d’exemplaires de '+carte(k).name+'.');
+    const creer=p.action==='create';
+    const d={action:creer?'annoncer':'proposer',moi:u.id,t:Date.now(),data:{id:crypto.randomUUID(),cards:cles,...(creer?{note:p.note||''}:{annonce:p.listingId})}};
+    const t=lire();t.attente.push(d);bouger(cles,-1);ecrire(t);save();
+    await limite(envoyer(d),20000);
+    message=creer?'✓ Ta carte est proposée à l’échange.':'✓ Proposition envoyée.';
+   }else{
+    const action={accept:'accepter',decline:'refuser','cancel-offer':'annuler_offre','cancel-listing':'retirer'}[p.action];
+    srvT=await limite(appel(action,{id:p.action==='cancel-listing'?p.listingId:p.offerId}),20000);
+    message={accept:'✓ Échange accepté.',decline:'Proposition refusée.','cancel-offer':'Proposition annulée.','cancel-listing':'Annonce retirée.'}[p.action];
+    ranger();
+   }
+   marketUI.busy=false;marketUI.sell=null;$('marketDialog')?.close();notify(message);await L.load();
+  }catch(e){refus(e.message||'Le serveur ne répond pas.');void L.load()}
+  finally{enCours=false;marketUI.busy=false}
+ }
+ /* Même hors du marché : les cartes reçues arrivent, et une proposition reçue est signalée. */
+ async function releve(){
+  if(document.hidden||enCours||!window.LegendAuth?.user||window.legendNuagePret!==window.LegendAuth.user.id)return;
+  await etat();if(!srvT)return;
+  const recues=srvT.offres.filter(o=>o.status==='pending'&&o.proposer!==srvT.moi).map(o=>o.id);
+  if(vues===null?recues.length:recues.some(id=>!vues.includes(id)))notify('Tu as une proposition d’échange : Marché, onglet Échange.');
+  vues=recues;
+ }
+ setInterval(releve,45000);setTimeout(releve,9000);
+ return{etat,ajouter,concerne,agir,refus,releve};
+})();
+window.legendTroc=troc;
+document.head.insertAdjacentHTML('beforeend','<style id="legend-troc-css">html body #viewRoot#viewRoot .mkx-offer-act button[data-market-decline]{display:flex!important;justify-content:center;align-items:center;visibility:visible!important}</style>');
 if(typeof view!=='undefined'&&view==='market')renderView();
 })();
 </script>
@@ -43015,7 +43127,7 @@ function monter(){
  s.addEventListener('click',e=>fiche(e.target));
  z.append(s);placer(z,s);
 }
-setInterval(monter,400);
+(window.legendPose||(window.legendPose=[])).push(monter);setInterval(monter,400);
 new MutationObserver(()=>{const z=document.querySelector('#viewRoot .nl .nlsb-chase');if(z&&globalThis.legendEventSelection?.lot&&!z.querySelector(':scope>.lg-defile'))monter();}).observe(document.documentElement,{childList:true,subtree:true});}
 (async()=>{try{const sb=await window.LegendAuth.client(),{data}=await sb.from('legend_event_cards_v1').select('card_id,drop_rate');for(const l of data||[])taux[l.card_id]=Number(l.drop_rate);}catch{}})();
 /* La carte est redessinée pendant le clic : on réagit au relâchement, pas à « click ». */
@@ -43077,7 +43189,7 @@ function ajuster(){
  const m=document.querySelector('#viewRoot .nl .nlsb-main'),c=document.querySelector('#viewRoot .nl .nlsb-chase');
  reduire(m,m?.querySelector('.nlsb-buy'),m);reduire(c,c?.querySelector('.lg-taux'),c);
 }
-setInterval(ajuster,250);addEventListener('resize',ajuster);
+(window.legendPose||(window.legendPose=[])).push(ajuster);setInterval(ajuster,250);addEventListener('resize',ajuster);
 })();
 </script>
 <script id="legend-correctifs">
@@ -43374,10 +43486,14 @@ html body #packDialog.legend-godpack::before{content:"";position:fixed;left:50%;
 html body #packDialog.legend-godpack #packSachet.psh{background:repeating-conic-gradient(from 0deg at 50% 46%,#c084fc1f 0 5deg,#0000 5deg 18deg),radial-gradient(70% 60% at 50% 46%,#5b21b6,#1a0b33 60%,#04020a)!important}
 </style>
 <script id="legend-taux-sans-clignotement">
-/* Le panneau des taux est recréé à chaque visite : ses compléments sont posés avant qu'il s'affiche, pas après une minuterie. */
-window.legendPanneau=(()=>{const fs=[];const tout=()=>{for(let i=0;i<2;i++)for(const f of fs)try{f()}catch(e){}};
- const root=document.getElementById('viewRoot');
- if(root)new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.legend-main-odds')||n.querySelector('.legend-main-odds'))){tout();return}}).observe(root,{childList:true,subtree:true});
+/* Les pages des boosters se redessinent souvent : leurs compléments (ligne EV, « 1 tous les… », badges de rôle…)
+   sont reposés avant l'affichage, pas après une minuterie. */
+window.legendPanneau=(()=>{const fs=[];const autres=window.legendPose||(window.legendPose=[]);
+ const tout=()=>{for(let i=0;i<2;i++)for(const f of [...autres,...fs])try{f()}catch(e){}};
+ const root=document.getElementById('viewRoot');let debut=0,fois=0;
+ if(root){const mo=new MutationObserver(()=>{if(!root.querySelector('.nlsb-odds,.nl .nlsb-chase'))return;
+  const t=performance.now();if(t-debut>1000){debut=t;fois=0}if(++fois>40)return;tout();mo.takeRecords()});
+  mo.observe(root,{childList:true,subtree:true})}
  return(f,ms)=>{fs.push(f);setInterval(f,ms)}})();
 </script>
 <script id="legend-godpack">
@@ -47624,7 +47740,7 @@ for(const t of ['story','booster','tower']){const rang=questOneTime.filter(o=>o.
 (()=>{
 const TABLE='legend_saves_v1',JEU='legend-partie-v2',TOUR='legend-tour-v2',PROPRIO='legend-nuage-compte',REV='legend-nuage-rev',EMPREINTE='legend-nuage-empreinte';
 /* Rangés à part de la partie : cartes d’événement et notes de cartes. */
-const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1'};
+const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1'};
 const poser=(k,v)=>{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)};
 /* Au démarrage, sans partie dans le navigateur, c’est la version en ligne qui fait foi. */
 let absente=localStorage.getItem(JEU)===null;
@@ -48369,13 +48485,21 @@ function tirer(){const l=pourSerie(ambSerie);const autres=l.filter(t=>t!==ambTit
 function taire(){if(!ambSerie)return;ambSerie='';ambTitre=null;volume(0,()=>{amb.pause();amb.removeAttribute('src');if(reprendre&&courant&&!ambSerie){reprendre=false;son.play().catch(()=>{})}})}
 amb.addEventListener('ended',()=>{if(ambSerie)tirer()});
 window.LegendMuseumProche=id=>{prochemusee=id};
+/* Certains navigateurs (surtout sur téléphone) n'acceptent le son qu'après un toucher : le lecteur est débloqué
+   au premier geste, et une musique refusée repart au geste suivant. */
+const SILENCE='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';let debloque=false;
+for(const type of['pointerup','click','keydown','touchend'])window.addEventListener(type,e=>{
+ if(e.target?.closest?.('#legendSonCarte'))return;
+ if(ambSerie&&ambTitre){if(!enPause&&amb.paused)amb.play().then(()=>{debloque=true;volume(volCarte())}).catch(()=>{})}
+ else if(!debloque){amb.src=SILENCE;amb.play().then(()=>{debloque=true;if(amb.src===SILENCE)amb.pause()}).catch(()=>{})}
+},true);
 /* Commandes dans la fiche : pause, titre suivant et volume de la musique de la carte. */
 let enPause=false;const volCarte=()=>M.volCarte??M.vol;
 const styleBarre=document.createElement('style');styleBarre.textContent='#legendSonCarte{position:relative;z-index:30;align-self:center;justify-self:center;display:flex;flex:none;align-items:center;justify-content:center;gap:6px;height:20px;margin:2px auto;padding:0;border:0;background:none;box-shadow:none;opacity:.6;transition:opacity .2s;pointer-events:auto}#legendSonCarte:hover,#legendSonCarte:focus-within{opacity:1}#legendSonCarte[hidden]{display:none}#legendSonCarte button{display:grid;place-items:center;width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;font:11px/1 Arial,sans-serif;cursor:pointer;text-shadow:0 1px 3px #000}#legendSonCarte input{width:56px;height:14px;min-height:0;margin:0 0 0 2px;padding:0;border:0;background:none;box-shadow:none;accent-color:#fff;cursor:pointer}';document.head.append(styleBarre);
 const barre=document.createElement('div');barre.id='legendSonCarte';barre.hidden=true;barre.innerHTML='<button type="button" data-c="pause"></button><button type="button" data-c="suivant" aria-label="Autre musique" title="Autre musique">⏭</button><input type="range" min="0" max="100" aria-label="Volume de la musique">';
 const curseur=barre.querySelector('input');
 for(const t of['click','pointerdown','pointerup','keydown','input'])barre.addEventListener(t,e=>e.stopPropagation());
-barre.querySelector('[data-c="pause"]').onclick=()=>{enPause=!enPause;if(enPause)amb.pause();else amb.play().catch(()=>{});peindreBarre()};
+barre.querySelector('[data-c="pause"]').onclick=()=>{enPause=!amb.paused;if(enPause)amb.pause();else amb.play().catch(()=>{});peindreBarre()};
 barre.querySelector('[data-c="suivant"]').onclick=()=>{tirer();peindreBarre()};
 curseur.addEventListener('input',()=>{M.volCarte=curseur.value/100;clearInterval(fondu);amb.volume=M.volCarte;garder()});
 function peindreBarre(){const fiche=document.getElementById('cardDialog');const voir=!!(fiche?.open&&ambSerie&&ambTitre);barre.hidden=!voir;if(!voir)return;const pied=fiche.querySelector('.cdx-stage header.cdx-id');if(pied){if(barre.nextElementSibling!==pied)pied.before(barre)}else if(barre.parentElement!==fiche)fiche.append(barre);
@@ -56885,7 +57009,7 @@ function poser(){
  if(!z){z=document.createElement('div');z.className='lg-roles-n';odds.append(z);}
  if(z.dataset.cle!==cle){z.dataset.cle=cle;z.innerHTML=html;}
 }
-setInterval(poser,500);
+(window.legendPose||(window.legendPose=[])).push(poser);setInterval(poser,500);
 })();
 </script>
 
