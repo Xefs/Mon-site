@@ -42935,7 +42935,7 @@ const CLE='legend-cartes-evenement-v1';
 try{for(const [k,n] of Object.entries(JSON.parse(localStorage.getItem(CLE)||'{}'))){const c=cards.find(x=>x.catalogKey===k);if(c&&Number.isInteger(n)&&n>0)state.qty[c.id]=n;}}catch{}
 const garder=()=>{try{const m={};for(const c of Object.values(parNom))if(state.qty[c.id]>0)m[c.catalogKey]=state.qty[c.id];localStorage.setItem(CLE,JSON.stringify(m));}catch{}};
 const sauver=save;save=function(){const r=sauver.apply(this,arguments);garder();return r;};
-const vedette=()=>parNom[globalThis.legendEventSelection?.name];
+const vedette=()=>parNom[globalThis.legendEventSelection?.name];globalThis.legendVedette=vedette;
 /* Chance de tirer la carte vedette, à chaque carte d’un booster de son événement. La valeur en ligne fait foi. */
 const TAUX=0.000008,taux={};
 const chance=c=>taux[c.catalogKey]??TAUX;
@@ -43512,21 +43512,22 @@ window.legendPanneau=(()=>{const fs=[];const autres=window.legendPose||(window.l
 const menu=document.getElementById('legendTestMenu'),open=document.getElementById('legendTestOpen'),pack=document.getElementById('packDialog');
 const badge=document.createElement('div');badge.id='legendGodBadge';badge.textContent='GODPACK';pack.append(badge);
 function intro(suite){suite()}
-/* Godpack : 10 cartes au moins SSR, 4 LR garanties ; sur chacune des 8 autres, 1 % de LR et 0,02 % de secrète. */
+/* Godpack : 10 cartes au moins SSR, les garanties et les taux sont dans composer(). */
 let chance=.01,servi=0;
 const BOOSTERS=['multivers','shonen','shojo','isekai'];
-function composer(pool,sansSC,eveil){
- const pris=new Set(),tire=r=>{const tous=pool.filter(c=>c.rarity===r),l=tous.filter(c=>!pris.has(c.id)),s=l.length?l:tous,c=s[Math.floor(Math.random()*s.length)];if(c)pris.add(c.id);return c};
- const t=[tire('Secret'),tire('Secret'),tire('Secret'),tire('Secret'),tire('Nova'),tire('Nova')];
- 
- const ev=()=>{let c;for(let i=0;i<40;i++){c=globalThis.legendBossHasard?.('transfo');if(c&&!pris.has(c.id))break}if(c)pris.add(c.id);return c};
- if(eveil)t.push(ev());
- /* cartes restantes : 1,771 % de LR (soit 8,5 % d'en avoir au moins une de plus) ; SC au menu seulement. */
- for(let i=t.length;i<10;i++){const x=Math.random();t.push(eveil&&Math.random()<.015?ev():tire(sansSC?(x<.01771?'Secret':'Légendaire'):x<.00121?'Transcendant':x<.01892?'Secret':'Légendaire'))}
+function composer(pool,evenement,lot){
+ const pris=new Set(),tire=r=>{const tous=pool.filter(c=>c.rarity===r&&!c.legendEvent),l=tous.filter(c=>!pris.has(c.id)),s=l.length?l:tous,c=s[Math.floor(Math.random()*s.length)];if(c)pris.add(c.id);return c};
+ /* carte event du booster ouvert : Clan, Waifu ou Éveil ; sinon la vedette de l'événement. */
+ const ev=()=>{let c;for(let i=0;i<40;i++){c=lot?globalThis.legendBossHasard?.(lot):globalThis.legendVedette?.();if(c&&!pris.has(c.id))break}if(c)pris.add(c.id);return c};
+ /* menu : 2 LR + 2 Nova garanties ; événement : 2 LR + 1 Nova + 1 carte event garanties. */
+ const t=evenement?[tire('Secret'),tire('Secret'),tire('Nova'),ev()||tire('Secret')]:[tire('Secret'),tire('Secret'),tire('Nova'),tire('Nova')];
+ /* chaque autre carte : 4 % de SC ; 10 % de Nova ; 12 % de LR ; événement : 10 % de carte event. */
+ const lr=.12;
+ for(let i=t.length;i<10;i++){const x=Math.random();t.push(evenement&&x>=.14+lr&&x<.24+lr?ev()||tire('Légendaire'):tire(x<.04?'Transcendant':x<.14?'Nova':x<.14+lr?'Secret':'Légendaire'))}
  return t.every(Boolean)?t:null;
 }
 window.legendGodTirage=(id,pool)=>{if(!BOOSTERS.includes(id)||Math.random()>=chance/100)return null;const t=composer(pool);if(t)servi++;return t};
-/* Godpack des boosters d'événement : mêmes taux, jamais de Secrète. */ window.legendGodEvenement=()=>Math.random()<chance/100?composer(boosterPool('multivers'),true,globalThis.legendEventSelection?.lot==='transfo'):null; window.legendGodForcer=(id,pool)=>{if(!BOOSTERS.includes(id))return null;const t=composer(pool);if(t)servi++;return t};
+/* Godpack des boosters d'événement. */ window.legendGodEvenement=()=>Math.random()<chance/100?composer(boosterPool('multivers'),true,globalThis.legendEventSelection?.lot):null; window.legendGodForcer=(id,pool)=>{if(!BOOSTERS.includes(id))return null;const t=composer(pool);if(t)servi++;return t};
 window.legendGodChance=v=>{if(v>=0&&v<=100)chance=v;return chance};
 const ouvrir=openPack;
 openPack=function(){const avant=servi,r=ouvrir.apply(this,arguments);
@@ -43534,7 +43535,7 @@ openPack=function(){const avant=servi,r=ouvrir.apply(this,arguments);
  return r};
 
 legendPanneau(()=>{const a=document.querySelector('#viewRoot .legend-main-odds');if(!a||a.querySelector('.lg-god'))return;
- const p=document.createElement('p');p.className='lg-god';p.innerHTML='<b>GODPACK</b><span>10 cartes, SSR minimum, 4 LR et 2 Nova garanties</span><strong>'+chance.toLocaleString('fr-FR')+' %</strong>';a.append(p)},400);
+ const p=document.createElement('p');p.className='lg-god';p.innerHTML='<b>GODPACK</b><span>10 cartes, SSR minimum, 2 LR et 2 Nova garanties</span><strong>'+chance.toLocaleString('fr-FR')+' %</strong>';a.append(p)},400);
 function lancer(){
  if(pack.open)return;const t=composer(boosterPool('multivers'));if(!t){notify('Pas assez de cartes ultra rares.');return}
  menu.hidden=true;open.setAttribute('aria-expanded','false');if(typeof preloadCardArt==='function')preloadCardArt(t);
@@ -48675,7 +48676,7 @@ legendPanneau(()=>{
 #legendGodDetail li em{font-style:normal;font-weight:800;white-space:nowrap;font-size:13px}
 </style>
 <script id="legend-god-detail">
-/* Fenêtre du godpack. Les chiffres suivent le tirage : 4 LR + 2 Nova garanties, puis 0,121 % SC (menu), 1,771 % LR, sinon SSR. */
+/* Fenêtre du godpack. Les chiffres suivent le tirage de composer(). */
 (()=>{
 const C={SC:'#ffffff',NV:'#2fe37a',LR:'#ff414e',SSR:'#f5ce65',EV:'#b266ff'};
 const pc=(v,d=2)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d})+' %';
@@ -48683,12 +48684,13 @@ const AU_MOINS=(p,n=4)=>100*(1-Math.pow(1-p,n));
 const carte=(r,i)=>'<span class="gp-carte" style="--c:'+C[r]+';--i:'+i+'"><b>'+r+'</b></span>';
 const barre=(r,v,l)=>'<div class="gp-ligne" style="--c:'+C[r]+'"><i>'+r+'</i><span class="gp-jauge"><u style="width:'+l+'%"></u></span><em>'+pc(v)+'</em></div>';
 const bonus=(r,t,v)=>'<div class="gp-bonus" style="--c:'+C[r]+'"><i>'+r+'</i><em>'+pc(v)+'</em><span>'+t+'</span></div>';
-const corps=(ch,ev,eveil)=>{const n=eveil?3:4,lr=eveil?.985*.01771:.01771;
- return '<div class="gp-tete"><div><h2>'+(eveil?'Godpack Éveil':ev?'Godpack Événement':'Godpack Menu')+'</h2><p>'+(ev?'Boosters d’événement : 10 cartes, SSR au minimum, <b>'+(eveil?'1 carte Éveil garantie':'sans Secrète')+'</b>.':'Boosters du menu : 10 cartes, SSR au minimum, <b>Secrète possible</b>.')+'</p></div><div class="gp-taux"><strong>'+pc(ch,4)+'</strong><small>'+(ch>0?'1 tous les '+Math.round(100/ch).toLocaleString('fr-FR')+' boosters':'désactivé')+'</small></div></div>'
- +'<div class="gp-corps"><h3>Ce qu’il y a dedans</h3><div class="gp-main">'+['LR','LR','LR','LR','NV','NV',eveil?'EV':'SSR','SSR','SSR','SSR'].map(carte).join('')+'</div>'
- +'<p class="gp-note"><b>4 LR</b>'+(eveil?', <b>2 Nova</b> et <b>1 carte Éveil</b>':' et <b>2 Nova</b>')+' garanties. Les '+n+' autres cartes sont tirées une par une.</p>'
- +'<h3>Chaque autre carte</h3>'+barre('SSR',eveil?100-1.5-lr*100:ev?98.23:98.11,100)+barre('LR',lr*100,9)+(eveil?barre('EV',1.5,8):'')+(ev?'':barre('SC',.121,3))
- +'<h3>Les bonus possibles</h3><div class="gp-grille'+(ev&&!eveil?' un':' deux')+'">'+bonus('LR','Au moins une 5e LR',AU_MOINS(lr,n))+(eveil?bonus('EV','Au moins une 2e carte Éveil',AU_MOINS(.015,n)):'')+(ev?'':bonus('SC','Au moins une SC',AU_MOINS(.00121)))+'</div></div>'};
+const corps=(ch,ev,eveil)=>{const n=6,sc=.04,nv=.1,lr=.12,cev=ev?.1:0,ssr=1-sc-nv-lr-cev,nom={team:'Clan',waifu:'Waifu',transfo:'Éveil'}[ev&&globalThis.legendEventSelection?.lot]||'';
+ const titre=ev?'Godpack '+(nom||'Événement'):'Godpack Menu',carteEv='1 carte event'+(nom?' '+nom:'');
+ return '<div class="gp-tete"><div><h2>'+titre+'</h2><p>'+(ev?'Boosters d’événement : 10 cartes, SSR au minimum, <b>'+carteEv+' garantie</b>.':'Boosters du menu : 10 cartes, SSR au minimum, <b>Secrète possible</b>.')+'</p></div><div class="gp-taux"><strong>'+pc(ch,4)+'</strong><small>'+(ch>0?'1 tous les '+Math.round(100/ch).toLocaleString('fr-FR')+' boosters':'désactivé')+'</small></div></div>'
+ +'<div class="gp-corps"><h3>Ce qu’il y a dedans</h3><div class="gp-main">'+(ev?['LR','LR','NV','EV','SSR','SSR','SSR','SSR','SSR','SSR']:['LR','LR','NV','NV','SSR','SSR','SSR','SSR','SSR','SSR']).map(carte).join('')+'</div>'
+ +'<p class="gp-note">'+(ev?'<b>2 LR</b>, <b>1 Nova</b> et <b>'+carteEv+'</b>':'<b>2 LR</b> et <b>2 Nova</b>')+' garanties. Les '+n+' autres cartes sont tirées une par une.</p>'
+ +'<h3>Chaque autre carte</h3>'+barre('SSR',ssr*100,100)+barre('LR',lr*100,14)+barre('NV',nv*100,12)+(ev?barre('EV',cev*100,12):'')+barre('SC',sc*100,8)
+ +'<h3>Les bonus possibles</h3><div class="gp-grille deux">'+bonus('LR','Au moins une LR de plus',AU_MOINS(lr,n))+bonus('NV','Au moins une Nova de plus',AU_MOINS(nv,n))+(ev?bonus('EV','Au moins une 2e carte event',AU_MOINS(cev,n)):'')+bonus('SC','Au moins une SC',AU_MOINS(sc,n))+'</div></div>'};
 const style=document.createElement('style');style.textContent=`
 #lgGodpack .gp-grille.un{grid-template-columns:1fr}#lgGodpack .gp-grille.deux{grid-template-columns:1fr 1fr}#lgGodpack{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #ffcf4d55;border-radius:4px;background:#120d1d;color:#fff;overflow:auto;font-family:Outfit,system-ui,sans-serif;box-shadow:0 30px 80px #000c,0 0 40px #ffcf4d22;clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
 #lgGodpack[open]{animation:gp-entree .28s ease-out}#lgGodpack::backdrop{background:#05030cd9;backdrop-filter:blur(4px)}
@@ -50338,7 +50340,7 @@ function contenu(){
   +tuile('#ffcf4d','達','Quêtes par onglet','Booster, Collection, Marché, Combat, SBC, Evo… De nouvelles quêtes chaque jour à 19 h, avec flammes, boosters et cristaux.')
   +tuile('#c86bff','券','Passe de combat','Avance de 1 à 2 niveaux par jour grâce aux missions, remises à zéro à 19 h. Plus de boosters et de cristaux à gagner.')
   +tuile('#ff5ab4','超','Le Fil des souvenirs','Nouvelle animation Secrète : tes cartes rares défilent avant la révélation.')
-  +tuile('#ff5a66','神','Godpack refait','4 LR et 2 Nova garanties. Dans les Godpacks, les Secrètes ne tombent qu’au menu.')
+  +tuile('#ff5a66','神','Godpack refait','Menu : 2 LR et 2 Nova garanties. Événement : 2 LR, 1 Nova et 1 carte event.')
   +tuile('#2fe37a','◆','Trois cristaux','Rouges pour Clan, bleus pour Waifu, verts pour Éveil. 1 300 par jour et par section sur les boss.')
   +tuile('#b06bff','☾','Night Market','Les cartes Événement peuvent maintenant y apparaître.')
   +tuile('#4bb6ff','衡','Méta Saison 1','Les cartes méta ont 15 % de PV et d’attaque en plus.')
@@ -50363,7 +50365,7 @@ function contenu(){
   +'<div style="--c:#ff5a66"><b>'+nb(t[1])+' %</b><span>LR</span><em>'+un(t[1])+'</em></div>'
   +'<div style="--c:#2fe37a"><b>'+nb(window.legendTauxPlus?.nova??.08)+' %</b><span>Nova</span><em>Aucune garantie</em></div>'
   +'<div style="--c:#ff5ab4"><b>'+nb(t[2])+' %</b><span>Secrète</span><em>'+un(t[2])+'</em></div>'
-  +'<div style="--c:#c86bff"><b>'+nb(Math.round(god*1e4)/1e4)+' %</b><span>Godpack</span><em>10 cartes SSR ou mieux, dont 4 LR et 2 Nova</em></div>'
+  +'<div style="--c:#c86bff"><b>'+nb(Math.round(god*1e4)/1e4)+' %</b><span>Godpack</span><em>10 cartes SSR ou mieux, dont 2 LR et 2 Nova</em></div>'
   +'</div>'+aller('boosters','Ouvrir un booster')+'</section>'
  +'<section>'+titre(6,'#35d6c4','Nouveau','SBC : échange tes doublons','Donne les cartes que tu as en trop contre des packs et des choix de cartes. Les nouveaux SBC arrivent chaque jour à 19 h.')
   +'<div class="lbn-dos" style="--c:#35d6c4">'+[0,1,2].map(()=>'<span><span class="yuro-card-back-art"></span></span>').join('')+'</div>'
