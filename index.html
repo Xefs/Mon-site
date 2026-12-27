@@ -43521,9 +43521,9 @@ function composer(pool,evenement,lot){
  const ev=()=>{let c;for(let i=0;i<40;i++){c=lot?globalThis.legendBossHasard?.(lot):globalThis.legendVedette?.();if(c&&!pris.has(c.id))break}if(c)pris.add(c.id);return c};
  /* menu : 2 LR + 2 Nova garanties ; événement : 2 LR + 1 Nova + 1 carte event garanties. */
  const t=evenement?[tire('Secret'),tire('Secret'),tire('Nova'),ev()||tire('Secret')]:[tire('Secret'),tire('Secret'),tire('Nova'),tire('Nova')];
- /* chaque autre carte : 4 % de SC ; 10 % de Nova ; 12 % de LR ; événement : 10 % de carte event. */
+ /* chaque autre carte : 6 % de SC ; 10 % de Nova ; 12 % de LR ; événement : 10 % de carte event. */
  const lr=.12;
- for(let i=t.length;i<10;i++){const x=Math.random();t.push(evenement&&x>=.14+lr&&x<.24+lr?ev()||tire('Légendaire'):tire(x<.04?'Transcendant':x<.14?'Nova':x<.14+lr?'Secret':'Légendaire'))}
+ for(let i=t.length;i<10;i++){const x=Math.random();t.push(evenement&&x>=.16+lr&&x<.26+lr?ev()||tire('Légendaire'):tire(x<.06?'Transcendant':x<.16?'Nova':x<.16+lr?'Secret':'Légendaire'))}
  return t.every(Boolean)?t:null;
 }
 window.legendGodTirage=(id,pool)=>{if(!BOOSTERS.includes(id)||Math.random()>=chance/100)return null;const t=composer(pool);if(t)servi++;return t};
@@ -48684,7 +48684,7 @@ const AU_MOINS=(p,n=4)=>100*(1-Math.pow(1-p,n));
 const carte=(r,i)=>'<span class="gp-carte" style="--c:'+C[r]+';--i:'+i+'"><b>'+r+'</b></span>';
 const barre=(r,v,l)=>'<div class="gp-ligne" style="--c:'+C[r]+'"><i>'+r+'</i><span class="gp-jauge"><u style="width:'+l+'%"></u></span><em>'+pc(v)+'</em></div>';
 const bonus=(r,t,v)=>'<div class="gp-bonus" style="--c:'+C[r]+'"><i>'+r+'</i><em>'+pc(v)+'</em><span>'+t+'</span></div>';
-const corps=(ch,ev,eveil)=>{const n=6,sc=.04,nv=.1,lr=.12,cev=ev?.1:0,ssr=1-sc-nv-lr-cev,nom={team:'Clan',waifu:'Waifu',transfo:'Éveil'}[ev&&globalThis.legendEventSelection?.lot]||'';
+const corps=(ch,ev,eveil)=>{const n=6,sc=.06,nv=.1,lr=.12,cev=ev?.1:0,ssr=1-sc-nv-lr-cev,nom={team:'Clan',waifu:'Waifu',transfo:'Éveil'}[ev&&globalThis.legendEventSelection?.lot]||'';
  const titre=ev?'Godpack '+(nom||'Événement'):'Godpack Menu',carteEv='1 carte event'+(nom?' '+nom:'');
  return '<div class="gp-tete"><div><h2>'+titre+'</h2><p>'+(ev?'Boosters d’événement : 10 cartes, SSR au minimum, <b>'+carteEv+' garantie</b>.':'Boosters du menu : 10 cartes, SSR au minimum, <b>Secrète possible</b>.')+'</p></div><div class="gp-taux"><strong>'+pc(ch,4)+'</strong><small>'+(ch>0?'1 tous les '+Math.round(100/ch).toLocaleString('fr-FR')+' boosters':'désactivé')+'</small></div></div>'
  +'<div class="gp-corps"><h3>Ce qu’il y a dedans</h3><div class="gp-main">'+(ev?['LR','LR','NV','EV','SSR','SSR','SSR','SSR','SSR','SSR']:['LR','LR','NV','NV','SSR','SSR','SSR','SSR','SSR','SSR']).map(carte).join('')+'</div>'
