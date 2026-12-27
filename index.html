@@ -58253,7 +58253,7 @@ precision highp float;
 uniform vec2 R,P; uniform float T,H;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+17.1;a*=.5;}return v;}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*noise(p)*1.1;p=p*2.03+17.1;a*=.5;}return v;}
 float beat(float b){float a=T-b;return a<0.?0.:exp(-a*4.5);}
 void main(){
   vec2 uv=(gl_FragCoord.xy-P)/H;            /* 1.0 = hauteur de la carte */
@@ -58340,11 +58340,11 @@ function play(button,card){
   dialog.insertBefore(under,dialog.firstChild);dialog.append(over,title,name,pass);
   dialog.classList.add('lre-on','reference-reveal-active');button.classList.add('lre-card','reference-reveal-card');
   const rect=button.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,W=innerWidth,Hh=innerHeight;
-  const lite=matchMedia('(pointer:coarse)').matches||W<760,d=Math.min(devicePixelRatio||1,lite?1:1.35);
-  under.width=W*d*(lite?.7:1);under.height=Hh*d*(lite?.7:1);over.width=W*d;over.height=Hh*d;
-  const k=under.width/W,g=over.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const lite=matchMedia('(pointer:coarse)').matches||W<760,d=Math.min(1,Math.sqrt(900000/(W*Hh)));
+  const du=Math.min(lite?.5:.75,Math.sqrt(400000/(W*Hh)));under.width=W*du;under.height=Hh*du;over.width=W*d;over.height=Hh*d;
+  const k=under.width/W,g=over.getContext('2d');Object.defineProperty(g,'shadowBlur',{set(){},get(){return 0}});g.setTransform(d,0,0,d,0,0);
   const th=Math.max(12,cy-rect.height*.5-Math.min(150,W*.17)-14);title.style.top=th+'px';title.firstChild.style.fontSize=Math.max(40,Math.min(150,W*.17,(rect.top-th)*1.1))+'px';name.style.top=Math.min(Hh-44,cy+rect.height*.5+18)+'px';
-  const gl=under.getContext('webgl',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});
+  const gl=under.getContext('webgl',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});
   let uT=null;
   if(gl){
     const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
@@ -58395,8 +58395,8 @@ function play(button,card){
   const r=run={dialog,button,inner,transition,under,over,title,name,pass,gl,flip,move,raf:0,timers:[],clock:0,mute:sound(),frozen:null};
   r.timers.push(setTimeout(()=>{if(run!==r)return;if(typeof attachCardEnergy==='function')attachCardEnergy(button,card);dialog.style.setProperty('--pack-reveal-tint','#ff3458');dialog.classList.add('rarity-tinted')},FACE));
   r.timers.push(setTimeout(()=>{if(run===r&&r.frozen==null)stop()},DUR));
-  let t0=0;
-  const loop=now=>{if(run!==r)return;t0=t0||now;r.clock=r.frozen??Math.min(DUR,now-t0);paint(r.clock);r.raf=requestAnimationFrame(loop)};
+  let t0=0,vu=0;
+  const loop=now=>{if(run!==r)return;t0=t0||now;if(now-vu<30){r.raf=requestAnimationFrame(loop);return}vu=now;r.clock=r.frozen??Math.min(DUR,now-t0);paint(r.clock);r.raf=requestAnimationFrame(loop)};
   /* pour les vérifications : figer l'animation à un instant donné */
   over._seek=ms=>{r.frozen=ms;r.timers.forEach(clearTimeout);flip.pause();move.pause();flip.currentTime=move.currentTime=ms;r.mute?.();r.clock=ms;paint(ms)};
   r.raf=requestAnimationFrame(loop);
@@ -58687,14 +58687,14 @@ function jouer(card,dialog){
   if(typeof cardFrontHTML==='function'){hote.innerHTML='<span class="collectible-card portrait-card anime-card-frame shiny-v" style="--r:#39ff83">'+cardFrontHTML(card)+'</span>';hote.querySelectorAll('[data-card-art]').forEach(i=>{i.classList.add('art-ready');i.loading='eager'})}
   const nom=String(card.name||'').toUpperCase(),serie=String(card.series||'').toUpperCase();
   const glc=el.querySelector('.ng-gl'),cv=el.querySelector('.ng-2d'),x=cv.getContext('2d');
-  const W=el.offsetWidth||innerWidth,H=el.offsetHeight||innerHeight,k=Math.min(1.5,devicePixelRatio||1);
+  const W=el.offsetWidth||innerWidth,H=el.offsetHeight||innerHeight,k=Math.min(1,Math.sqrt(900000/(W*H)));Object.defineProperty(x,'shadowBlur',{set(){},get(){return 0}});
   const mobile=matchMedia('(pointer:coarse)').matches||W<760;
   const cw=Math.min(W*.5,H*.34,330),ch=cw*430/300,cx=W/2,cy=H*.44,D=Math.hypot(W,H),U=Math.min(W,H);
   el.style.setProperty('--w',cw+'px');
   cv.width=W*k;cv.height=H*k;
-  const echelle=mobile?.62:Math.min(1,Math.sqrt(1100000/(W*H)));
+  const echelle=Math.min(mobile?.5:.75,Math.sqrt(420000/(W*H)));
   glc.width=Math.round(W*echelle);glc.height=Math.round(H*echelle);
-  const gl=glc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+  const gl=glc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:false});
   let uT=null;
   if(gl){
     const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s};
@@ -58760,7 +58760,7 @@ function jouer(card,dialog){
     if(musique&&volume!=null)musique.volume=volume*(t<T.silence-.4?.35:t<T.boum?0:.7);
   };
 
-  let t0=performance.now(),raf=0,clos=false,fige=null;
+  let t0=performance.now(),raf=0,clos=false,fige=null,vu=0;
   const finir=()=>{if(clos)return;clos=true;actif=false;cancelAnimationFrame(raf);removeEventListener('keydown',touche,true);dialog.removeEventListener('close',finir);if(musique&&volume!=null)musique.volume=volume;audio?.fermer();el.classList.add('ng-sort');setTimeout(()=>{gl?.getExtension('WEBGL_lose_context')?.loseContext();el.remove()},520)};
   const touche=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finir()}};
   addEventListener('keydown',touche,true);dialog.addEventListener('close',finir);
@@ -58768,7 +58768,7 @@ function jouer(card,dialog){
   const image=()=>{
     if(clos)return;const t=fige??(performance.now()-t0)/1000;
     if(t>=T.fin||!dialog.open)return finir();
-    raf=requestAnimationFrame(image);peindre(t);
+    raf=requestAnimationFrame(image);const m=performance.now();if(m-vu<30)return;vu=m;peindre(t);
   };
   /* pour les vérifications : figer un instant */
   el._seek=t=>{fige=t;peindre(t)};
@@ -59337,7 +59337,7 @@ function jouer(card,dialog,opt={}){
  dialog.append(el);if(fin)el.classList.add('tr-ne','tr-face');
  const hote=el.querySelector('.tr-carte');
  if(typeof cardFrontHTML==='function'){hote.innerHTML='<span class="collectible-card portrait-card anime-card-frame shiny-v" style="--r:#ffffff">'+cardFrontHTML(card)+'</span><i></i>';hote.querySelectorAll('[data-card-art]').forEach(i=>{i.classList.add('art-ready');i.loading='eager'})}
- const cv=el.querySelector('canvas.tr-ciel');let x=cv.getContext('2d');const W=el.offsetWidth||innerWidth,H=el.offsetHeight||innerHeight,k=Math.min(1.5,devicePixelRatio||1);
+ const cv=el.querySelector('canvas.tr-ciel');let x=cv.getContext('2d');const W=el.offsetWidth||innerWidth,H=el.offsetHeight||innerHeight,k=Math.min(1,Math.sqrt(900000/(W*H)));Object.defineProperty(x,'shadowBlur',{set(){},get(){return 0}});
  cv.width=W*k;cv.height=H*k;
  const cw=Math.min(W*.5,H*.34,330),cx=W/2,cy=H*.43,D=Math.hypot(W,H),U=Math.min(W,H);
  el.style.setProperty('--w',cw+'px');
@@ -59702,7 +59702,7 @@ function jouer(card,dialog,opt={}){
  const revoir=()=>{const v=window.legendRevoirSC;finir(true);setTimeout(()=>{if(v&&v.id===card.id)v.go();else window.legendTransSC(card,dialog,{})},750)};
  el.querySelector('[data-r]').onclick=e=>{e.stopPropagation();revoir()};el.querySelector('[data-g]').onclick=e=>{e.stopPropagation();garder()};
  const image=()=>{
-  if(clos)return;const maintenant=performance.now(),dt=Math.min(.1,(maintenant-dernier)/1000);dernier=maintenant;
+  if(clos)return;const maintenant=performance.now();if(maintenant-dernier<30){raf=requestAnimationFrame(image);return}const dt=Math.min(.1,(maintenant-dernier)/1000);dernier=maintenant;
   if(!dialog.open)return finir(true);
   const t=(maintenant-depart)/1000;
   if(phase==='F'&&t>=F.fin)return finir();
