@@ -5331,7 +5331,7 @@ function startNoelBattle(id){if(state.story.battle&&!state.story.battle.result){
 function noelFlakeBoost(){try{const w=globalThis.yuroWeatherNoel,t=Date.now()+(Number(globalThis.yuroClockOffset)||0);return w&&w.k==='noel'&&t>=w.s+25000&&t<w.e+120000?(typeof WX_KINDS!=='undefined'?WX_KINDS.noel.flakes:2):1;}catch{return 1;}}
 function completeNoelBattle(b,won){if(won&&noelDuoCheck(b,typeof storyImpact!=='undefined'?storyImpact:null))return; const cb=noelKitOf(b)?.cell?noelBossAny(b):null;if(won&&cb&&!(cb.hp>0)&&(Number(cb.nlPh)||0)<2){cellPhaseDown(b,cb,typeof storyImpact!=='undefined'?storyImpact:null);return;}b.result=won?'won':'lost';b.loot=[];const level=noelLevel(b.level);
  if(!won||!level){b.log.push('La tempête t’a repoussé. Renforce ta Squad et retente.');return;}
- const s=noelState(),first=!s.c.includes(level.id),flakes=noelCapBoss(s,level,(level.boss?4+Math.floor(Math.random()*4):first?level.flakes:level.replay)*noelFlakeBoost());
+ const s=noelState(),first=!s.c.includes(level.id),flakes=noelCapBoss(s,level,(level.boss?10+Math.floor(Math.random()*11):first?level.flakes:level.replay)*noelFlakeBoost());
  s.f=Math.min(999999,s.f+flakes);s.w=Math.min(999999,s.w+1);if(first)s.c.push(level.id);s.qw++;s.ww++;if(level.boss)s.wb++;if(!s.qc.includes(level.id))s.qc.push(level.id);if(!s.wc.includes(level.id))s.wc.push(level.id);const dk=noelDayKey();if(!s.wd.includes(dk))s.wd.push(dk);b.noelReward={flakes,first};  const cg=level.cg?level.cg[first?0:1]:0;if(cg){s.cg=Math.min(999999,(Number(s.cg)||0)+cg);b.noelReward.cg=cg;}
  for(const kd of NOEL_KEYS.filter(x=>x.from===level.id))
  if(!noelKeyOwned(kd.n)){const p=s.pk[kd.n-1]=Math.min(9999,(Number(s.pk[kd.n-1])||0)+1),r=typeof serverRandom==='function'?serverRandom():Math.random() ;
@@ -9723,7 +9723,7 @@ if(!globalThis.__yuroSkip)try{(function(){
   info.ends=w&&w.ends&&typeof w.ends==='object'?Object.fromEntries(Object.keys(K).map(k=>[k,Number(w.ends[k])||0])):{};info.qk=w&&w.qk&&typeof w.qk==='object'?w.qk:{};
   refresh(yuroNow());tick();};
   
- function activesAt(now,grace=0){ if(!info.at)return [];if(info.legacy){const c=info.legacyCur;return c&&now>=c.s&&now<c.e+grace?[c]:[];}return typeof wxActives==='function'?wxActives(info.paid,now,grace):[];}
+ function activesAt(now,grace=0){return []; /* météo retirée du site */ if(!info.at)return [];if(info.legacy){const c=info.legacyCur;return c&&now>=c.s&&now<c.e+grace?[c]:[];}return typeof wxActives==='function'?wxActives(info.paid,now,grace):[];}
  function refresh(now){const live=activesAt(now),soft=activesAt(now,120000);
   info.curs=live;info.cur=live.find(w=>!w.free)||live[0]||null;
   globalThis.yuroWeathers=live;globalThis.yuroWeather=soft.find(w=>w.k==='temps')||soft[0]||null; globalThis.yuroWeatherNoel=soft.find(w=>w.k==='noel')||null;
@@ -17107,7 +17107,7 @@ if(!globalThis.__yuroSkip)try{(function(){
     <div class="u31-wx-grid">
      <article style="--s:#ffd76a"><header><b>Boost de drop</b><small>30 min</small></header><div class="u31-wx-n"><span><b>×1,5</b>chance de LR</span><span><b>×5</b>chance de SC</span></div><p>Dans les boosters, pour tous les joueurs.</p></article>
      <article style="--s:#57d9ff"><header><b>Tempête du temps</b><small>4 h</small></header><div class="u31-wx-n"><span><b>×2</b>ki et chance de booster</span><span><b>17</b>victoires = 1 booster</span></div><p>Dans la Salle du temps, un booster garanti toutes les 17 victoires.</p></article>
-     <article style="--s:#7ee2a8"><header><b>Météo gratuite</b><small>toutes les 5 h</small></header><div class="u31-wx-n"><span><b>10 min</b>Boost de drop</span><span><b>1 h</b>Tempête du temps</span></div><p>Au hasard : Boost de drop (LR ×1,2, SC ×2) ou Tempête du temps.</p></article>
+     
     </div>
    </section>
    ${sas||wr?`<section class="u10-block">
@@ -19158,7 +19158,7 @@ if(!globalThis.__yuroSkip)try{(function(){
   return `<div class="sm-p-body"><header class="sm-p-head"><small>${L.boss?esc(D.title)+' · Boss':'Chapitre '+L.ch+' · Niveau '+chPos(i)+'/'+chLv(L.ch).length}</small><h2>${esc(L.name)}</h2>
     <p class="sm-chips"><span class="sm-chip is-diff${L.boss?' is-boss':''}">${esc(L.diff)}</span><span class="sm-chip">${L.boss?'Boss':lvNum(i)}</span><span class="sm-chip">${st==='done'?'✓ Gagné':open?'Disponible':`🔒 ${esc(lockWhy(L))}`}</span></p></header>
    <section class="sm-sec sm-sec-foes"><h3>Adversaires${count(Math.max(0,...fs.map(s=>s.attack||0)),fs.reduce((n,s)=>n+(s.hp||0),0),true)}</h3><div class="sm-cards">${L.foes.map((id,k)=>foeFace(id,fs[k],L.types?.[k],L.duo?.[0]?.[k]?.img)).join('')}</div></section>
-   <section class="sm-sec sm-sec-rew"><h3>Gains</h3><div class="sm-cards">${drop(L.boss?'4 à 7':'+'+fmt(L.first),st==='done'?'<b>1re victoire</b><span>déjà gagnée</span>':'<b class="is-sure">1re victoire</b>')}${L.replay?drop(L.boss?'4 à 7':'+'+fmt(L.replay),'<b>Ensuite</b><span>chaque victoire</span>'):''}${keyTile(L)}${itemTile(L)}</div></section>
+   <section class="sm-sec sm-sec-rew"><h3>Gains</h3><div class="sm-cards">${drop(L.boss?'10 à 20':'+'+fmt(L.first),st==='done'?'<b>1re victoire</b><span>déjà gagnée</span>':'<b class="is-sure">1re victoire</b>')}${L.replay?drop(L.boss?'10 à 20':'+'+fmt(L.replay),'<b>Ensuite</b><span>chaque victoire</span>'):''}${keyTile(L)}${itemTile(L)}</div></section>
    <section class="sm-sec sm-sec-team"><h3>Ta Squad${count(team.reduce((n,c)=>n+(stats(c).attack||0),0),team.reduce((n,c)=>n+(stats(c).hp||0),0))}</h3>
     <div class="sm-cards">${faces}<button type="button" class="sm-edit" data-combat-mode="squad"><b aria-hidden="true">✎</b><span>Modifier<br>la Squad</span></button></div></section></div>
    <button type="button" class="sm-go" data-nl-go ${open?'':'disabled'}><span>${open?'Combattre':'Verrouillé'}</span><small>Noël · ${L.boss?'Boss':lvNum(i)}</small></button>`;}
@@ -19244,7 +19244,7 @@ function bossData(){const i=bossIdx(),L=D.levels[i],c=L&&card(L.foes[0]);if(!L)r
   const fl='<img class="sm-flake" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZmY4YTlhJy8+PHN0b3Agb2Zmc2V0PScuNScgc3RvcC1jb2xvcj0nI2ZmMWY0NScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzhjMDAxYycvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9J3VybCgjZyknIHN0cm9rZT0nI2ZmZDBkNicgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJyBkPSdNMzIgMyA1MCAxOSA0NiA0NSAzMiA2MSAxOCA0NSAxNCAxOXonLz48cGF0aCBmaWxsPScjZmZmZmZmJyBmaWxsLW9wYWNpdHk9Jy40NScgZD0nTTMyIDMgMjQgMjEgMTQgMTl6Jy8+PHBhdGggZmlsbD0nI2ZmZmZmZicgZmlsbC1vcGFjaXR5PScuMjInIGQ9J00yNCAyMWgxNkwzMiA2MXonLz48cGF0aCBmaWxsPSdub25lJyBzdHJva2U9JyNmZmUzZTcnIHN0cm9rZS1vcGFjaXR5PScuNycgc3Ryb2tlLXdpZHRoPScxLjQnIGQ9J00xNCAxOSAyNCAyMSAzMiAzIDQwIDIxIDUwIDE5TTI0IDIxIDMyIDYxIDQwIDIxTTI0IDIxaDE2Jy8+PC9zdmc+" alt="" draggable="false">',sock='<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJyIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZjQ3N2UiLz48c3RvcCBvZmZzZXQ9Ii4yOCIgc3RvcC1jb2xvcj0iI2ZmZDU2YSIvPjxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjNWZmZmQxIi8+PHN0b3Agb2Zmc2V0PSIuNzYiIHN0b3AtY29sb3I9IiM2MTlhZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNzY1ZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMjIgMzIgMzIpIj48cGF0aCBkPSJNOCAxNkg1NlYyNVE0NCAzMiA1NiAzOVY0OEg4VjM5UTIwIDMyIDggMjVaIiBmaWxsPSJ1cmwoI3IpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik00MiAxOVY0NSIgc3Ryb2tlPSIjZmZmIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz48cGF0aCBkPSJNMjcgMjFMMzAgMjkgMzggMzIgMzAgMzUgMjcgNDMgMjQgMzUgMTYgMzIgMjQgMjlaIiBmaWxsPSIjZmZmIi8+PC9nPjwvc3ZnPg==" alt="" draggable="false">',first=done?'':'<em>1re</em>';
   if(done&&!L.replay&&!split)return '';
   return (split?`<span class="nlb-rw is-dual" tabindex="0" style="--rc:#8fd8ff;--rc-a:#8fd8ff;--rc-b:#cb2322"><span class="sm-drop"><span class="sm-drop-ico nlb-split" aria-hidden="true"><span class="nlb-split-a">${fl}</span><span class="nlb-split-b">${sock}</span><svg class="nlb-split-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="102" y1="-2" x2="-2" y2="102" stroke="#fff" stroke-width="5" stroke-opacity=".18" vector-effect="non-scaling-stroke"/><line x1="102" y1="-2" x2="-2" y2="102" stroke="#fff" stroke-width="2.2" stroke-linecap="butt" vector-effect="non-scaling-stroke"/></svg></span><span class="sm-drop-plate"><b>+${fmt(nf)} · +${fmt(nc)}</b><small>Cristaux rouges · ${sk(nc)}</small></span>${first}</span>${tt('Cristaux rouges et Tickets',`${fmt(L.replay)} Cristaux rouges et ${fmt(cg[1])} ${sk(cg[1])} en rejouant ; ${fmt(L.first)} Cristaux rouges et ${fmt(cg[0])} ${sk(cg[0])} la première fois.`)}</span>`
-   :`<span class="nlb-rw" tabindex="0" style="--rc:#8fd8ff"><span class="sm-drop"><span class="sm-drop-ico">${fl}</span><span class="sm-drop-plate"><b>${L.boss?'4 à 7':'+'+fmt(nf)}</b><small>Cristaux rouges</small></span>${first}</span>${tt('Cristaux rouges',L.boss?'De 4 à 7 au hasard à chaque victoire.':`+${fmt(L.first)} à la première victoire. La monnaie de l’événement Noël.`)}</span>`
+   :`<span class="nlb-rw" tabindex="0" style="--rc:#8fd8ff"><span class="sm-drop"><span class="sm-drop-ico">${fl}</span><span class="sm-drop-plate"><b>${L.boss?'10 à 20':'+'+fmt(nf)}</b><small>Cristaux rouges</small></span>${first}</span>${tt('Cristaux rouges',L.boss?'De 10 à 20 au hasard à chaque victoire.':`+${fmt(L.first)} à la première victoire. La monnaie de l’événement Noël.`)}</span>`
     +(cg.length===2?`<span class="nlb-rw" tabindex="0" style="--rc:#ff8fa8"><span class="sm-drop"><span class="sm-drop-ico">${sock}</span><span class="sm-drop-plate"><b>+${fmt(nc)}</b><small>${sk(nc)}</small></span>${first}</span>${tt('Tickets',`${fmt(cg[0])} la première fois, ${fmt(cg[1])} en rejouant. 1 Ticket ouvre 1 Booster.`)}</span>`:''))
     
    +[].map(it=>`<span class="nlb-rw" tabindex="0" style="--rc:#c9a8ff"><span class="sm-drop"><span class="sm-drop-ico">${it.image?`<img src="${it.image}" alt="" draggable="false">`:'<span class="sm-glyph">?</span>'}</span><span class="sm-drop-plate"><b>${noelPct(it.drop.chance)} %</b><small>${esc(it.name)}</small></span></span>${tt(it.name,'Objet de l’Atelier de Noël : active un emplacement du module. '+noelPct(it.drop.chance)+' % par victoire.')}</span>`).join('')
@@ -47190,7 +47190,7 @@ for(let i=questOneTime.length-1;i>=0;i--){const q=questOneTime[i];
  q.ki=(q.ki||0)+100*((q.boosters||0)+(q.eclipse||0))+(q.card?1000:0);delete q.boosters;delete q.eclipse;delete q.card;}
 const jours=[...new Set(questOneTime.filter(q=>q.track==='guide').map(q=>q.day))].sort((a,b)=>a-b);
 for(const q of questOneTime)if(q.track==='guide')q.day=jours.indexOf(q.day)+1;
-/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte de 4 à 7, au hasard. — */
+/* — Événements : leur propre monnaie, les cristaux rouges. Un boss vaincu en rapporte de 10 à 20, au hasard. — */
 /* Clan : cristaux rouges ; Waifu : bleus ; Éveil : verts. Les rouges restent aussi la monnaie hors section. */
 function noelCristalCle(n){const nom=globalThis.legendEventSelection?.name||(state.story?.battle?.mode==='noel'?n.evn:''),cats=window.LEGEND_CATS||{};const sec=nom&&Object.keys(cats).find(k=>cats[k].some(l=>l.noms.includes(nom)));return sec==='waifu'?'crb':sec==='transfo'?'crv':'cr';}
 window.noelCristalCle=noelCristalCle;
@@ -47558,7 +47558,7 @@ function habiller(){
  /* Le booster 3D d'événement reste plein, même si son fondu d'entrée est interrompu. */
  document.querySelectorAll('.legend-event-3d-frame').forEach(f=>{const d=f.contentDocument;if(d&&d.head&&!d.getElementById('lg-plein')){const s=d.createElement('style');s.id='lg-plein';s.textContent='canvas{opacity:1!important}';d.head.appendChild(s)}});
  /* Butin du boss : le cristal rouge à côté du nombre. */
- document.querySelectorAll('#viewRoot .nlb-panel *').forEach(e=>{if(!e.childElementCount&&/^(\+\d+|4 à 7)$/.test(e.textContent.trim())&&!e.parentElement.querySelector('.lg-cristal')){const i=document.createElement('img');i.className='lg-cristal';i.alt='cristaux rouges';i.src=window.legendCristal;e.before(i)}});
+ document.querySelectorAll('#viewRoot .nlb-panel *').forEach(e=>{if(!e.childElementCount&&/^(\+\d+|10 à 20)$/.test(e.textContent.trim())&&!e.parentElement.querySelector('.lg-cristal')){const i=document.createElement('img');i.className='lg-cristal';i.alt='cristaux rouges';i.src=window.legendCristal;e.before(i)}});
  const unite=document.querySelector('#viewRoot .nlsb-sub');if(unite){const w=document.createTreeWalker(unite,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/^\s*cristaux\s*$/i.test(n.nodeValue)&&unite.querySelector('b')?.textContent==='1')n.nodeValue=' cristal'}
  document.querySelectorAll('#viewRoot button>span[lang="ja"]').forEach(x=>{const b=x.parentElement;if(/Revente$/.test(b.textContent.trim()))b.style.display='none'});
  const titre=[...document.querySelectorAll('#viewRoot small,#viewRoot span,#viewRoot p')].find(e=>!e.childElementCount&&/^5 événements$/.test(e.textContent.trim()));if(titre)titre.textContent='4 événements';
@@ -50377,7 +50377,7 @@ function contenu(){
   +'<div class="lbn-mondes">'+mondes.map(w=>'<figure class="'+(w.id>=28?'neuf':'')+'"><img alt="" loading="lazy" src="'+h(w.image)+'"><figcaption>'+h(w.series)+'</figcaption></figure>').join('')+'</div>'
   +'<div class="lbn-tuiles">'
   +tuile('#ffb45e','塔','La Tour','Le Château de l’infini : des flammes à chaque chambre et un bonus tous les 5 étages.')
-  +tuile('#ff5a66','◆','Événements','Des boss en deux phases qui rapportent de 4 à 7 cristaux rouges, pour le booster d’événement.')
+  +tuile('#ff5a66','◆','Événements','Des boss en deux phases qui rapportent de 10 à 20 cristaux rouges, pour le booster d’événement.')
   +tuile('#4bb6ff','3','Ta Squad','Choisis 3 cartes, enregistre tes équipes ou laisse le remplissage automatique.')
   +'</div>'+aller('combat','Combattre')+'</section>'
  +'<section>'+titre(8,'#e23ad8','Nouveau','Les éveils','Réunis la carte de départ, son objet et 10 000 flammes bleues pour obtenir sa forme éveillée. L’objet tombe sur le dernier boss de son monde : 0,1 % de chance, garanti à la 150e victoire.')
