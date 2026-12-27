@@ -60720,6 +60720,47 @@ setTimeout(voir,1500);setInterval(voir,2000);
 window.legendCadeauMaintenance={recuperer,voir};
 })();
 </script>
+<style id="lg-vip-css">
+#lgVip{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 28px);overflow:auto;box-sizing:border-box;padding:16px 18px;border-radius:16px;border:2px solid #ffcf4d;background:linear-gradient(160deg,#3a1f4a,#151022);box-shadow:0 18px 50px #000b,0 0 34px #ffcf4d66;color:#fff;font-family:Outfit,system-ui,sans-serif;text-align:center}
+#lgVip h2{margin:0;font:italic 900 22px Outfit,sans-serif;text-transform:uppercase;color:#ffcf4d}
+#lgVip p{margin:7px 0 0;font-size:14px;color:#e4dff2}
+#lgVip ul{list-style:none;margin:11px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#lgVip li{padding:8px;border-radius:9px;background:#ffffff12;font-weight:800;font-size:13px}
+#lgVip li b{display:block;font-size:19px;color:#ffcf4d}
+#lgVip button{width:100%;border:0;border-radius:10px;padding:12px;font:900 15px Outfit,sans-serif;cursor:pointer;background:linear-gradient(90deg,#ffcf4d,#ff9d2f);color:#1a1020}
+</style>
+<script id="lg-vip-js">
+/* Cadeau spécial : 5 000 boosters par menu, une seule fois, pour ces trois comptes seulement. */
+(()=>{
+const COMPTES={'eaa7304a-cb98-48d4-a1a2-38d752c60f7e':'Poiviourtza','7e88c8be-6772-49a8-9c80-745646f83db6':'BadBym','e03eaba9-5698-4f53-85a6-b72534edaf30':'Snowfalls'};
+const cle=id=>'legend-vip20000-'+id;
+/* Le compte connecté s'il attend encore son cadeau, une fois sa sauvegarde chargée. */
+function attend(){
+ const u=window.LegendAuth?.user;
+ if(!u||!COMPTES[u.id]||window.legendNuagePret!==u.id||u.user_metadata?.legend_vip20000||localStorage.getItem(cle(u.id)))return null;
+ return typeof state==='undefined'||typeof noelState!=='function'?null:u;
+}
+async function recuperer(){
+ const u=attend();if(!u)return;
+ localStorage.setItem(cle(u.id),'1');
+ state.questBoosters=Math.min(9999,(Number(state.questBoosters)||0)+5000);
+ const n=noelState();n.gl={...n.gl};for(const k of ['team','waifu','transfo'])n.gl[k]=Math.min(9999,(Number(n.gl[k])||0)+5000);
+ save();try{updateStats();renderView()}catch{}try{updateFreeBoosterNav()}catch{}
+ try{notify('Cadeau reçu : 20 000 boosters !')}catch{}
+ try{const sb=await window.LegendAuth.client();const {error}=await sb.auth.updateUser({data:{legend_vip20000:true}});if(error)throw error}catch(x){console.warn('[cadeau vip]',x)}
+}
+function voir(){
+ const u=attend();let d=document.getElementById('lgVip');
+ if(!u){d?.remove();return}
+ if(d||document.getElementById('lgMaint'))return;
+ d=document.createElement('div');d.id='lgVip';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cadeau spécial');
+ d.innerHTML='<h2>Un cadeau rien que pour toi, '+COMPTES[u.id]+' !</h2><p>Merci d’être là depuis le début. Profite bien de tes ouvertures, et que les LR soient avec toi !</p><ul><li><b>5 000</b>boosters normaux</li><li><b>5 000</b>boosters Clan</li><li><b>5 000</b>boosters Waifu</li><li><b>5 000</b>boosters Éveil</li></ul><button type="button">Récupérer mes 20 000 boosters</button>';
+ d.querySelector('button').onclick=()=>{recuperer();d.remove()};
+ document.body.append(d);
+}
+setTimeout(voir,1800);setInterval(voir,2000);
+})();
+</script>
 <style id="lg-dos-css">
 html body #packDialog.summary-active #packCards [data-dos]:not(.revealed){border-color:var(--dos)!important;--tile-color:var(--dos)!important;--r:var(--dos)!important}
 /* dos des cartes : fond noir, seuls les traits prennent la couleur de la rareté */
