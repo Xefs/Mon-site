@@ -60761,6 +60761,48 @@ function voir(){
 setTimeout(voir,1800);setInterval(voir,2000);
 })();
 </script>
+<style id="lg-bad-css">#lgBad{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:16px 18px;border-radius:16px;border:2px solid #ffcf4d;background:linear-gradient(160deg,#3a1f4a,#151022);box-shadow:0 18px 50px #000b,0 0 34px #ffcf4d66;color:#fff;font-family:Outfit,system-ui,sans-serif;text-align:center}#lgBad h2{margin:0;font:italic 900 22px Outfit,sans-serif;text-transform:uppercase;color:#ffcf4d}#lgBad p{margin:7px 0 0;font-size:14px;color:#e4dff2}#lgBad ul{list-style:none;margin:11px 0;padding:0}#lgBad li{padding:8px;border-radius:9px;background:#ffffff12;font-weight:800;font-size:13px}#lgBad li b{display:block;font-size:22px;color:#ffcf4d}#lgBad button{width:100%;border:0;border-radius:10px;padding:12px;font:900 15px Outfit,sans-serif;cursor:pointer;background:linear-gradient(90deg,#ffcf4d,#ff9d2f);color:#1a1020}#lgBad button:disabled{opacity:.4;cursor:default}#lgBad button[data-a="apres"]{margin-top:7px;background:#ffffff14;color:#e4dff2}</style>
+<script id="lg-bad-js">
+/* BadBym : 5 000 boosters normaux en plus, une seule fois. */
+(()=>{
+const ID='7e88c8be-6772-49a8-9c80-745646f83db6',CLE='legend-badbym5000-'+ID;
+let plusTard=false;
+function attend(){
+ const u=window.LegendAuth?.user;
+ if(!u||u.id!==ID||window.legendNuagePret!==ID||u.user_metadata?.legend_bonus5000||localStorage.getItem(CLE))return null;
+ return typeof state==='undefined'?null:u;
+}
+const place=()=>9999-(Number(state.questBoosters)||0);
+async function recuperer(){
+ if(!attend()||place()<5000)return;
+ localStorage.setItem(CLE,'1');
+ state.questBoosters=(Number(state.questBoosters)||0)+5000;
+ save();try{updateStats();renderView()}catch{}try{updateFreeBoosterNav()}catch{}
+ try{notify('Cadeau reçu : 5 000 boosters normaux !')}catch{}
+ try{const sb=await window.LegendAuth.client();const {error}=await sb.auth.updateUser({data:{legend_bonus5000:true}});if(error)throw error}catch(x){console.warn('[cadeau badbym]',x)}
+}
+function voir(){
+ let d=document.getElementById('lgBad');
+ if(!attend()){d?.remove();return}
+ /* un seul message à la fois : les autres cadeaux passent avant */
+ if(document.getElementById('lgVip')||document.getElementById('lgMaint')){d?.remove();return}
+ if(plusTard)return;
+ if(!d){
+  d=document.createElement('div');d.id='lgBad';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cadeau pour BadBym');
+  d.innerHTML='<h2>BadBym, encore un cadeau !</h2><p></p><ul><li><b>5 000</b>boosters normaux</li></ul><button type="button" data-a="prendre">Récupérer mes 5 000 boosters</button><button type="button" data-a="apres">Plus tard</button>';
+  d.querySelector('[data-a="prendre"]').onclick=()=>{recuperer();d.remove()};
+  d.querySelector('[data-a="apres"]').onclick=()=>{plusTard=true;d.remove()};
+  document.body.append(d);
+ }
+ const trop=place()<5000,b=d.querySelector('[data-a="prendre"]'),p=d.querySelector('p');
+ const texte=trop?'Tu es presque au maximum (9 999). Ouvre encore '+(5000-place()).toLocaleString('fr-FR')+' boosters normaux et reviens les prendre : rien ne sera perdu.':'Ils t’attendent. Bonnes ouvertures !';
+ if(p.textContent!==texte)p.textContent=texte;b.disabled=trop;
+}
+setTimeout(voir,2200);setInterval(voir,2000);
+/* « Plus tard » : le message revient à la prochaine visite de l'onglet Booster */
+addEventListener('hashchange',()=>{if(location.hash==='#boosters')plusTard=false});
+})();
+</script>
 <style id="lg-dos-css">
 html body #packDialog.summary-active #packCards [data-dos]:not(.revealed){border-color:var(--dos)!important;--tile-color:var(--dos)!important;--r:var(--dos)!important}
 /* dos des cartes : fond noir, seuls les traits prennent la couleur de la rareté */
