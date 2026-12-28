@@ -72314,6 +72314,49 @@ function voir(){
 setTimeout(voir,1800);setInterval(voir,2000);
 })();
 </script>
+<style id="lg-kdo-css">#lgKdo{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:16px 18px;border-radius:16px;border:2px solid #ffcf4d;background:linear-gradient(160deg,#3a1f4a,#151022);box-shadow:0 18px 50px #000b,0 0 34px #ffcf4d66;color:#fff;font-family:Outfit,system-ui,sans-serif;text-align:center}#lgKdo h2{margin:0;font:italic 900 22px Outfit,sans-serif;text-transform:uppercase;color:#ffcf4d}#lgKdo p{margin:7px 0 0;font-size:14px;color:#e4dff2}#lgKdo ul{list-style:none;margin:11px 0;padding:0}#lgKdo li{padding:8px;border-radius:9px;background:#ffffff12;font-weight:800;font-size:13px}#lgKdo li b{display:block;font-size:22px;color:#ffcf4d}#lgKdo button{width:100%;border:0;border-radius:10px;padding:12px;font:900 15px Outfit,sans-serif;cursor:pointer;background:linear-gradient(90deg,#ffcf4d,#ff9d2f);color:#1a1020}#lgKdo button:disabled{opacity:.4;cursor:default}#lgKdo button[data-a="apres"]{margin-top:7px;background:#ffffff14;color:#e4dff2}</style>
+<script id="lg-kdo-js">
+/* Cadeau du 29/12 : 5 000 boosters normaux pour BadBym, Snowfalls et KiKat, une seule fois chacun. */
+(()=>{
+const COMPTES={'7e88c8be-6772-49a8-9c80-745646f83db6':'BadBym','e03eaba9-5698-4f53-85a6-b72534edaf30':'Snowfalls','afaef677-b150-4af1-9d5b-eac730bf2a98':'KiKat'};
+const cle=id=>'legend-kdo2912-'+id;
+let plusTard=false;
+function attend(){
+ const u=window.LegendAuth?.user;
+ if(!u||!COMPTES[u.id]||window.legendNuagePret!==u.id||u.user_metadata?.legend_kdo2912||localStorage.getItem(cle(u.id)))return null;
+ return typeof state==='undefined'?null:u;
+}
+const place=()=>9999-(Number(state.questBoosters)||0);
+async function recuperer(){
+ const u=attend();if(!u||place()<5000)return;
+ localStorage.setItem(cle(u.id),'1');
+ state.questBoosters=(Number(state.questBoosters)||0)+5000;
+ save();try{updateStats();renderView()}catch{}try{updateFreeBoosterNav()}catch{}
+ try{notify('Cadeau reçu : 5 000 boosters normaux !')}catch{}
+ try{const sb=await window.LegendAuth.client();const {error}=await sb.auth.updateUser({data:{legend_kdo2912:true}});if(error)throw error}catch(x){console.warn('[cadeau 29/12]',x)}
+}
+function voir(){
+ let d=document.getElementById('lgKdo');
+ const u=attend();if(!u){d?.remove();return}
+ /* un seul message à la fois : les autres cadeaux passent avant */
+ if(document.getElementById('lgVip')||document.getElementById('lgBad')||document.getElementById('lgMaint')){d?.remove();return}
+ if(plusTard)return;
+ if(!d){
+  d=document.createElement('div');d.id='lgKdo';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cadeau pour '+COMPTES[u.id]);
+  d.innerHTML='<h2>'+COMPTES[u.id]+', un cadeau pour toi !</h2><p></p><ul><li><b>5 000</b>boosters normaux</li></ul><button type="button" data-a="prendre">Récupérer mes 5 000 boosters</button><button type="button" data-a="apres">Plus tard</button>';
+  d.querySelector('[data-a="prendre"]').onclick=()=>{recuperer();d.remove()};
+  d.querySelector('[data-a="apres"]').onclick=()=>{plusTard=true;d.remove()};
+  document.body.append(d);
+ }
+ const trop=place()<5000,b=d.querySelector('[data-a="prendre"]'),p=d.querySelector('p');
+ const texte=trop?'Tu es presque au maximum (9 999). Ouvre encore '+(5000-place()).toLocaleString('fr-FR')+' boosters normaux et reviens les prendre : rien ne sera perdu.':'Ils t’attendent. Bonnes ouvertures !';
+ if(p.textContent!==texte)p.textContent=texte;b.disabled=trop;
+}
+setTimeout(voir,2600);setInterval(voir,2000);
+/* « Plus tard » : le message revient à la prochaine visite de l'onglet Booster */
+addEventListener('hashchange',()=>{if(location.hash==='#boosters')plusTard=false});
+})();
+</script>
 <style id="lg-bad-css">#lgBad{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:16px 18px;border-radius:16px;border:2px solid #ffcf4d;background:linear-gradient(160deg,#3a1f4a,#151022);box-shadow:0 18px 50px #000b,0 0 34px #ffcf4d66;color:#fff;font-family:Outfit,system-ui,sans-serif;text-align:center}#lgBad h2{margin:0;font:italic 900 22px Outfit,sans-serif;text-transform:uppercase;color:#ffcf4d}#lgBad p{margin:7px 0 0;font-size:14px;color:#e4dff2}#lgBad ul{list-style:none;margin:11px 0;padding:0}#lgBad li{padding:8px;border-radius:9px;background:#ffffff12;font-weight:800;font-size:13px}#lgBad li b{display:block;font-size:22px;color:#ffcf4d}#lgBad button{width:100%;border:0;border-radius:10px;padding:12px;font:900 15px Outfit,sans-serif;cursor:pointer;background:linear-gradient(90deg,#ffcf4d,#ff9d2f);color:#1a1020}#lgBad button:disabled{opacity:.4;cursor:default}#lgBad button[data-a="apres"]{margin-top:7px;background:#ffffff14;color:#e4dff2}</style>
 <script id="lg-bad-js">
 /* BadBym et Poiviourtza : 5 000 boosters normaux en plus, une seule fois chacun. */
