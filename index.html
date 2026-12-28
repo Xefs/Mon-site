@@ -42799,6 +42799,98 @@ float h(float a){return fract(sin(a*91.345+4.17)*47453.21);}
 vec4 pose(vec4 dessous,vec3 c,float a){a=clamp(a,0.,1.);return vec4(c*a+dessous.rgb*(1.-a),a+dessous.a*(1.-a));}
 `;
 const DESSINS={
+/* Yuno : le vent de Sylphe. Rubans de vent comme sur l'illustration, couronne d'esprit, aile de feu vert et trèfles à quatre feuilles. */
+legend_nova_3_yuno_from_black_clover:COMMUN+`
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E),v=p-vec2(200.,260.);
+ vec2 q0=abs(v)-vec2(100.,148.)+12.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-12.;
+ float o=max(d,0.),ang=atan(v.y,v.x);
+ float bords=smoothstep(0.,30.,p.x)*smoothstep(400.,370.,p.x)*smoothstep(0.,30.,p.y)*smoothstep(520.,490.,p.y);
+ float dehors=smoothstep(-6.,3.,d),pres=smoothstep(-22.,-4.,d);
+ vec4 f=vec4(0.);
+ vec2 w=vec2(n(p*.022+vec2(-t*.5,0.)),n(p*.028+vec2(8.,-t*.8)));
+ /* nuit sarcelle et lueur verte */
+ f=pose(f,vec3(.0,.2,.2),exp(-o/40.)*(.35+w.x*.45)*dehors);
+ f=pose(f,vec3(.42,.86,.3),pow(w.y,2.)*exp(-o/30.)*.6*dehors);
+ /* aile de feu d'esprit, en haut à droite */
+ vec2 m=v-vec2(104.,-132.);
+ float fe=n(vec2(p.x*.035-t*.7,p.y*.04+t*1.5)+w*2.4)*.7+n(vec2(p.x*.09-t,p.y*.09+t*2.6))*.4;
+ float aile=smoothstep(.0,.3,fe-.28-length(m*vec2(.95,1.25)+vec2(m.y*.5,m.x*.45))/125.)*dehors;
+ f=pose(f,vec3(.35,.82,.2),aile*.95);
+ f=pose(f,vec3(.93,1.,.66),smoothstep(.45,1.,aile)*smoothstep(.55,.8,fe));
+ /* couronne d'esprit : sept piliers de lumière au-dessus de la carte */
+ for(int i=0;i<7;i++){
+  float fi=float(i),c=fi-3.;
+  float haut=27.-abs(c)*3.+3.*sin(t*2.+fi*1.3);
+  vec2 q=v-vec2(c*22.,-146.+c*c*1.6+2.*sin(t*1.6+fi));
+  q=mat2(.995,-.1*sign(c),.1*sign(c),.995)*q;
+  if(abs(q.x)>16.||q.y>8.||q.y<-haut-10.)continue;
+  float dans=step(-haut,q.y)*step(q.y,0.);
+  float pil=max(abs(q.x)-2.4,max(q.y,-haut-q.y));
+  float trav=max(abs(q.x)-6.5,abs(q.y+haut*.72)-1.7);
+  float s=min(pil,trav),eclat=.75+.25*sin(t*3.5-fi*.9);
+  f=pose(f,vec3(.55,.95,.3),exp(-max(s,0.)/5.)*.75*eclat);
+  f=pose(f,vec3(.98,1.,.85),smoothstep(.9,-.9,s)*eclat);
+  f=pose(f,vec3(1.),exp(-length(q-vec2(0.,-haut))/3.2)*eclat+dans*exp(-abs(q.x)/.7)*.5);
+ }
+ /* rubans de vent : faisceaux de fils de lumière qui tournent autour de la carte */
+ for(int i=0;i<5;i++){
+  float fi=float(i),a=h(fi+2.),b=h(fi+9.);
+  float rot=-.2+(a-.5)*.3,rx=132.+b*40.,ry=30.+a*24.,cy=-86.+fi*52.+(b-.5)*18.;
+  mat2 R=mat2(cos(rot),-sin(rot),sin(rot),cos(rot));
+  vec2 r=R*(v-vec2(0.,cy)),u=r/vec2(rx,ry);
+  float an=atan(u.y,u.x),dr=(length(u)-1.)*min(rx,ry+34.);
+  if(abs(dr)>24.)continue;
+  float tete=t*(1.5+a*.9)+fi*2.3;
+  float de=mod(tete-an,6.2832);float q=exp(-de*.62);
+  float devant=smoothstep(-.15,.2,u.y);
+  float voile=mix(dehors,mix(.22,1.,smoothstep(38.,104.,abs(v.x))),devant*(1.-dehors));
+  float I=0.;
+  for(int k=0;k<3;k++){float fk=float(k);
+   float off=(fk-1.)*(4.+5.*(1.-q))+(n(vec2(u.x*5.+u.y*2.+fk*5.+fi*11.,t*.8))-.5)*11.;
+   float e=abs(dr-off);
+   I+=(exp(-e/.75)+.3*exp(-e/4.))*(fk==1.?1.:.6);}
+  f=pose(f,vec3(.45,.9,.34),I*q*voile*.8);
+  f=pose(f,vec3(.96,1.,.82),clamp(I-.55,0.,1.)*q*voile);
+ }
+ /* cadre : deux courants lisses qui ondulent */
+ float o1=sin(ang*15.-t*3.2)*2.6+(n(vec2(p.x*.04-t*1.4,p.y*.04))-.5)*9.;
+ float o2=sin(ang*10.+t*2.3)*4.5+(n(vec2(p.x*.03+9.,p.y*.03-t*1.2))-.5)*13.;
+ float l1=abs(d+o1-1.),l2=abs(d+o2-6.);
+ f=pose(f,vec3(.02,.12,.1),exp(-abs(d+o1-4.)/2.6)*.75);
+ f=pose(f,vec3(.4,.85,.32),exp(-l2/2.)*.8);
+ f=pose(f,vec3(.92,1.,.75),exp(-l2/.6)*.9);
+ f=pose(f,vec3(.56,.93,.36),exp(-l1/4.));
+ f=pose(f,vec3(.99,1.,.9),exp(-l1/1.15));
+ float course=pow(max(0.,cos(ang-t*2.1)),18.)+pow(max(0.,cos(ang-t*2.1+3.14159)),18.);
+ f=pose(f,vec3(1.,.97,.72),exp(-min(l1,l2)/4.)*course);
+ /* trèfles à quatre feuilles emportés par le vent */
+ for(int i=0;i<10;i++){
+  float fi=float(i),a=h(fi+.7),b=h(fi+6.2);
+  float vie=fract(t*(.1+.07*b)+a);
+  float cote=mod(fi,2.)<.5?-1.:1.;
+  vec2 c=vec2(cote*(106.+b*40.)+sin(vie*7.+fi)*17.+vie*cote*14.,(a-.5)*330.+40.-vie*110.);
+  vec2 k=v-c;float sz=6.+a*6.;
+  if(abs(k.x)>sz*2.4||abs(k.y)>sz*2.4)continue;
+  float rot=atan(k.y,k.x)+t*(b-.5)*3.2+a*6.;
+  float feuille=pow(abs(cos(rot*2.)),.5);
+  float bord=sz*(.22+.8*feuille)*(1.-.22*pow(abs(cos(rot*2.)),10.));
+  float r=length(k),fondu=sin(vie*3.14159);
+  f=pose(f,vec3(.5,.95,.3),exp(-max(r-bord,0.)/3.)*fondu*.75);
+  f=pose(f,mix(vec3(.93,1.,.6),vec3(.2,.66,.18),clamp(r/sz,0.,1.)),smoothstep(bord,bord-1.3,r)*fondu*pres);
+  f=pose(f,vec3(1.,1.,.82),exp(-abs(sin(rot*2.))*r/.7)*step(r,bord*.75)*fondu*.6);
+ }
+ /* poussière d'étoiles qui file avec le vent */
+ for(int k=0;k<2;k++){
+  float fk=float(k),pas=23.+fk*11.;
+  vec2 pp=p+vec2(-t*(40.+fk*26.),sin(p.x*.02+t+fk*2.)*9.+t*9.);
+  vec2 g=floor(pp/pas);float r=h(g.x*17.+g.y*61.+fk*5.);
+  if(r>.8){vec2 z=(fract(pp/pas)-.25-.5*vec2(h(r*7.),h(r*13.)))*pas;
+   float l=length(z*vec2(.55,1.5));
+   f=pose(f,vec3(.86,1.,.62),(exp(-l*l/1.6)+exp(-l/2.4)*.25)*exp(-o/66.)*dehors);}
+ }
+ gl_FragColor=f*bords;
+}`,
 /* Aizen : reiatsu violet et Kyōka Suigetsu. Cadre en éclats de miroir, coups de pinceau noirs de l'illustration, pression spirituelle qui monte. */
 legend_nova_5_aizen_beyond_divinity:COMMUN+`
 /* ligne brisée à segments droits : des cassures de verre, pas de la foudre */
