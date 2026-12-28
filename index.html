@@ -42741,6 +42741,7 @@ window.LegendSamourai={jouer,fermer,genre:GENRE,etat:()=>({ouvert:dlg.open,t:fin
 const css=document.createElement('style');css.id='legend-fiche-css';
 const D='html body dialog#cardDialog.card-dialog.card-dialog ';
 const L=D+'#detailContent .detail-layout.cdx.fv4';
+const P=L+'>.cdx-panel.dv2.fv4';
 css.textContent=`
 ${D}.cdd{display:none!important}
 ${D}.lgf-fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.34) saturate(1.1);pointer-events:none;z-index:0;opacity:0;transition:opacity .6s}
@@ -42753,13 +42754,23 @@ ${D}.lgf-animer{display:block;margin:10px auto 0;padding:11px 24px;border-radius
 ${D}.lgf-animer[aria-pressed="true"]{background:var(--detail-rarity,#2fe37a);border-color:transparent;color:#08070b}
 @media(min-width:1101px){
 html body dialog#cardDialog.card-dialog.card-dialog.card-dialog{--cdx-w:min(450px,calc((100dvh - 270px) / 1.48))}
-${L}{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;column-gap:clamp(28px,3vw,56px)!important;align-content:safe center!important;align-items:center!important;justify-content:stretch!important;perspective:none!important}
-${L}>.cdx-stage{grid-column:2!important;grid-row:1!important;width:var(--cdx-w)!important;justify-self:center!important}
-${L}>.cdx-panel.dv2.fv4{display:contents!important}
-${L}>.cdx-panel.dv2.fv4>.dv2-tabs.fv-tabs{grid-column:1!important;grid-row:1!important;justify-self:end!important;align-self:center!important;display:flex!important;flex-direction:column!important;width:190px!important;gap:10px!important;z-index:2;position:relative!important}
-${L}>.cdx-panel.dv2.fv4>.dv2-tabs.fv-tabs>button{width:100%!important;flex:none!important}
-${L}>.cdx-panel.dv2.fv4>.fv-body{grid-column:3!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:min(470px,100%)!important;max-height:calc(100dvh - 130px);overflow:auto;overscroll-behavior:contain;zoom:.86;position:relative;z-index:2;scrollbar-width:thin}
+${L}{display:grid!important;position:relative!important;grid-template-columns:auto!important;justify-content:center!important;align-content:safe center!important;align-items:center!important;perspective:none!important}
+${L}>.cdx-stage{grid-column:1!important;grid-row:1!important;width:var(--cdx-w)!important;justify-self:center!important}
 ${L}>.cdx-stage>div:has(>input[type="range"]){zoom:1.8;margin-top:6px}
+/* un seul panneau, collé au bord droit */
+${P}{position:absolute!important;right:14px!important;left:auto!important;top:calc(50% + 16px)!important;transform:translateY(-50%)!important;width:min(300px,calc(50vw - var(--cdx-w) / 2 - 90px))!important;min-width:250px;max-width:none!important;max-height:calc(100dvh - 180px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0!important;z-index:2}
+${P}>.fv-body{zoom:.74}
+${P}>.dv2-tabs.fv-tabs{position:relative!important;top:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin:0 0 8px!important;padding:0!important;background:transparent!important}
+${P}>.dv2-tabs.fv-tabs>button{height:30px!important;min-height:30px!important;min-width:0!important;padding:0 2px!important;gap:4px!important;font-size:11px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #ffffff26!important;border-radius:0!important;clip-path:none!important;transform:none!important}
+${P}>.dv2-tabs.fv-tabs>button[aria-selected="true"]{background:transparent!important;box-shadow:none!important;border-bottom-color:#ff3d5e!important}
+${P}>.dv2-tabs .fv-ic{display:none!important}
+${P}>.dv2-tabs .ym-ink{display:none!important}
+/* transparent : plus de fonds ni de halos, on voit l'animation derrière */
+${P} .fv-body :is(div,section,article,header,li,details,summary,p):not(.fv-stat-bar),${P} .fv-body :is(.fv-stat-ic,.fv-dmg>span,.fv-pill,.fv-legend,.fv-chip,.fv-cat,.fv-tech em,.fv-cmp){background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:#ffffff1c!important}
+${P} .fv-body :is(.fv-stat,.fv-stat-ic)::after{display:none!important}
+${P} .fv-body .fv-stat{border-bottom:1px solid #ffffff1c!important;min-height:52px!important}
+${P} .fv-body .card-special-item img{opacity:.18}
+${P} .fv-body{text-shadow:0 1px 3px #000,0 0 8px #000c;color:#e9e6f0}
 }
 `;
 document.head.append(css);
