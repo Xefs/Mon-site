@@ -40241,104 +40241,7 @@ html body .anime-card-frame:has(>canvas.lg-nebu)>.tcg-card-portrait{box-shadow:n
 html body .anime-card-frame:has(>canvas.lg-nebu)>.cf3{transform:scale(.89)!important;transform-origin:50% 50%!important}
 
 </style>
-<script id="legend-nebu">
-(()=>{
-/* Nébuleuse orbitale des cartes Nova. */
-const L=420,H=540,E=matchMedia('(pointer:coarse)').matches?1.1:1.5;
-const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const fs=`precision highp float;uniform float t,S;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-float box(vec2 p){vec2 q=abs(p-vec2(210.,280.))-vec2(100.,145.)+14.;return length(max(q,0.))+min(max(q.x,q.y),0.)-14.;}
-float stars(vec2 p,float s,float seuil){vec2 g=floor(p/s),f=fract(p/s)-.5;float a=h(g),b=h(g+7.3);vec2 off=vec2(h(g+1.1),h(g+2.7))-.5;float l=length((f-off*.7)*s);float tw=.55+.45*sin(t*(1.+3.*b)+a*40.);return step(seuil,a)*tw*(exp(-l*l/(.6+b*1.6))+.1*exp(-l/3.));}
-void main(){
-vec2 p=vec2(gl_FragCoord.x/S,540.-gl_FragCoord.y/S),v=p-vec2(210.,280.);
-float d=box(p),o=max(d,0.);
-vec3 deep=vec3(.01,.24,.13),mid=vec3(.1,.8,.45),hi=vec3(.82,1.,.9),cyan=vec3(.05,.42,.8);
-float bords=smoothstep(0.,40.,p.x)*smoothstep(420.,380.,p.x)*smoothstep(0.,40.,p.y)*smoothstep(540.,500.,p.y);
-float a2=atan(v.y,v.x)+t*.07+length(v)*.007;vec2 q=vec2(cos(a2),sin(a2))*(length(v)*.014);
-vec2 w=vec2(fb(q+t*.06),fb(q*1.5+4.3-t*.05));
-float f=fb(q+w*2.2);
-float cloud=smoothstep(.30,.80,f)*exp(-o/44.);
-vec3 fond=deep*cloud*1.65+mid*pow(cloud,2.)*.66+cyan*smoothstep(.50,.84,w.y)*exp(-o/46.)*.34;
-fond+=hi*(stars(p+vec2(t*3.,0.),24.,.86)*.6+stars(p+vec2(-t*2.,t*1.5)+31.,15.,.93)*.4)*exp(-o/70.);
-/* un seul bras de galaxie, incliné */
-float rot=.30,rx=146.,ry=48.,sp=.36;
-vec2 r=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*(v-vec2(0.,44.));vec2 u=r/vec2(rx,ry);float rr=length(u),an=atan(u.y,u.x);
-vec2 flux=vec2(cos(an-t*sp),sin(an-t*sp));
-float f1=fb(flux*2.6+vec2(rr*3.+1.3,1.3)),g=fb(flux*6.+vec2(rr*7.,3.9));
-float dr=(rr-1.+(f1-.5)*.24)*ry;
-float band=exp(-dr*dr/190.);
-float I=band*smoothstep(.24,.72,f1)*(.6+g);
-vec3 bras=deep*I*1.7+mid*pow(I,2.)*1.35+hi*pow(I,4.)*.8+cyan*band*smoothstep(.56,.88,g)*.25;
-bras+=hi*stars(vec2(an*rx*.9-t*sp*rx*.9,(rr-1.)*ry*2.2)+65.,9.,.84)*exp(-dr*dr/260.)*.6;
-float devant=smoothstep(-.12,.12,u.y);
-fond+=bras*(1.-devant);
-float doux=d+(fb(p*.022+w*1.5+t*.05)-.5)*20.;
-float presence=smoothstep(5.,-15.,doux);
-float grain=h(floor(p/1.6));
-float al=mix(presence,smoothstep(grain-.25,grain+.25,presence),.35);
-float dedans=smoothstep(.8,-.8,d);
-float interieur=smoothstep(-34.,0.,d);
-vec3 lum=fond*(1.-al)*bords;
-/* sur la carte : voile léger près du bord et quelques étoiles */
-lum+=(deep*.7+mid*pow(f,3.)*.55)*interieur*al*smoothstep(.34,.75,f);
-lum+=hi*stars(p+vec2(t*4.,-t*2.),15.,.92)*interieur*al*.45;
-lum+=mix(mid,hi,grain)*exp(-abs(doux+4.)/9.)*step(.992,h(floor(p/1.6)+floor(t*1.5+grain*9.)))*.3;
-float cote=smoothstep(34.,94.,abs(v.x));
-float masque=mix(1.,cote*.9,smoothstep(2.,-12.,d));
-lum+=bras*devant*masque*bords;
-vec3 c=1.-exp(-lum*1.7);
-float eclat=max(c.r,max(c.g,c.b));
-/* bord dissous : fond sombre opaque sur la carte, transparent autour */
-float trou=(1.-al)*dedans;
-float alpha=clamp(trou+eclat*(1.-trou),0.,1.);
-vec3 rgb=min(c+vec3(.012,.027,.022)*trou,vec3(alpha));
-gl_FragColor=vec4(rgb,alpha);}`;
-let gl,src,U={},cibles=new Set(),boucle=0,dernier=0;
-let pret=false;
-function init(){
- if(gl!==undefined)return gl;
- src=document.createElement('canvas');src.width=L*E;src.height=H*E;
- gl=src.getContext('webgl',{premultipliedAlpha:true,preserveDrawingBuffer:true});
- if(!gl)return gl=null;
- const P=gl.createProgram();
- for(const[type,code]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);gl.attachShader(P,s)}
- gl.linkProgram(P);window.lgPret(gl,P,()=>{gl.useProgram(P);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- U.t=gl.getUniformLocation(P,'t');U.S=gl.getUniformLocation(P,'S');pret=true});return gl;
-}
-const visible=c=>{const r=c.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
-function tour(ms){
- boucle=0;
- for(const c of cibles)if(!c.isConnected)cibles.delete(c);
- if(!cibles.size)return;
- if(!pret){boucle=requestAnimationFrame(tour);return}
- if(ms-dernier>32&&!document.hidden){
-  const vues=[];let grand=false;
-  for(const c of cibles){const r=c.getBoundingClientRect();if(!(r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth))continue;const g=r.width>500;grand=grand||g;vues.push([c,g])}
-  if(vues.length){dernier=ms;
-   /* un seul calcul par image, recopié sur toutes les cartes Nova visibles */
-   const s=grand?E:.6,w=Math.round(L*s),ht=Math.round(H*s);
-   gl.viewport(0,0,w,ht);gl.uniform1f(U.t,ms/1000*.5%600);gl.uniform1f(U.S,s);gl.drawArrays(gl.TRIANGLES,0,3);
-   for(const[c,g]of vues){const cw=g?w:Math.round(L*.6),ch=g?ht:Math.round(H*.6);if(c.width!==cw){c.width=cw;c.height=ch}const x=c.getContext('2d');x.clearRect(0,0,cw,ch);x.drawImage(src,0,src.height-ht,w,ht,0,0,cw,ch)}}
- }
- boucle=requestAnimationFrame(tour);
-}
-function poser(bord){
- const carte=bord.parentElement;
- if(!carte||window.legendApercu?.(carte)||carte.querySelector(':scope>canvas.lg-nebu')||carte.querySelector(':scope>.legend-event-innerfx')||!init())return;
- const c=document.createElement('canvas');c.className='lg-nebu';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);cibles.add(c);
- if(!boucle)boucle=requestAnimationFrame(tour);
-}
-const SEL='.tcg-card-border[data-rarity="Nova"]';
-const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
-new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
-window.LegendNebu={etat:()=>({ok:!!gl,cibles:cibles.size})};
-})();
-</script>
+
 <style id="legend-css-petale">
 canvas.lg-petale{position:absolute;left:-50%;top:-46.15%;width:200%;height:184.62%;max-width:none;max-height:none;z-index:10;pointer-events:none;border:0}
 html body canvas.lg-petale.lg-petale{filter:none!important;box-shadow:none!important;background:none!important}
@@ -42882,6 +42785,178 @@ const css=document.createElement('style');css.textContent='img.lgc-fond{position
 document.head.append(css);
 new MutationObserver(l=>{for(const m of l){if(m.type==='attributes'){if(m.target.tagName==='IMG')cadrer(m.target)}else m.addedNodes.forEach(voir)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','data-full']});
 voir(document.body);
+})();
+</script>
+<script id="legend-contour-nova">
+(()=>{
+/* Contours animés des cartes Nova : un dessin par illustration, rangé par catalogKey. */
+const L=400,H=520;
+/* Outils communs. Repère : carte de 200 x 296 centrée en (200,260), y vers le bas. */
+const COMMUN=`precision mediump float;
+uniform float t,E;uniform sampler2D nz;
+float n(vec2 p){return texture2D(nz,p/16.).r;}
+float h(float a){return fract(sin(a*91.345+4.17)*47453.21);}
+vec4 pose(vec4 dessous,vec3 c,float a){a=clamp(a,0.,1.);return vec4(c*a+dessous.rgb*(1.-a),a+dessous.a*(1.-a));}
+`;
+const DESSINS={
+/* Asta : anti-magie. Flammes noires bordées de cramoisi, foudre rouge, coups d'épée dans l'axe de la lame et trèfles noirs à cinq feuilles. */
+legend_nova_1_asta:COMMUN+`
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E),v=p-vec2(200.,260.);
+ vec2 q0=abs(v)-vec2(100.,148.)+12.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-12.;
+ if(d<-30.){gl_FragColor=vec4(0.);return;}
+ float o=max(d,0.),ang=atan(v.y,v.x);
+ float bords=smoothstep(0.,30.,p.x)*smoothstep(400.,370.,p.x)*smoothstep(0.,30.,p.y)*smoothstep(520.,490.,p.y);
+ float dehors=smoothstep(-6.,3.,d);
+ vec4 f=vec4(0.);
+ /* halo sombre et cramoisi */
+ float nuee=n(p*.022+vec2(0.,t*.5));
+ f=pose(f,vec3(.45,0.,.04),exp(-o/34.)*(.35+nuee*.45)*dehors);
+ /* flammes noires : langues déchirées qui montent, plus hautes en haut de la carte */
+ vec2 w=vec2(n(p*.03+vec2(0.,t*.9)),n(p*.03+vec2(7.,t*1.3)));
+ float lang=n(vec2(p.x*.055,p.y*.022+t*2.1)+w*2.2)*.65+n(vec2(p.x*.11,p.y*.05+t*3.6)+w)*.45;
+ float haut=clamp((300.-p.y)/220.,0.,1.);
+ float portee=13.+haut*34.;
+ float feu=smoothstep(.0,.22,lang-.36-o/(portee*2.3))*dehors;
+ float coeur=smoothstep(.12,.34,lang-.36-o/(portee*2.3))*dehors;
+ f=pose(f,vec3(.93,.02,.09),feu*.95);
+ f=pose(f,vec3(.035,0.,.008),coeur);
+ /* coups d'épée : traits obliques "/" comme la lame de l'illustration */
+ for(int i=0;i<4;i++){
+  float fi=float(i),k=t*(.55+.11*fi)+fi*.29,ph=fract(k),g=floor(k)+fi*17.;
+  if(ph>.55)continue;
+  vec2 dir=normalize(vec2(.83,-.56));
+  float cote=h(g)<.5?-1.:1.;
+  vec2 c=vec2(cote*(70.+h(g+1.)*75.),(h(g+2.)-.5)*330.);
+  vec2 m=v-c;float long_=dot(m,dir),lat=abs(m.x*dir.y-m.y*dir.x);
+  float tete=-130.+ph/.55*300.;
+  float queue=smoothstep(tete-150.,tete,long_)*smoothstep(tete+5.,tete-3.,long_);
+  float ep=1.+3.2*queue;
+  float vie=sin(ph/.55*3.14159);
+  float voile=mix(.3,1.,smoothstep(-14.,6.,d));
+  f=pose(f,vec3(.9,.0,.08),exp(-lat/(ep*2.4))*queue*vie*.85*voile);
+  f=pose(f,vec3(.03,0.,.01),smoothstep(ep,ep*.35,lat)*queue*vie*voile);
+  f=pose(f,vec3(1.,.86,.88),exp(-abs(lat-ep)/.75)*queue*vie*voile);
+ }
+ /* contour électrique déchiqueté : cœur blanc, gaine rouge, frange noire */
+ float saut=floor(t*13.);
+ float casse=(n(p*.085+vec2(h(saut)*16.,h(saut+1.)*16.))-.5)*19.+(n(p*.24+vec2(t*3.,0.))-.5)*6.;
+ float ligne=abs(d+casse-1.);
+ f=pose(f,vec3(.02,0.,0.),exp(-abs(d+casse-6.)/3.)*.85);
+ f=pose(f,vec3(.95,.03,.1),exp(-ligne/4.2));
+ f=pose(f,vec3(1.,.82,.82),exp(-ligne/1.15));
+ /* arcs de foudre qui partent du contour */
+ for(int i=0;i<7;i++){
+  float fi=float(i),g=floor(t*7.+fi*1.7)+fi*31.;
+  if(h(g)<.45)continue;
+  float a=h(g+1.)*6.2832;
+  vec2 u=vec2(cos(a),sin(a));
+  float bord=min(100./max(abs(u.x),.001),148./max(abs(u.y),.001));
+  vec2 m=v-u*bord;float x=dot(m,u),y=m.x*u.y-m.y*u.x;
+  float lon=24.+h(g+2.)*38.;
+  if(x<-3.||x>lon)continue;
+  float zig=(n(vec2(x*.12+g*.7,3.5))-.5)*24.*smoothstep(0.,14.,x)+(n(vec2(x*.34+g,9.5))-.5)*7.;
+  float e=abs(y-zig),fin=1.-x/lon;
+  f=pose(f,vec3(.95,.02,.1),exp(-e/3.2)*fin);
+  f=pose(f,vec3(1.,.9,.9),smoothstep(1.5,.3,e)*fin);
+ }
+ /* trèfles noirs à cinq feuilles qui s'envolent */
+ for(int i=0;i<11;i++){
+  float fi=float(i),a=h(fi+.3),b=h(fi+5.7);
+  float vie=fract(t*(.07+.06*b)+a);
+  float cote=mod(fi,2.)<.5?-1.:1.;
+  vec2 c=vec2(cote*(108.+b*44.)+sin(t*.9+fi*2.)*10.,200.-vie*410.);
+  vec2 m=v-c;float s=7.+a*7.;
+  if(abs(m.x)>s*2.2||abs(m.y)>s*2.2)continue;
+  float rot=atan(m.y,m.x)+t*(b-.5)*2.4+a*6.;
+  float petale=pow(abs(cos(rot*2.5)),.45);
+  float bord=s*(.34+.66*petale)*(1.-.16*pow(abs(cos(rot*2.5)),9.));
+  float r=length(m),fondu=sin(vie*3.14159);
+  f=pose(f,vec3(.95,.04,.1),exp(-max(r-bord,0.)/2.6)*fondu*.9);
+  f=pose(f,vec3(.05,0.,.01),smoothstep(bord,bord-1.4,r)*fondu);
+  f=pose(f,vec3(.8,.05,.1),exp(-abs(sin(rot*2.5+1.5708))*r/.7)*smoothstep(bord*.8,0.,r)*fondu*.55);
+ }
+ /* braises */
+ for(int k=0;k<2;k++){
+  float fk=float(k),pas=21.+fk*9.;
+  vec2 pp=p+vec2(sin(t*1.3+p.y*.03+fk)*7.,t*(34.+fk*22.));
+  vec2 g=floor(pp/pas);float r=h(g.x*13.+g.y*57.+fk*3.);
+  if(r>.8){vec2 m=(fract(pp/pas)-.25-.5*vec2(h(r*7.),h(r*13.)))*pas;
+   float l=length(m*vec2(1.3,.75));
+   f=pose(f,vec3(1.,.14,.12),exp(-l*l/3.)*exp(-o/62.)*dehors);
+   f=pose(f,vec3(1.,.8,.7),exp(-l*l/.7)*exp(-o/62.)*dehors);}
+ }
+ gl_FragColor=f*bords;
+}`};
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const cadres=new Set(),P={};let gl,src,boucle=0,dernier=0,rang=0,table=null,nb=0;
+function bruit(){
+ const N=256,px=new Uint8ClampedArray(N*N*4);let graine=11;
+ const alea=()=>(graine=(graine*16807)%2147483647)/2147483647;
+ const grilles=[16,32,64,128].map(n=>({n,v:Float32Array.from({length:n*n},alea)}));
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  let s=0,a=.533;
+  for(const{n,v}of grilles){const fx=x*n/N,fy=y*n/N,ix=fx|0,iy=fy|0,jx=(ix+1)%n,jy=(iy+1)%n;let u=fx-ix,w=fy-iy;u=u*u*(3-2*u);w=w*w*(3-2*w);
+   s+=a*((v[iy*n+ix]*(1-u)+v[iy*n+jx]*u)*(1-w)+(v[jy*n+ix]*(1-u)+v[jy*n+jx]*u)*w);a*=.5}
+  px.set([s*255,s*255,s*255,255],(y*N+x)*4);
+ }
+ return new ImageData(px,N,N);
+}
+function init(){
+ if(gl!==undefined)return gl;
+ src=document.createElement('canvas');src.width=480;src.height=624;
+ gl=src.getContext('webgl',{premultipliedAlpha:true,preserveDrawingBuffer:true});
+ if(!gl)return gl=null;
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bruit());
+ for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ return gl;
+}
+function programme(cle){
+ if(cle in P)return P[cle];
+ const p=gl.createProgram();
+ for(const[type,code]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,DESSINS[cle]]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('[contour nova]',gl.getShaderInfoLog(o));return P[cle]=null}gl.attachShader(p,o)}
+ gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
+ return P[cle]={p,t:gl.getUniformLocation(p,'t'),E:gl.getUniformLocation(p,'E')};
+}
+function peindre(ms,o,largeur){
+ const g=programme(o.cle);if(!g)return;
+ const E=largeur>240?1.2:.6,w=Math.round(L*E),ht=Math.round(H*E);
+ gl.useProgram(g.p);gl.viewport(0,0,w,ht);gl.uniform1f(g.E,E);gl.uniform1f(g.t,ms/1000%600);gl.drawArrays(gl.TRIANGLES,0,3);
+ if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
+ o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
+}
+function tour(ms){
+ boucle=0;
+ for(const o of cadres)if(!o.c.isConnected)cadres.delete(o);
+ if(!cadres.size)return;
+ if(ms-dernier>32&&!document.hidden){
+  dernier=ms;const petits=[];
+  for(const o of cadres){const r=o.carte.getBoundingClientRect();if(!(r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth))continue;if(r.width>240)peindre(ms,o,r.width);else petits.push([o,r.width])}
+  const k=Math.min(petits.length,4);for(let i=0;i<k;i++){const[o,l]=petits[(rang+i)%petits.length];peindre(ms,o,l)}rang+=k;
+ }
+ boucle=requestAnimationFrame(tour);
+}
+function cle(carte){
+ const img=carte.querySelector('.tcg-card-portrait>img[data-card-art]');if(!img||typeof cards==='undefined')return null;
+ if(!table||nb!==cards.length){nb=cards.length;table=new Map(cards.filter(c=>DESSINS[c.catalogKey]).map(c=>[c.image,c.catalogKey]))}
+ return table.get(img.getAttribute('data-full')||img.getAttribute('src'))||null;
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte||window.legendApercu?.(carte)||carte.querySelector(':scope>canvas.lg-halo'))return;
+ const k=cle(carte);if(!k||!init())return;
+ const c=document.createElement('canvas');c.className='lg-halo lg-nova-dessin';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
+ cadres.add({carte,c,x:c.getContext('2d'),cle:k});
+ if(!boucle)boucle=requestAnimationFrame(tour);
+}
+const SEL='.tcg-card-border[data-rarity="Nova"]';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+scan(document.documentElement);
+window.LegendContourNova={etat:()=>({ok:!!gl,cadres:cadres.size})};
 })();
 </script>
 </body>
