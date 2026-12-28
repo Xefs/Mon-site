@@ -42654,7 +42654,7 @@ function boucle(now){
  if(!dlg.open)return;
  if(!t0)t0=now;const t=enScene((now-t0)/1000,genre);
  if(t<COUPE+.11)poserCarte(null);
- image(t);
+ try{image(t)}catch(e){fermer();signaler(e);return}
  const texte=t<DUREE?'Passer':'Continuer';if(bouton.textContent!==texte)bouton.textContent=texte;
  fin=t;raf=requestAnimationFrame(boucle);
 }
@@ -42666,6 +42666,11 @@ bouton.onclick=e=>{e.stopPropagation();avancer()};
 dlg.addEventListener('click',e=>{e.stopPropagation();if(fin>=DUREE)fermer()});
 dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();avancer()}});
 addEventListener('resize',()=>{if(dlg.open)taille()});
+function signaler(e){
+ console.warn('[samouraï]',e);
+ const m=document.createElement('p');m.textContent='Animation impossible : '+(e?.message||e);m.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99;margin:0;max-width:92vw;background:#b00020;color:#fff;padding:10px 16px;border-radius:10px;font:700 13px system-ui';
+ (document.querySelector('#packDialog[open]')||document.body).append(m);setTimeout(()=>m.remove(),20000);
+}
 function jouer(c){
  const k=GENRE(c);if(!k||dlg.open)return false;
  try{
@@ -42673,13 +42678,26 @@ function jouer(c){
   genre=k;large=haut=0;hote.replaceChildren();hote.insertAdjacentHTML('beforeend',cardFrontHTML(c,{first:true}));poserCarte(null);
   dlg.showModal();taille();preparer(k);t0=0;fin=-9;sons(k);raf=requestAnimationFrame(boucle);
   return true;
- }catch(e){console.warn('[samouraï]',e);fermer();return false}
+ }catch(e){fermer();signaler(e);return false}
 }
-/* la carte se retourne dans le booster : la scène passe par-dessus */
+/* une seule scène par carte du booster */
+const joues=new WeakMap();
+function scene(i){
+ try{
+  if(!$('packDialog').open)return;
+  let s=joues.get(currentPull);if(!s)joues.set(currentPull,s=new Set());
+  if(s.has(i))return;
+  if(jouer(cardById(currentPull[i])))s.add(i);
+ }catch(e){signaler(e)}
+}
+/* à la sortie du trou noir, quoi que le booster fasse ensuite */
+/* écouté depuis le document : la fenêtre du trou noir n'existe pas encore quand ce script s'exécute */
+document.addEventListener('close',e=>{if(e.target?.id!=='legendMusicReveal')return;const i=e.target.legendRun?.index;if(Number.isInteger(i))scene(i)},true);
+/* sans musique, il n'y a pas de trou noir : la scène part quand la carte se retourne */
 if(typeof reveal==='function'){const base=reveal;reveal=function(i){
  const nouvelle=!document.querySelector(`[data-reveal="${i}"]`)?.classList.contains('revealed');
  const r=base.apply(this,arguments);
- try{if(nouvelle&&$('packDialog').open&&packFlow.phase!=='summary')jouer(cardById(currentPull[i]))}catch(e){console.warn('[samouraï]',e)}
+ if(nouvelle&&packFlow.phase!=='summary')scene(i);
  return r}}
 window.LegendSamourai={jouer,fermer,genre:GENRE,etat:()=>({ouvert:dlg.open,t:fin,genre})};
 })();
