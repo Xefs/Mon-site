@@ -42631,19 +42631,22 @@ const GENRE=c=>!c?null:window.legendEstEveil?.(c)?'ev':c.legendEvent?null:c.rari
 const css=document.createElement('style');
 css.textContent='#lgSamourai{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;transform:none!important}'
 +'#lgSamourai::backdrop{background:#000}#lgSamourai>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'
-+'#lgSamourai .lgs-carte{position:absolute!important;left:0!important;top:0!important;margin:0!important;max-width:none!important;aspect-ratio:auto!important;transform-origin:50% 50%!important;transition:none!important;animation:none!important;pointer-events:none;backface-visibility:visible}'
++'#lgSamourai .lgs-carte{position:absolute!important;will-change:transform,opacity;left:0!important;top:0!important;margin:0!important;max-width:none!important;aspect-ratio:auto!important;transform-origin:50% 50%!important;transition:none!important;animation:none!important;pointer-events:none;backface-visibility:visible}'
 +'#lgSamourai .lgs-dos{background:repeating-radial-gradient(circle,#120c18 0 9%,#c8902a 9% 10%)!important;border-radius:6%}#lgSamourai .lgs-dos>*{visibility:hidden!important}'
 +'#lgSamourai button{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;border:2px solid #fff6;background:#0d0a12cc;color:#fff;border-radius:99px;padding:11px 30px;font:800 15px system-ui,sans-serif;cursor:pointer;white-space:nowrap}';
+css.textContent+='html.lgs-joue body>:not(#lgSamourai){visibility:hidden!important}#lgSamourai button.lgs-tout{left:auto;right:12px;transform:none;padding:8px 14px;font-size:12px}#lgSamourai button.lgs-tout[hidden]{display:none}';
 document.head.append(css);
 const dlg=document.createElement('dialog');dlg.id='lgSamourai';dlg.setAttribute('aria-label','Révélation');
 const hote=document.createElement('div'),bouton=document.createElement('button');hote.className='lgs-carte collectible-card anime-card-frame portrait-card shiny-v';bouton.type='button';
-dlg.append(cv,hote,bouton);document.body.append(dlg);
+const tout=document.createElement('button');tout.type='button';tout.className='lgs-tout';tout.hidden=true;
+dlg.append(cv,hote,bouton,tout);document.body.append(dlg);
 let fin=0,large=0,haut=0;
 function poserCarte(p){
- if(!p){hote.style.visibility='hidden';return}
+ /* la carte reste dessinée (invisible) pendant la scène : rien à préparer au moment où elle apparaît */
+ if(!p){hote.style.opacity='0.001';return}
+ hote.style.opacity='1';
  const k=cv.width/innerWidth||1,w=Math.round(p.w/k),h=Math.round(p.h/k);
  if(w!==large||h!==haut){large=w;haut=h;hote.style.setProperty('width',w+'px','important');hote.style.setProperty('height',h+'px','important')}
- hote.style.visibility='visible';
  const derriere=Math.cos(p.yaw)<0,yaw=derriere?p.yaw+Math.PI:p.yaw;hote.classList.toggle('lgs-dos',derriere);
  hote.style.setProperty('transform',`translate(${p.cx/k-w/2}px,${p.cy/k-h/2}px) perspective(${w*4}px) rotate(${p.roulis}rad) rotateY(${yaw}rad) scale(${p.s})`,'important');
  hote.style.clipPath=p.m<1?`inset(${(1-p.m)*200-100}% -100% -100% -100%)`:'none';
@@ -42658,8 +42661,23 @@ function boucle(now){
  const texte=t<DUREE?'Passer':'Continuer';if(bouton.textContent!==texte)bouton.textContent=texte;
  fin=t;raf=requestAnimationFrame(boucle);
 }
+let attente=[],figes=[];
+/* le jeu derrière se met en pause : il n'y a que la scène à dessiner */
+function geler(){
+ document.documentElement.classList.add('lgs-joue');
+ for(const a of document.getAnimations())if(a.playState==='running'&&!dlg.contains(a.effect?.target)){a.pause();figes.push(a)}
+ for(const v of document.querySelectorAll('video'))if(!v.paused&&!dlg.contains(v)){v.pause();figes.push(v)}
+}
+function degeler(){
+ document.documentElement.classList.remove('lgs-joue');
+ for(const a of figes)try{a.play()?.catch?.(()=>{})}catch{}
+ figes=[];
+}
 function fermer(){cancelAnimationFrame(raf);if(dlg.open)dlg.close()}
-dlg.addEventListener('close',()=>{cancelAnimationFrame(raf);hote.replaceChildren();if(bus){bus.disconnect();bus=null}});
+dlg.addEventListener('close',()=>{cancelAnimationFrame(raf);hote.replaceChildren();if(bus){bus.disconnect();bus=null}degeler();setTimeout(suivante,60)});
+tout.onclick=e=>{e.stopPropagation();attente=[];fermer()};
+function compter(){tout.hidden=!attente.length;tout.textContent='Tout passer ('+(attente.length+1)+')'}
+function suivante(){if(dlg.open)return;const x=attente.shift();if(!x)return;if(!$('packDialog').open||x.pull!==currentPull){attente=[];return}jouer(cardById(x.pull[x.i]))}
 /* « Passer » va droit à l'écran de la carte ; ensuite un clic ferme */
 function avancer(){if(fin<COUPE+.11){t0=performance.now()-(COUPE+.12+EN_PLUS[genre])*1000;if(bus){bus.disconnect();bus=null}fin=COUPE+.12}else fermer()}
 bouton.onclick=e=>{e.stopPropagation();avancer()};
@@ -42676,32 +42694,139 @@ function jouer(c){
  try{
   cancelAnimationFrame(raf);sonOn=typeof state==='undefined'||state.sound!==false;
   genre=k;large=haut=0;hote.replaceChildren();hote.insertAdjacentHTML('beforeend',cardFrontHTML(c,{first:true}));poserCarte(null);
-  dlg.showModal();taille();preparer(k);t0=0;fin=-9;sons(k);raf=requestAnimationFrame(boucle);
+  geler();dlg.showModal();compter();taille();preparer(k);roder(k);t0=0;fin=-9;sons(k);raf=requestAnimationFrame(boucle);
   return true;
- }catch(e){fermer();signaler(e);return false}
+ }catch(e){fermer();degeler();signaler(e);return false}
 }
-/* une seule scène par carte du booster */
+/* quelques images dessinées d'avance, avant de lancer l'horloge */
+function roder(k){
+ const d=-EN_PLUS[k];for(let t=d;t<=DUREE+.4;t+=.19)try{image(t)}catch{}
+ figee=null;poserCarte(null);g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+ for(const img of hote.querySelectorAll('img'))img.decode?.().catch(()=>{});
+}
+/* une seule scène par carte du booster ; les suivantes attendent leur tour */
 const joues=new WeakMap();
 function scene(i){
  try{
-  if(!$('packDialog').open)return;
+  if(!$('packDialog').open||!GENRE(cardById(currentPull[i])))return;
   let s=joues.get(currentPull);if(!s)joues.set(currentPull,s=new Set());
-  if(s.has(i))return;
-  if(jouer(cardById(currentPull[i])))s.add(i);
+  if(s.has(i))return;s.add(i);
+  if(dlg.open){attente.push({pull:currentPull,i});compter()}
+  else if(!jouer(cardById(currentPull[i])))s.delete(i);
  }catch(e){signaler(e)}
 }
+/* toute carte visible du booster a droit à sa scène, quel que soit le chemin : toucher, « Prochaine UR+ », récapitulatif, tout révéler */
+function balayer(){
+ if(document.getElementById('legendMusicReveal')?.open||!$('packDialog').open||packFlow.phase==='sealed')return;
+ if(packFlow.phase==='summary')currentPull.forEach((_,i)=>{if(packFlow.revealed.has(i))scene(i)});
+ else if(packFlow.revealed.has(packFlow.index))scene(packFlow.index);
+}
+if(typeof renderPackReview==='function'){const base=renderPackReview;renderPackReview=function(){const r=base.apply(this,arguments);setTimeout(balayer,0);return r}}
 /* à la sortie du trou noir, quoi que le booster fasse ensuite */
 /* écouté depuis le document : la fenêtre du trou noir n'existe pas encore quand ce script s'exécute */
-document.addEventListener('close',e=>{if(e.target?.id!=='legendMusicReveal')return;const i=e.target.legendRun?.index;if(Number.isInteger(i))scene(i)},true);
+document.addEventListener('close',e=>{if(e.target?.id!=='legendMusicReveal')return;const i=e.target.legendRun?.index;if(Number.isInteger(i))scene(i);setTimeout(balayer,80)},true);
 /* sans musique, il n'y a pas de trou noir : la scène part quand la carte se retourne */
 if(typeof reveal==='function'){const base=reveal;reveal=function(i){
  const nouvelle=!document.querySelector(`[data-reveal="${i}"]`)?.classList.contains('revealed');
  const r=base.apply(this,arguments);
- if(nouvelle&&packFlow.phase!=='summary')scene(i);
+ if(nouvelle)scene(i);
  return r}}
 window.LegendSamourai={jouer,fermer,genre:GENRE,etat:()=>({ouvert:dlg.open,t:fin,genre})};
 })();
 
+</script>
+<script id="legend-fiche-fond">
+/* Fiche d'une carte : la carte au centre, les onglets sur les côtés ; les Nova et les SC animées jouent en fond. */
+(()=>{
+const css=document.createElement('style');css.id='legend-fiche-css';
+const D='html body dialog#cardDialog.card-dialog.card-dialog ';
+const L=D+'#detailContent .detail-layout.cdx.fv4';
+css.textContent=`
+${D}.cdd{display:none!important}
+${D}.lgf-fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.34) saturate(1.1);pointer-events:none;z-index:0;opacity:0;transition:opacity .6s}
+${D}.lgf-fond.on{opacity:1}
+${D}.detail-layout.cdx>.cdx-stage{position:relative;z-index:2}
+${D}.detail-layout.cdx>.cdx-panel{position:relative;z-index:2}
+${D}video.lg-nova:not(.lgf-carte),${D}video.card-detail-video,${D}.card-video-controls{display:none!important}
+${D}video.lgf-carte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit}
+${D}.lgf-animer{display:block;margin:10px auto 0;padding:11px 24px;border-radius:999px;border:1.5px solid #ffffff59;background:#0b0a10d9;color:#fff;font:800 14px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+${D}.lgf-animer[aria-pressed="true"]{background:var(--detail-rarity,#2fe37a);border-color:transparent;color:#08070b}
+@media(min-width:1101px){
+html body dialog#cardDialog.card-dialog.card-dialog.card-dialog{--cdx-w:min(450px,calc((100dvh - 270px) / 1.48))}
+${L}{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;column-gap:clamp(28px,3vw,56px)!important;align-content:safe center!important;align-items:center!important;justify-content:stretch!important;perspective:none!important}
+${L}>.cdx-stage{grid-column:2!important;grid-row:1!important;width:var(--cdx-w)!important;justify-self:center!important}
+${L}>.cdx-panel.dv2.fv4{display:contents!important}
+${L}>.cdx-panel.dv2.fv4>.dv2-tabs.fv-tabs{grid-column:1!important;grid-row:1!important;justify-self:end!important;align-self:center!important;display:flex!important;flex-direction:column!important;width:190px!important;gap:10px!important;z-index:2;position:relative!important}
+${L}>.cdx-panel.dv2.fv4>.dv2-tabs.fv-tabs>button{width:100%!important;flex:none!important}
+${L}>.cdx-panel.dv2.fv4>.fv-body{grid-column:3!important;grid-row:1!important;justify-self:start!important;align-self:center!important;width:min(470px,100%)!important;max-height:calc(100dvh - 130px);overflow:auto;overscroll-behavior:contain;zoom:.86;position:relative;z-index:2;scrollbar-width:thin}
+${L}>.cdx-stage>div:has(>input[type="range"]){zoom:1.8;margin-top:6px}
+}
+`;
+document.head.append(css);
+let fond=null,adresseFond='',jeton=0,animee=false;
+const adresse=c=>c?.novaUrl||(typeof window.yuroCardVideoFor==='function'?window.yuroCardVideoFor(c):'')||c?.videoUrl||'';
+/* des vidéos ont des bandes noires dans l'image : on agrandit pour remplir l'écran */
+function recadrer(){
+ const v=fond;if(!v||v.dataset.cadre||!v.videoWidth)return;
+ try{
+  const c=document.createElement('canvas');c.width=64;c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,64,36);
+  const d=x.getImageData(0,0,64,36).data,noire=i=>{for(let y=0;y<36;y+=2){const k=(y*64+i)*4;if(d[k]+d[k+1]+d[k+2]>36)return false}return true};
+  if(noire(32)&&noire(24)&&noire(40))return; /* image toute noire : on regardera plus tard */
+  let g=0,r=0;while(g<16&&noire(g))g++;while(r<16&&noire(63-r))r++;
+  const n=Math.min(g,r);v.dataset.cadre='1';
+  if(n>=4&&Math.abs(g-r)<=2)v.style.transform='scale('+Math.min(1.65,64/(64-2*n)+.04).toFixed(3)+')';
+ }catch{v.dataset.cadre='1'}
+}
+function caler(v){if(fond&&Math.abs(v.currentTime-fond.currentTime)>.15)try{v.currentTime=fond.currentTime}catch{}}
+function figer(){document.querySelectorAll('#cardDialog video.lgf-carte').forEach(v=>v.remove())}
+function animer(bouton){
+ figer();
+ bouton.setAttribute('aria-pressed',String(animee));bouton.textContent=animee?'⏸ Figer la carte':'▶ Animer la carte';
+ if(!animee||!fond?.src)return;
+ const img=document.querySelector('#cardDialog .detail-front img');if(!img)return;
+ const v=document.createElement('video');v.className='lgf-carte';v.muted=true;v.loop=true;v.playsInline=true;v.src=fond.src;
+ v.addEventListener('loadeddata',()=>{caler(v);v.play().catch(()=>{});fond.play().catch(()=>{})},{once:true});
+ img.after(v);
+}
+function retirer(){jeton++;figer();if(fond){fond.pause();fond.removeAttribute('src');fond.load();fond.remove()}fond=null;adresseFond='';animee=false}
+/* sans le cache du site (fichier ouvert en local), la vidéo d'une Nova se lit directement dans sa page */
+const extraites=new Map();
+function extraire(url){
+ if(!extraites.has(url))extraites.set(url,(async()=>{const h=await(await fetch(url)).text(),a=h.indexOf('data:video/');if(a<0)throw Error('animation absente');
+  return URL.createObjectURL(await(await fetch(h.slice(a,h.indexOf('"',a)))).blob())})().catch(e=>{extraites.delete(url);throw e}));
+ return extraites.get(url);
+}
+async function habiller(id){
+ const c=cardById(id),url=adresse(c),zone=document.querySelector('#cardDialog .detail-layout.cdx');
+ if(!zone||!url){retirer();return}
+ if(url!==adresseFond){
+  retirer();adresseFond=url;
+  fond=document.createElement('video');fond.className='lgf-fond';fond.muted=true;fond.loop=true;fond.playsInline=true;fond.setAttribute('aria-hidden','true');
+  fond.addEventListener('playing',()=>fond?.classList.add('on'));
+  fond.addEventListener('timeupdate',recadrer);
+  fond.addEventListener('timeupdate',()=>document.querySelectorAll('#cardDialog video.lgf-carte').forEach(caler));
+ }
+ /* la fiche est redessinée à chaque amélioration : on repose le même fond et le même bouton */
+ zone.prepend(fond);if(fond.src)fond.play().catch(()=>{});
+ const scene=zone.querySelector('.cdx-stage'),bouton=document.createElement('button');
+ bouton.type='button';bouton.className='lgf-animer';bouton.disabled=!fond.src;
+ bouton.onclick=e=>{e.stopPropagation();animee=!animee;animer(bouton)};
+ scene?.querySelector('.detail-card')?.after(bouton);
+ animer(bouton);
+ if(fond.src)return;
+ const moi=jeton;
+ let src='';
+ try{src=window.LegendVideos?await window.LegendVideos.obtenir(url):''}catch(e){console.warn('[fiche]',e)}
+ if(!src)try{src=/\.html?($|\?)/i.test(url)?await extraire(url):url}catch(e){console.warn('[fiche]',e)}
+ if(moi!==jeton||!fond||!src)return;
+ if(!src.startsWith('blob:'))fond.crossOrigin='anonymous';
+ fond.addEventListener('error',()=>{if(fond?.crossOrigin){fond.removeAttribute('crossorigin');fond.src=src;fond.play().catch(()=>{})}},{once:true});
+ fond.src=src;fond.play().catch(()=>{});
+ document.querySelectorAll('#cardDialog .lgf-animer').forEach(b=>b.disabled=false);
+}
+if(typeof renderDetail==='function'){const base=renderDetail;renderDetail=function(id){const r=base.apply(this,arguments);habiller(id).catch(e=>console.warn('[fiche]',e));return r}}
+document.getElementById('cardDialog')?.addEventListener('close',retirer);
+})();
 </script>
 </body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
