@@ -42799,6 +42799,85 @@ float h(float a){return fract(sin(a*91.345+4.17)*47453.21);}
 vec4 pose(vec4 dessous,vec3 c,float a){a=clamp(a,0.,1.);return vec4(c*a+dessous.rgb*(1.-a),a+dessous.a*(1.-a));}
 `;
 const DESSINS={
+/* Aizen : reiatsu violet et Kyōka Suigetsu. Cadre en éclats de miroir, coups de pinceau noirs de l'illustration, pression spirituelle qui monte. */
+legend_nova_5_aizen_beyond_divinity:COMMUN+`
+/* ligne brisée à segments droits : des cassures de verre, pas de la foudre */
+float brise(float x,float g){float i=floor(x),f=fract(x);return mix(h(i+g),h(i+1.+g),f)-.5;}
+float tri(vec2 p,float r){float k=1.732;p.x=abs(p.x)-r;p.y=p.y+r/k;if(p.x+k*p.y>0.)p=vec2(p.x-k*p.y,-k*p.x-p.y)*.5;p.x-=clamp(p.x,-2.*r,0.);return -length(p)*sign(p.y);}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E),v=p-vec2(200.,260.);
+ vec2 q0=abs(v)-vec2(100.,148.)+12.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-12.;
+ if(d<-30.){gl_FragColor=vec4(0.);return;}
+ float o=max(d,0.),ang=atan(v.y,v.x);
+ float bords=smoothstep(0.,30.,p.x)*smoothstep(400.,370.,p.x)*smoothstep(0.,30.,p.y)*smoothstep(520.,490.,p.y);
+ float dehors=smoothstep(-6.,3.,d);
+ vec4 f=vec4(0.);
+ /* pression spirituelle : voile violet et colonnes qui montent */
+ vec2 w=vec2(n(p*.02+vec2(0.,t*.45)),n(p*.025+vec2(9.,t*.7)));
+ float col=smoothstep(.45,.82,n(vec2(p.x*.07,p.y*.009+t*.9)+w*.9));
+ f=pose(f,vec3(.24,.04,.48),exp(-o/36.)*(.35+w.x*.5)*dehors);
+ f=pose(f,vec3(.66,.32,1.),col*exp(-o/46.)*.75*dehors);
+ f=pose(f,vec3(.95,.86,1.),smoothstep(.6,1.,col)*exp(-o/30.)*.6*dehors);
+ /* coups de pinceau : encre noire liserée de blanc, qui fouettent autour de la carte */
+ for(int i=0;i<4;i++){
+  float fi=float(i),k=t*(.34+.07*fi)+fi*.27,ph=fract(k),g=floor(k)+fi*23.;
+  if(ph>.75)continue;
+  float cote=mod(fi,2.)<.5?-1.:1.;
+  vec2 dir=normalize(vec2(.62*cote,-.78+h(g)*.3));
+  vec2 m=v-vec2(cote*(104.+h(g+1.)*34.),(h(g+2.)-.5)*280.);
+  float x=dot(m,dir),y=m.x*dir.y-m.y*dir.x;
+  y+=sin(x*.022+h(g+3.)*6.)*11.;
+  float tete=-120.+ph/.75*270.;
+  float queue=smoothstep(tete-140.,tete-20.,x)*smoothstep(tete+4.,tete-6.,x);
+  float soies=n(vec2(y*.7+g,x*.035));
+  float ep=(2.+9.*queue)*(.55+soies*.8);
+  float vie=sin(ph/.75*3.14159);
+  float voile=smoothstep(-12.,8.,d);
+  f=pose(f,vec3(.93,.9,1.),smoothstep(ep+3.,ep,abs(y))*queue*vie*voile*.9);
+  f=pose(f,vec3(.04,.01,.09),smoothstep(ep,ep-1.5,abs(y))*queue*vie*voile*smoothstep(.2,.45,soies+queue*.3));
+ }
+ /* cadre : deux lignes brisées décalées, comme un miroir et son reflet */
+ float s=(abs(v.x)/100.>abs(v.y)/148.)?v.y+400.*step(0.,v.x):v.x+900.+400.*step(0.,v.y);
+ float saut=floor(t*2.2);
+ float c1=brise(s/17.,saut*7.)*13.,c2=brise(s/26.+t*1.1,40.)*17.;
+ float l1=abs(d+c1-1.),l2=abs(d+c2-7.);
+ f=pose(f,vec3(.03,0.,.08),exp(-abs(d+c1-4.5)/2.6)*.9);
+ f=pose(f,vec3(.6,.25,1.),exp(-l2/2.2)*.85);
+ f=pose(f,vec3(.93,.84,1.),exp(-l2/.6)*.9);
+ f=pose(f,vec3(.55,.14,.98),exp(-l1/4.5));
+ f=pose(f,vec3(1.,.97,1.),exp(-l1/1.2));
+ /* reflet qui fait le tour du cadre */
+ float tour_=pow(max(0.,cos(ang-t*1.5)),24.)+pow(max(0.,cos(ang-t*1.5+3.14159)),24.);
+ f=pose(f,vec3(1.),exp(-min(l1,l2)/3.5)*tour_);
+ /* éclats de miroir qui se détachent et tournent */
+ for(int i=0;i<13;i++){
+  float fi=float(i),a=h(fi+1.3),b=h(fi+8.1);
+  float vie=fract(t*(.09+.07*b)+a);
+  float an=fi*.4833+a*.4;vec2 u=vec2(cos(an),sin(an));
+  float bord=min(100./max(abs(u.x),.001),148./max(abs(u.y),.001));
+  vec2 m=v-u*(bord+4.+vie*52.);float r=4.+a*9.;
+  if(abs(m.x)>r*2.6||abs(m.y)>r*2.6)continue;
+  float rt=a*6.+t*(b-.5)*3.;m=mat2(cos(rt),-sin(rt),sin(rt),cos(rt))*m;
+  m.x*=1.+1.6*abs(sin(t*(.8+b)+a*9.));
+  float e=tri(m,r),fondu=smoothstep(0.,.12,vie)*(1.-smoothstep(.6,1.,vie));
+  float reflet=smoothstep(.55,1.,sin((m.x+m.y)*.22+t*3.+a*20.));
+  f=pose(f,vec3(.55,.2,.95),exp(-max(e,0.)/3.)*fondu*.55);
+  f=pose(f,mix(mix(vec3(.16,.05,.34),vec3(.72,.55,1.),clamp(.5-m.y/r,0.,1.)),vec3(1.),reflet),smoothstep(.8,-.8,e)*fondu*.93);
+  f=pose(f,vec3(1.,.95,1.),exp(-abs(e)/.7)*fondu);
+ }
+ /* étincelles à quatre branches */
+ for(int i=0;i<9;i++){
+  float fi=float(i),k=t*(.6+.3*h(fi+2.))+h(fi)*5.,g=floor(k)+fi*19.,ph=fract(k);
+  float an=h(g)*6.2832;vec2 u=vec2(cos(an),sin(an));
+  float bord=min(100./max(abs(u.x),.001),148./max(abs(u.y),.001));
+  vec2 m=v-u*(bord+h(g+1.)*30.-4.);
+  if(abs(m.x)>22.||abs(m.y)>22.)continue;
+  float tw=sin(ph*3.14159);
+  float croix=exp(-abs(m.y)/.8)*exp(-abs(m.x)/(2.+7.*tw))+exp(-abs(m.x)/.8)*exp(-abs(m.y)/(2.+7.*tw))+exp(-length(m)/2.2);
+  f=pose(f,vec3(.97,.92,1.),croix*tw);
+ }
+ gl_FragColor=f*bords;
+}`,
 /* Asta : anti-magie. Flammes noires bordées de cramoisi, foudre rouge, coups d'épée dans l'axe de la lame et trèfles noirs à cinq feuilles. */
 legend_nova_1_asta:COMMUN+`
 void main(){
