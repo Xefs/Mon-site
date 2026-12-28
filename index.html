@@ -43059,6 +43059,191 @@ void main(){
  }
  gl_FragColor=f*bords;
 }`};
+/* ---------- Matières : chaque carte prend une matière, un motif et les couleurs de son illustration. ---------- */
+const OUTILS=COMMUN+`
+uniform vec3 c2,c4;uniform float m,g;
+vec2 P,V;float D,O,A,DEH,BO;vec4 F;
+vec3 c1,c3;
+float brise(float x,float k){float i=floor(x);return mix(h(i+k),h(i+1.+k),x-i)-.5;}
+float bordDe(vec2 u){return min(100./max(abs(u.x),.001),148./max(abs(u.y),.001));}
+/* abscisse le long du cadre, sans couture visible */
+float tourC(){return (abs(V.x)/100.>abs(V.y)/148.)?V.y+400.*step(0.,V.x):V.x+900.+400.*step(0.,V.y);}
+void debut(){
+ P=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E);V=P-vec2(200.,260.);
+ vec2 q=abs(V)-vec2(100.,148.)+12.;D=length(max(q,0.))+min(max(q.x,q.y),0.)-12.;
+ O=max(D,0.);A=atan(V.y,V.x);DEH=smoothstep(-6.,3.,D);
+ BO=smoothstep(0.,30.,P.x)*smoothstep(400.,370.,P.x)*smoothstep(0.,30.,P.y)*smoothstep(520.,490.,P.y);
+ c1=c2*.18;c3=mix(c2,vec3(1.),.78);F=vec4(0.);
+}
+void peint(vec3 c,float a){F=pose(F,c,a);}
+void halo(float force){vec2 w=vec2(n(P*.022+vec2(g*9.,t*.45)),n(P*.028+vec2(8.,-t*.6+g*5.)));
+ peint(c1*1.6,exp(-O/36.)*(.35+w.x*.45)*DEH*force);peint(c2,w.y*w.y*exp(-O/30.)*.6*DEH*force);}
+/* liseré lumineux ; e = distance signée déjà déformée */
+void trait(float e,float large){float l=abs(e);peint(c1,exp(-abs(e-3.5)/2.6)*.8);peint(c2,exp(-l/large));peint(c3,exp(-l/1.15));}
+/* motifs qui accompagnent la matière */
+void motifs(){
+ if(m<.5)return;
+ for(int i=0;i<13;i++){
+  float fi=float(i),a=h(fi+g*37.+.3),b=h(fi+g*53.+5.7);
+  float vie=fract(t*(.07+.06*b)+a),cote=mod(fi,2.)<.5?-1.:1.;
+  vec2 c=vec2(cote*(106.+b*48.)+sin(t*.9+fi*2.)*10.,200.-vie*405.);
+  if(m>1.5&&m<3.5||m>5.5&&m<6.5||m>10.5&&m<11.5)c.y=-200.+vie*405.;           /* pétales, neige, feuilles, pluie tombent */
+  if(m>10.5&&m<11.5)c=vec2((a-.5)*300.+vie*30.,-220.+fract(vie*4.)*440.);
+  if(m>12.5){float an=fi*.4833+a+t*.12;vec2 u=vec2(cos(an),sin(an));c=u*(bordDe(u)+10.+b*40.);vie=fract(t*.15+b)*.6+.2;}
+  vec2 k=V-c;float s=5.+a*7.,fondu=sin(vie*3.14159);
+  if(abs(k.x)>s*3.||abs(k.y)>s*3.)continue;
+  float rt=a*6.+t*(b-.5)*3.;vec2 q=mat2(cos(rt),-sin(rt),sin(rt),cos(rt))*k;float r=length(k),th=atan(q.y,q.x),e;
+  float voile=mix(.35,1.,DEH);
+  if(m<1.5){float l=length(k*vec2(1.5,.75));peint(c2,exp(-l*l/7.)*fondu*voile);peint(c3,exp(-l*l/1.6)*fondu*voile);}
+  else if(m<2.5){q.y*=1.7+.8*sin(t*2.+a*9.);q.x+=q.y*q.y*.05;e=length(q)-s*.95;peint(c2,exp(-max(e,0.)/3.)*fondu*.55*voile);peint(mix(c3,c2,clamp(q.x/s*.5+.5,0.,1.)),smoothstep(.8,-.8,e)*fondu*voile);}
+  else if(m<3.5){float br=abs(cos(th*3.));e=r-s*(.35+.65*pow(br,7.));peint(c2,exp(-r/(s*.7))*fondu*.5*voile);peint(vec3(1.),smoothstep(1.,-.6,e)*fondu*voile);}
+  else if(m<4.5){q.y*=3.2;q.y+=q.x*q.x*.09;e=length(q)-s*1.35;peint(c2,exp(-max(e,0.)/4.)*fondu*.5*voile);peint(c3,smoothstep(1.2,-1.2,e)*fondu*voile);peint(c2,exp(-abs(q.y)/1.2)*step(e,0.)*fondu*.6);}
+  else if(m<5.5){float tw=.5+.5*sin(t*(2.+b*3.)+a*30.);float x=exp(-abs(k.y)/.8)*exp(-abs(k.x)/(2.+s*tw*.7))+exp(-abs(k.x)/.8)*exp(-abs(k.y)/(2.+s*tw*.7))+exp(-r/2.4);peint(c2,exp(-r/5.)*tw*.6*voile);peint(c3,x*tw*voile);}
+  else if(m<6.5){vec2 z=k;z.x*=1.+1.5*abs(sin(t*9.+a*9.));vec2 y=vec2(abs(z.x),z.y);e=min(length(y-vec2(s*.55,-s*.3))-s*.55,length(y-vec2(s*.4,s*.38))-s*.38);peint(c2,exp(-max(e,0.)/3.5)*.8*voile*fondu);peint(mix(c3,c2,clamp(r/s,0.,1.)),smoothstep(.8,-.8,e)*fondu*voile);peint(c1,exp(-abs(k.x)/.8)*step(abs(k.y),s*.6)*fondu);}
+  else if(m<7.5){q.x+=0.;e=length(q*vec2(1.,2.1-.9*smoothstep(-s,s,q.x)))-s*1.15;peint(c2,exp(-max(e,0.)/3.)*fondu*.5*voile);peint(mix(c2,c4,a),smoothstep(.8,-.8,e)*fondu*voile);peint(c3,exp(-abs(q.y)/.6)*step(e,-1.)*fondu*.8);}
+  else if(m<8.5){e=abs(r-s*.7)-.7;peint(c2,exp(-max(e,0.)/2.5)*fondu*.7*voile);peint(c3,smoothstep(.8,-.4,e)*fondu*voile);peint(vec3(1.),exp(-length(k+vec2(s*.25))/1.4)*fondu*voile);}
+  else if(m<9.5){float f4=pow(abs(cos(th*2.)),.5);e=r-s*(.22+.8*f4);peint(c2,exp(-max(e,0.)/3.)*fondu*.7*voile);peint(mix(c3,c2,clamp(r/s,0.,1.)),smoothstep(.6,-.6,e)*fondu*voile);}
+  else if(m<10.5){vec2 z=abs(q)-vec2(s*.62,s*.5)*(.6+a*.5);e=max(z.x,z.y)+brise(th*2.,fi)*3.;peint(c1,exp(-max(e,0.)/3.)*fondu*.8*voile);peint(mix(c1,c2,.35+.5*a),smoothstep(.8,-.8,e)*fondu*voile);peint(c3,exp(-abs(e)/.8)*fondu*.8*voile);}
+  else if(m<11.5){vec2 z=mat2(.98,.2,-.2,.98)*k;float l=exp(-abs(z.x)/.8)*smoothstep(s*2.6,0.,abs(z.y));peint(c3,l*.85*voile);}
+  else if(m<12.5){vec2 z=abs(q)-vec2(s*.7,s);e=max(z.x,z.y);peint(c2,exp(-max(e,0.)/3.)*fondu*.6*voile);peint(c3,smoothstep(.8,-.8,e)*fondu*voile);peint(c1,step(e,-1.5)*step(abs(fract(q.y/3.)-.5),.18)*fondu*.8);}
+  else {q.x*=1.+1.4*abs(sin(t*(.8+b)+a*9.));vec2 z=q;float kk=1.732;z.x=abs(z.x)-s;z.y+=s/kk;if(z.x+kk*z.y>0.)z=vec2(z.x-kk*z.y,-kk*z.x-z.y)*.5;z.x-=clamp(z.x,-2.*s,0.);e=-length(z)*sign(z.y);peint(c2,exp(-max(e,0.)/3.)*fondu*.55*voile);peint(mix(c1*2.,c3,clamp(.5-q.y/s,0.,1.)),smoothstep(.8,-.8,e)*fondu*.92*voile);peint(vec3(1.),exp(-abs(e)/.7)*fondu*voile);}
+ }
+}
+void fin(){motifs();gl_FragColor=F*BO;}
+`;
+const M_={
+/* foudre : bord électrique, traits obliques et arcs */
+F:`void main(){debut();halo(1.);
+ float sens=g<.5?1.:-1.;vec2 dir=normalize(vec2(.83*sens,-.56));
+ for(int i=0;i<4;i++){float fi=float(i),k=t*(.55+.11*fi)+fi*.29+g,ph=fract(k),q=floor(k)+fi*17.+g*90.;if(ph>.55)continue;
+  vec2 z=V-vec2((h(q)<.5?-1.:1.)*(70.+h(q+1.)*75.),(h(q+2.)-.5)*330.);float x=dot(z,dir),la=abs(z.x*dir.y-z.y*dir.x),te=-130.+ph/.55*300.;
+  float qu=smoothstep(te-150.,te,x)*smoothstep(te+5.,te-3.,x),vie=sin(ph/.55*3.14159),vo=mix(.3,1.,smoothstep(-14.,6.,D)),ep=.8+2.6*qu;
+  peint(c2,exp(-la/(ep*2.4))*qu*vie*.85*vo);peint(c3,smoothstep(ep,0.,la)*qu*vie*vo);}
+ float sa=floor(t*13.);float ca=(n(P*(.07+g*.04)+vec2(h(sa)*16.,h(sa+1.)*16.))-.5)*19.+(n(P*.24+vec2(t*3.,0.))-.5)*6.;
+ trait(D+ca-1.,4.2);
+ for(int i=0;i<7;i++){float fi=float(i),q=floor(t*7.+fi*1.7)+fi*31.+g*60.;if(h(q)<.45)continue;float an=h(q+1.)*6.2832;vec2 u=vec2(cos(an),sin(an));
+  vec2 z=V-u*bordDe(u);float x=dot(z,u),y=z.x*u.y-z.y*u.x,lo=24.+h(q+2.)*38.;if(x<-3.||x>lo)continue;
+  float zz=(n(vec2(x*.12+q*.7,3.5))-.5)*24.*smoothstep(0.,14.,x)+(n(vec2(x*.34+q,9.5))-.5)*7.;float e=abs(y-zz),fn=1.-x/lo;
+  peint(c2,exp(-e/3.2)*fn);peint(c3,smoothstep(1.5,.3,e)*fn);}
+ fin();}`,
+/* flammes : langues de feu qui montent */
+M:`void main(){debut();halo(1.);
+ vec2 w=vec2(n(P*.03+vec2(g*7.,t*.9)),n(P*.03+vec2(7.,t*1.3)));
+ float la=n(vec2(P.x*(.045+g*.025),P.y*.022+t*2.1)+w*2.2)*.65+n(vec2(P.x*.11,P.y*.05+t*3.6)+w)*.45;
+ float po=14.+clamp((300.-P.y)/220.,0.,1.)*36.;
+ float a1=smoothstep(0.,.24,la-.34-O/(po*2.4))*DEH,a2=smoothstep(.1,.34,la-.36-O/(po*2.3))*DEH,a3=smoothstep(.3,.5,la-.36-O/(po*2.))*DEH;
+ peint(c2*.8,a1*.95);peint(mix(c2,c4,.6),a2);peint(c3,a3*.9);
+ trait(D+(w.x-.5)*13.+(w.y-.5)*6.-1.,4.4);fin();}`,
+/* ombre : fumée dense et volutes qui cherchent à entrer */
+O:`void main(){debut();halo(.8);
+ float an=A+sin(length(V)*.035-t*1.1)*.45;
+ vec2 ro=vec2(cos(A+t*.12),sin(A+t*.12))*(length(V)*.017);vec2 wr=vec2(n(ro+t*.09+g*7.),n(ro*1.6+4.3-t*.07));float to=n(ro+wr*2.4);
+ float doigt=n(vec2(an*11.+g*30.,length(V)*.012+t*.35)+wr*1.5),lo=16.+58.*smoothstep(.36,.68,doigt);
+ float br=smoothstep(lo,lo*.3,O+(to-.5)*26.)*DEH;
+ peint(c1*.4,br*.95);peint(c2,exp(-abs(O-lo*.55)/4.5)*br*.75);
+ peint(c4,smoothstep(.55,.85,wr.y)*br*.45);peint(c1*.3,smoothstep(.45,.7,to)*exp(-O/40.)*DEH*.7);
+ trait(D+(to-.5)*18.+(wr.x-.5)*8.-1.,5.);fin();}`,
+/* eau : deux vagues qui roulent et des rubans liquides */
+E:`void main(){debut();halo(.9);
+ for(int i=0;i<4;i++){float fi=float(i),a=h(fi+g*11.),b=h(fi+g*23.+4.);
+  float rot=(a-.5)*.55,rx=128.+b*40.,ry=30.+a*24.,cy=-105.+fi*70.+(b-.5)*20.;
+  vec2 r=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*(V-vec2(0.,cy)),u=r/vec2(rx,ry);float an=atan(u.y,u.x),dr=(length(u)-1.)*min(rx,ry+34.);
+  if(abs(dr)>30.)continue;float de=mod(t*(1.1+a*.7)*(mod(fi,2.)<.5?1.:-1.)-an*(mod(fi,2.)<.5?1.:-1.),6.2832),q=exp(-de*.5);
+  float dv=smoothstep(-.15,.2,u.y),vo=mix(DEH,mix(.2,1.,smoothstep(38.,104.,abs(V.x))),dv*(1.-DEH));
+  float ep=2.+9.*q,e=dr+sin(an*9.+t*4.+fi)*3.*q;
+  peint(mix(c2,c4,a),smoothstep(ep,0.,abs(e))*q*vo*.75);peint(c3,exp(-abs(e+ep*.55)/.9)*q*vo);peint(vec3(1.),exp(-abs(e-ep*.4)/.6)*q*vo*.6);}
+ float s=tourC();float o1=sin(s*.11-t*3.)*3.4+sin(s*.047+t*2.+g*6.)*3.;float o2=sin(s*.083+t*2.4)*6.+(n(P*.03+vec2(0.,-t))-.5)*8.;
+ peint(c2,exp(-abs(D+o2-7.)/2.)*.8);peint(c3,exp(-abs(D+o2-7.)/.7)*.8);trait(D+o1-1.,4.6);fin();}`,
+/* vent : faisceaux de fils de lumière */
+V:`void main(){debut();halo(.85);
+ for(int i=0;i<5;i++){float fi=float(i),a=h(fi+g*19.+2.),b=h(fi+g*29.+9.);
+  float rot=(g-.5)*.5+(a-.5)*.3,rx=132.+b*40.,ry=28.+a*26.,cy=-100.+fi*52.+(b-.5)*18.;
+  vec2 r=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*(V-vec2(0.,cy)),u=r/vec2(rx,ry);float an=atan(u.y,u.x),dr=(length(u)-1.)*min(rx,ry+34.);
+  if(abs(dr)>24.)continue;float de=mod(t*(1.5+a*.9)+fi*2.3-an,6.2832),q=exp(-de*.62);
+  float dv=smoothstep(-.15,.2,u.y),vo=mix(DEH,mix(.22,1.,smoothstep(38.,104.,abs(V.x))),dv*(1.-DEH)),I=0.;
+  for(int k=0;k<3;k++){float fk=float(k);float e=abs(dr-(fk-1.)*(4.+5.*(1.-q))-(n(vec2(u.x*5.+u.y*2.+fk*5.+fi*11.,t*.8))-.5)*11.);I+=(exp(-e/.75)+.3*exp(-e/4.))*(k==1?1.:.6);}
+  peint(c2,I*q*vo*.8);peint(c3,clamp(I-.55,0.,1.)*q*vo);}
+ float o1=sin(A*15.-t*3.2)*2.6+(n(vec2(P.x*.04-t*1.4,P.y*.04))-.5)*9.;float o2=sin(A*10.+t*2.3)*4.5+(n(vec2(P.x*.03+9.,P.y*.03-t*1.2))-.5)*13.;
+ peint(c2,exp(-abs(D+o2-6.)/2.)*.8);peint(c3,exp(-abs(D+o2-6.)/.6)*.9);trait(D+o1-1.,4.);fin();}`,
+/* glace : cristaux qui poussent autour du cadre et givre */
+G:`void main(){debut();halo(.9);
+ float s=tourC();
+ for(int k=0;k<2;k++){float fk=float(k),pas=17.+fk*9.;float x=s/pas+fk*.5+g*7.,i=floor(x),f=abs(fract(x)-.5)*2.;
+  float hh=(9.+h(i+fk*31.)*(30.-fk*8.))*(.85+.15*sin(t*1.4+i*2.3));float e=D-hh*(1.-f);
+  float dans=smoothstep(.8,-.8,e)*DEH;float face=step(.5,fract(x));
+  peint(mix(c2*.75,mix(c2,c3,.6),face),dans*(.85-fk*.2)*(1.-O/70.));peint(vec3(1.),exp(-abs(e)/.8)*DEH*.9);}
+ float br=n(P*.05+vec2(t*.2,-t*.3));peint(c3,smoothstep(.5,.85,br)*exp(-O/24.)*DEH*.5);
+ trait(D+brise(s/13.,g*40.)*7.-1.,3.6);
+ float course=pow(max(0.,cos(A-t*1.3)),28.)+pow(max(0.,cos(A-t*1.3+3.14159)),28.);peint(vec3(1.),exp(-abs(D-1.)/4.)*course);fin();}`,
+/* douceur : voile lumineux et arabesques qui tournent */
+P:`void main(){debut();halo(1.);
+ vec2 ro=vec2(cos(A+t*.15),sin(A+t*.15))*(length(V)*.015);vec2 w=vec2(n(ro+t*.07+g*9.),n(ro*1.5+4.-t*.05));float f=n(ro+w*2.);
+ peint(mix(c2,c4,w.x),smoothstep(.38,.75,f)*exp(-O/38.)*DEH*.8);
+ for(int i=0;i<3;i++){float fi=float(i);float e=abs(O-12.-fi*10.-sin(A*(3.+fi)+t*(1.2-fi*.3)+g*6.+fi*2.)*7.);
+  float q=.5+.5*sin(A*2.-t*(1.4+fi*.4)+fi*2.1);peint(c3,exp(-e/.8)*q*q*DEH*.85);peint(c2,exp(-e/3.5)*q*q*DEH*.45);}
+ trait(D+sin(A*11.+t*2.)*2.2+sin(A*23.-t*3.)*1.2-1.,5.);
+ float course=pow(max(0.,cos(A-t*1.1)),20.)+pow(max(0.,cos(A-t*1.1+3.14159)),20.);peint(c3,exp(-abs(D-1.)/5.)*course);fin();}`,
+/* éclats : cadre de cristal brisé et reflet qui tourne */
+C:`void main(){debut();halo(1.);
+ float col=smoothstep(.45,.82,n(vec2(P.x*.07+g*9.,P.y*.009+t*.9)));peint(c2,col*exp(-O/46.)*.7*DEH);
+ float s=tourC(),sa=floor(t*2.2);float a1=brise(s/17.,sa*7.+g*20.)*13.,a2=brise(s/26.+t*1.1,40.)*17.;
+ float l1=abs(D+a1-1.),l2=abs(D+a2-7.);
+ peint(c4,exp(-l2/2.2)*.85);peint(c3,exp(-l2/.6)*.9);trait(D+a1-1.,4.5);
+ float to=pow(max(0.,cos(A-t*1.5)),24.)+pow(max(0.,cos(A-t*1.5+3.14159)),24.);peint(vec3(1.),exp(-min(l1,l2)/3.5)*to);fin();}`,
+/* ki : aura qui jaillit et ondes */
+K:`void main(){debut();halo(.8);
+ float haut=clamp((330.-P.y)/250.,0.,1.);
+ float je=n(vec2(P.x*.06+g*11.+sin(P.y*.03)*.6,P.y*.016+t*2.6))*.7+n(vec2(P.x*.14,P.y*.04+t*4.4))*.4;
+ float au=smoothstep(.42,.8,je-O/(95.+haut*60.))*DEH;peint(c2,au*.9);peint(c3,smoothstep(.68,.95,je-O/120.)*DEH*exp(-O/34.));
+ float ray=n(vec2(A*14.+g*30.,t*1.7))*.65+n(vec2(A*31.+3.,t*2.6))*.5;peint(c4,smoothstep(.55,.9,ray)*exp(-O/42.)*DEH*.75);
+ float on=pow(.5+.5*sin(O*.11-t*5.),6.);peint(c2,on*exp(-O/26.)*DEH*.45);
+ float ca=(n(P*.06+vec2(0.,t*2.5))-.5)*14.+(n(P*.2+vec2(0.,t*4.))-.5)*6.;trait(D+ca-1.,5.);
+ float sa=floor(t*9.);for(int i=0;i<3;i++){float fi=float(i),q=sa+fi*19.;float an=h(q)*6.2832;vec2 u=vec2(cos(an),sin(an)),z=V-u*(bordDe(u)+9.);
+  float x=z.x*u.y-z.y*u.x,y=dot(z,u);if(abs(x)>30.)continue;float e=abs(y-(n(vec2(x*.2+q,2.))-.5)*16.);peint(c3,exp(-e/1.1)*(1.-abs(x)/30.));}
+ fin();}`,
+/* encre : grands coups de pinceau */
+N:`void main(){debut();halo(.8);
+ for(int i=0;i<6;i++){float fi=float(i),k=t*(.3+.05*fi)+fi*.27+g,ph=fract(k),q=floor(k)+fi*23.+g*70.;if(ph>.78)continue;
+  float co=mod(fi,2.)<.5?-1.:1.;vec2 dir=normalize(vec2(.62*co,-.78+h(q)*.4));
+  vec2 z=V-vec2(co*(104.+h(q+1.)*36.),(h(q+2.)-.5)*300.);float x=dot(z,dir),y=z.x*dir.y-z.y*dir.x;y+=sin(x*.022+h(q+3.)*6.)*13.;
+  float te=-120.+ph/.78*270.,qu=smoothstep(te-140.,te-20.,x)*smoothstep(te+4.,te-6.,x),so=n(vec2(y*.7+q,x*.035)),ep=(2.+10.*qu)*(.55+so*.8),vie=sin(ph/.78*3.14159),vo=smoothstep(-12.,8.,D);
+  vec3 enc=mod(fi,3.)<.5?c2:c1*.45;peint(c3,smoothstep(ep+3.,ep,abs(y))*qu*vie*vo*.9);peint(enc,smoothstep(ep,ep-1.5,abs(y))*qu*vie*vo*smoothstep(.2,.45,so+qu*.3));}
+ float ep=(n(P*.045+vec2(g*9.,t*.5))-.5)*14.+(n(P*.18)-.5)*5.;
+ peint(c1*.3,smoothstep(8.,5.,abs(D+ep-4.))*.92);trait(D+ep-1.,3.2);
+ float course=pow(max(0.,cos(A-t*1.7)),14.);peint(c3,exp(-abs(D+ep-4.)/5.)*course);fin();}`,
+/* lumière : rayons, soleil et poussières */
+L:`void main(){debut();
+ vec2 s0=V-vec2((g-.5)*120.,-300.);float as=atan(s0.x,s0.y);
+ float r=smoothstep(.46,.78,n(vec2(as*19.+t*.16,2.5+g*7.)))*.85+smoothstep(.55,.82,n(vec2(as*37.-t*.24,9.5)))*.6;
+ halo(.8);peint(c3,r*exp(-O/62.)*DEH*smoothstep(0.,110.,P.y)*.75);
+ float nu=smoothstep(.44,.74,n(vec2(P.x*.017-t*.22,P.y*.028+g*9.)));peint(mix(c2,c4,.5),nu*exp(-O/34.)*DEH*smoothstep(230.,430.,P.y)*.8);
+ float ja=n(vec2(A*22.+g*30.,t*1.3));peint(c2,smoothstep(.58,.88,ja)*exp(-O/34.)*DEH*.8);
+ trait(D+sin(A*2.+t)*1.2-1.,6.+1.5*sin(t*2.));
+ float an=A-t*.8;float co=pow(max(0.,cos(an*2.)),40.);peint(vec3(1.),exp(-abs(D-1.)/6.)*co);fin();}`,
+/* spirales : orbes de chakra qui tournent autour de la carte */
+S:`void main(){debut();halo(1.);
+ for(int i=0;i<4;i++){float fi=float(i),an=t*(.75+.1*g)+fi*1.5708+g*6.;vec2 u=vec2(cos(an),sin(an));vec2 c=u*(bordDe(u)+16.);vec2 z=V-c;float r=length(z);
+  if(r<34.){float th=atan(z.y,z.x);float br=pow(.5+.5*sin(th*3.+r*.42-t*11.),3.);peint(c2,exp(-r/11.)*.9);peint(c2,br*smoothstep(30.,6.,r));peint(c3,br*smoothstep(17.,3.,r));peint(vec3(1.),exp(-r*r/34.));}
+  float de=mod(an-A,6.2832);peint(c2,exp(-abs(O-16.)/(2.+5.*exp(-de)))*exp(-de*1.3)*DEH*.85);peint(c3,exp(-abs(O-16.)/1.)*exp(-de*1.6)*DEH);}
+ vec2 w=vec2(n(P*.03+vec2(g*5.,t*.8)),n(P*.03+vec2(7.,t*1.1)));
+ peint(c4,smoothstep(.55,.85,n(vec2(A*9.+O*.05-t*1.6,O*.03-t)))*exp(-O/34.)*DEH*.65);
+ trait(D+(w.x-.5)*11.+sin(A*14.-t*4.)*2.-1.,4.6);fin();}`,
+/* énergie maudite : éclairs noirs bordés de couleur et flammes sombres */
+X:`void main(){debut();halo(1.);
+ vec2 w=vec2(n(P*.03+vec2(g*7.,t*.9)),n(P*.03+vec2(7.,t*1.3)));
+ float la=n(vec2(P.x*.055,P.y*.022+t*1.8)+w*2.2)*.65+n(vec2(P.x*.11,P.y*.05+t*3.)+w)*.45;
+ float po=14.+clamp((300.-P.y)/220.,0.,1.)*30.;
+ peint(c2,smoothstep(0.,.22,la-.36-O/(po*2.3))*DEH*.95);peint(c1*.25,smoothstep(.1,.32,la-.36-O/(po*2.3))*DEH);
+ float sa=floor(t*11.);
+ for(int k=0;k<2;k++){float fk=float(k);float ca=(n(P*(.06+fk*.03)+vec2(h(sa+fk*5.)*16.,h(sa+1.+fk*5.)*16.))-.5)*(22.+fk*10.);float e=abs(D+ca-2.-fk*8.);
+  peint(fk<.5?c2:c4,exp(-e/4.5));peint(vec3(.02,0.,.04),smoothstep(2.6,1.2,e));peint(c3,exp(-abs(e-2.8)/.7));}
+ for(int i=0;i<6;i++){float fi=float(i),q=floor(t*6.+fi*1.7)+fi*31.+g*60.;if(h(q)<.45)continue;float an=h(q+1.)*6.2832;vec2 u=vec2(cos(an),sin(an));
+  vec2 z=V-u*bordDe(u);float x=dot(z,u),y=z.x*u.y-z.y*u.x,lo=26.+h(q+2.)*36.;if(x<-3.||x>lo)continue;
+  float zz=(n(vec2(x*.12+q*.7,3.5))-.5)*24.*smoothstep(0.,14.,x);float e=abs(y-zz),fn=1.-x/lo;
+  peint(c2,exp(-e/3.5)*fn);peint(vec3(.02,0.,.04),smoothstep(1.8,.6,e)*fn);}
+ fin();}`};
+/* catalogKey : [matière, motif, couleur vive, seconde couleur, variation] */
+const PAL={"legend_nova_2_yami_black_bulls_captain":["O","b","ff5141","ffb1aa",0.878],"legend_nova_4_zenon_from_black_clover":["O","r","2affed","9ffff7",0.773],"legend_nova_6_aizen_sousuke_fate":["O","p","ff5260","ffb1b7",0.626],"legend_nova_7_brave_souls_sosuke_aizen":["C","s","6d3cff","bda7ff",0.989],"legend_nova_8_byakuya_bleach":["C","p","517cff","b1c4ff",0.074],"legend_nova_9_genryusai_shigekuni_yamamoto":["M","b","ff8229","ffc79f",0.723],"legend_nova_10_grimmjow_jaegerjaquez":["F","s","ff529a","6052ff",0.191],"legend_nova_11_hitsugaya_toshiro_bleach":["G","s","52b7ff","b1deff",0.581],"legend_nova_12_ichigo_bleach":["F","b","ff0d21","ff929b",0.811],"legend_nova_13_ichigo_final_getsuga_tenshou":["O","b","ff7d52","ffc4b1",0.898],"legend_nova_14_ichigo_hollow_mask":["O","b","c7cce6","8c99bf",0.851],"legend_nova_15_ichigo_kurosaki_final_form":["N","s","c7cce6","8c99bf",0.065],"legend_nova_16_ichigo_kurosaki_twilight_standoff":["F","b","3e8eff","ff5260",0.096],"legend_nova_17_ichigo_mugetsu_bleach":["O","r","45b2ff","abdcff",0.071],"legend_nova_18_ishida_uryu_bleach":["L","e","3d6dff","a8bdff",0.243],"legend_nova_19_kenpachi_zaraki":["O","r","52d4ff","b1ebff",0.309],"legend_nova_20_kisuke_urahara":["N","b","ff3243","ffa3aa",0.662],"legend_nova_21_kurosaki_ichigo_fullbring_bankai":["N","g","4f98ff","b0d1ff",0.403],"legend_nova_22_retsu_unohana_bleach":["M","b","ff4c5b","ffaeb5",0.554],"legend_nova_23_rukia_kuchiki_bankai":["G","n","529aff","b1d1ff",0.421],"legend_nova_24_rukias_bankai":["G","n","529aff","b1d1ff",0.269],"legend_nova_25_shinji_hirako_bleach":["L","p","c7cce6","8c99bf",0.964],"legend_nova_26_sosuke_aizen_bleach":["C","s","d452ff","ebb1ff",0.9],"legend_nova_27_toushirou_hitsugaya":["G","n","43b1ff","abdcff",0.22],"legend_nova_28_ulquiorra_cifer":["G","e","529aff","52ffd4",0.379],"legend_nova_29_unohanas_bankai_bleach":["M","g","ff4231","ffaaa2",0.852],"legend_nova_30_white_kuchiki_rukia":["G","n","529aff","b1d1ff",0.195],"legend_nova_31_yamamoto_fiery_power":["M","b","ff5720","ffb49a",0.802],"legend_nova_32_blue_lock_purple_glow":["F","e","6052ff","b7b1ff",0.523],"legend_nova_33_hyoma_chigiri":["V","p","ff527d","ffb1c4",0.6],"legend_nova_34_isagi_blue_lock":["K","s","99ff51","52b7ff",0.549],"legend_nova_35_isagi_yoichi_devil_eyes":["F","e","1d7bff","99c4ff",0.701],"legend_nova_36_meguru_bachira_blue_lock":["K","e","ff7d52","159dff",0.87],"legend_nova_37_meguru_bachira":["V","p","ffeb13","fff695",0.576],"legend_nova_38_michael_kaiser_blue_lock":["E","e","527dff","b1c4ff",0.455],"legend_nova_39_michael_kaiser_egos_ace":["E","e","5260ff","b1b7ff",0.98],"legend_nova_40_nagi_blue_lock":["N","e","507cff","b0c4ff",0.348],"legend_nova_41_reo_mikage_blue_lock":["F","e","ed2aff","f79fff",0.667],"legend_nova_42_rin_itoshi_bluelock":["K","e","52ffb7","52b7ff",0.236],"legend_nova_43_shidou_ryusei_wings":["X","f","ff52d4","ffb1eb",0.767],"legend_nova_44_shouei_barou_blue_lock":["F","r","ff2f1d","edff2d",0.002],"legend_nova_45_aki_hayakawa_chainsaw_man":["N","g","c7cce6","8c99bf",0.437],"legend_nova_46_angel_devil_chainsaw_man":["L","f","ff6052","ffb7b1",0.036],"legend_nova_47_chainsaw_man_fury":["N","b","c7cce6","8c99bf",0.309],"legend_nova_48_chainsaw_man_into_a_rage":["N","r","52d4ff","b1ebff",0.676],"legend_nova_49_denji_chainsaw":["F","b","529aff","ff5040",0.553],"legend_nova_50_denji_from_chainsaw_man":["M","b","ff7d52","ffc4b1",0.045],"legend_nova_51_denji_vs_makima":["N","g","217eff","9bc5ff",0.629],"legend_nova_52_denji":["F","b","527dff","b1c4ff",0.428],"legend_nova_53_makima_chainsaw_queen":["O","f","ff3e4e","ffa8af",0.796],"legend_nova_54_makima_eyes":["O","p","ff6051","ffb7b1",0.002],"legend_nova_55_makima_in_sakura_leaves":["O","p","ff1529","ff969f",0.59],"legend_nova_56_makima_ritual_of_control":["O","f","ff7d52","ffc4b1",0.929],"legend_nova_57_power_chainsaw_man":["O","b","ff6052","ffb7b1",0.186],"legend_nova_58_power":["O","b","ff527d","ffb1c4",0.661],"legend_nova_59_reze_under_the_cherry_blossoms":["P","p","c7cce6","8c99bf",0.265],"legend_nova_60_yoru_from_chainsaw_man":["O","g","c7cce6","8c99bf",0.252],"legend_nova_61_natsu_dragneel_fairy_tail":["M","b","ff7d52","ffc4b1",0.379],"legend_nova_62_mob_in_classroom":["V","l","52b7ff","b1deff",0.528],"legend_nova_63_shigeo_kageyama_cosmic":["X","r","f152ff","f8b1ff",0.956],"legend_nova_64_shigeo_kageyama":["L","r","8833ff","c9a3ff",0.363],"legend_nova_65_mushoku_tensei_eris":["P","f","ff5199","529aff",0.579],"legend_nova_66_roxy":["E","e","527dff","b1c4ff",0.185],"legend_nova_67_rudeus_mushoku_tensei":["V","l","c7cce6","8c99bf",0.209],"legend_nova_68_berserk_animated":["L","r","4674ff","acc0ff",0.098],"legend_nova_69_berserk_blood_shadow":["M","r","ff2436","ff9ca4",0.097],"legend_nova_70_crimson_eclipse_knight_guts":["O","r","ff527d","ffb1c4",0.38],"legend_nova_71_griffith_the_advent":["O","r","ff6052","ffb7b1",0.61],"legend_nova_72_griffith_the_white_hawk":["L","f","529aff","b1d1ff",0.386],"legend_nova_73_guts_black_swordsman_rise":["O","b","ff2234","ff9ba4",0.308],"legend_nova_74_guts_near_lava":["M","b","ff9a52","ffd1b1",0.834],"legend_nova_75_guts_skullknight_griffith":["L","f","c7cce6","8c99bf",0.534],"legend_nova_76_the_god_hand_berserk":["O","b","ff6052","ffb7b1",0.986],"legend_nova_77_momo_ayase":["F","e","ff6052","ffb7b1",0.66],"legend_nova_78_okarun_takakura":["O","r","ff3220","ffa39b",0.19],"legend_nova_79_l_from_death_note":["L","g","5260ff","b1b7ff",0.184],"legend_nova_80_l_lawliet_death_note":["C","g","529aff","b1d1ff",0.573],"legend_nova_81_light_yagami":["N","o","c7cce6","8c99bf",0.103],"legend_nova_82_frieren_2":["G","e","237eff","9cc5ff",0.134],"legend_nova_83_frieren_adventure":["P","p","b752ff","deb1ff",0.161],"legend_nova_84_frieren_eternity":["V","l","c7cce6","8c99bf",0.548],"legend_nova_85_frieren_full_moon_scene":["L","e","378aff","a5caff",0.194],"legend_nova_86_frieren_in_the_field":["P","p","529aff","b1d1ff",0.813],"legend_nova_87_frieren_journey_through_time":["V","p","ff7d52","6052ff",0.48],"legend_nova_88_frieren_meadow_memories":["P","p","ffd452","ffebb1",0.15],"legend_nova_89_frieren_odyssey":["V","p","52b7ff","b1deff",0.055],"legend_nova_90_frieren_quiet_ripples":["E","p","52f1ff","b1f8ff",0.058],"legend_nova_91_frieren_stark":["M","b","ff6052","52d4ff",0.496],"legend_nova_92_frieren_starlight_magic":["P","p","529aff","b1d1ff",0.426],"legend_nova_93_frieren_the_slayer":["O","e","c7cce6","8c99bf",0.283],"legend_nova_94_frieren_whispers_of_the_wind":["V","f","ff9a52","ffd1b1",0.799],"legend_nova_95_frieren":["P","p","fff152","fff8b1",0.215],"legend_nova_96_frierens_tree_of_magic":["P","p","6052ff","ff7d52",0.92],"legend_nova_97_haikyu_shoyo_hinata":["V","f","ff7d52","ffc4b1",0.915],"legend_nova_98_tobio_kageyama":["L","f","ff9a52","527dff",0.083],"legend_nova_99_gon_freecss_hxh":["K","r","d4ff52","52ff9a",0.414],"legend_nova_100_hisoka_hunterxhunter":["X","p","33eeff","ff52f1",0.101],"legend_nova_101_hisoka":["X","p","ff3c8d","9a52ff",0.578],"legend_nova_102_killua_electrifying":["F","e","529aff","b1d1ff",0.87],"legend_nova_103_killua_zoldyck":["F","z","527dff","ff9a52",0.284],"legend_nova_104_kurapika_hxh":["C","r","ff9a51","527dff",0.059],"legend_nova_105_kurapika":["O","g","529aff","b1d1ff",0.064],"legend_nova_106_unbreakable_will_gon":["F","r","ff3f6f","ffa8be",0.846],"legend_nova_107_wrath_of_gon":["O","r","38acff","a6daff",0.685],"legend_nova_108_dio_brando_and_jotaro_kujo":["X","r","ff529a","ffb1d1",0.352],"legend_nova_109_dio_brando_jojo":["X","r","ff7d52","ffc4b1",0.399],"legend_nova_110_enrico_pucci_jojo_stone_ocean":["X","e","7d52ff","ff9a52",0.448],"legend_nova_111_enrico_pucci_jojos_bizarre_adventure":["X","z","852eff","c8a1ff",0.801],"legend_nova_112_giorno_giovanna_strength":["L","e","ffb752","4472ff",0.964],"legend_nova_113_jonathan_joestar_jojos_bizarre_adventure":["M","b","ff7d52","ffc4b1",0.404],"legend_nova_114_josuke_higashikata_stands_calmly":["L","e","ff527d","ffb1c4",0.315],"legend_nova_115_jotaro_kujo_jojo":["X","r","f152ff","f8b1ff",0.132],"legend_nova_116_jotaro_kujo_jojos_bizarre":["X","r","4e7aff","d452ff",0.161],"legend_nova_117_jotaro_kujo_victory_pose":["X","r","ed23ff","f79cff",0.853],"legend_nova_118_risotto_nero_jojo":["N","g","ff7d52","ffc4b1",0.872],"legend_nova_119_stardust_crusader_dio_jojo":["L","e","ffb752","ffdeb1",0.344],"legend_nova_120_yoshikage_kira_jojo":["L","p","ff5260","b348ff",0.675],"legend_nova_121_bakugo_vs_all_for_one":["M","r","c7cce6","8c99bf",0.571],"legend_nova_122_dabi_blue_flame":["M","b","529aff","b1d1ff",0.48],"legend_nova_123_dabi_blueflame":["M","b","1b7aff","98c3ff",0.988],"legend_nova_124_deku_hero_academia":["F","r","ff9a52","ffd1b1",0.545],"legend_nova_125_deku_power_up":["F","r","1affec","98fff6",0.301],"legend_nova_126_deku":["F","r","ff4433","ffaba3",0.043],"legend_nova_127_himiko_toga_my_hero_academia":["O","g","ff7d52","ffc4b1",0.269],"legend_nova_128_izuku_midoriya_todoroki_lida":["G","s","ff7d52","ffc4b1",0.896],"legend_nova_129_midoriya_izuku_deku":["F","s","52ff9a","b1ffd1",0.355],"legend_nova_130_one_for_all_izuku_midoriya":["F","s","52fff1","ff6052",0.206],"legend_nova_131_shoto_todoroki_my_hero_academia":["M","n","ffee37","fff8a5",0.021],"legend_nova_132_shoto_todoroki":["M","b","ff8934","ffcaa4",0.133],"legend_nova_133_todoroki_fire_and_ice":["G","n","ffa01a","ffd498",0.983],"legend_nova_134_toshinori_yagi":["K","r","ff5d4f","ffb6b0",0.391],"legend_nova_135_toya_todoroki_my_hero_academia":["M","b","4fb6ff","b0deff",0.913],"legend_nova_136_tsuyu_asui_froppy_from_my_hero_academia":["E","u","52d4ff","52ff9a",0.175],"legend_nova_137_ace_one_piece":["M","b","52b7ff","ff9a52",0.969],"legend_nova_138_aces_fiery_spirit":["M","b","ff7d52","ffc4b1",0.329],"legend_nova_139_brook_symphony_of_shadows":["M","o","ff9041","527dff",0.073],"legend_nova_140_chopper_one_piece":["P","p","ff7d52","ffc4b1",0.791],"legend_nova_141_edward_newgate":["K","r","ff4231","ffaaa2",0.912],"legend_nova_142_fearless_zoro":["N","b","2fffcb","a2ffe8",0.991],"legend_nova_143_gear_5_technique":["L","e","40b0ff","a9dbff",0.909],"legend_nova_144_hancock":["P","e","529aff","b1d1ff",0.646],"legend_nova_145_jinbe_warrior_of_the_sea":["E","u","52d4ff","ff7d52",0.432],"legend_nova_146_luffy_animated":["X","b","5260ff","d452ff",0.251],"legend_nova_147_luffy_fearless":["N","r","ff5343","ffb2ab",0.34],"legend_nova_148_luffy_gear_2_pose":["M","b","ff5344","ffb2ab",0.584],"legend_nova_149_luffy_gear_4_one_piece":["K","r","ff6052","ffb7b1",0.497],"legend_nova_150_luffy_gear_5th":["L","e","37acff","a5daff",0.669],"legend_nova_151_luffy_introduces_gear_second":["K","z","c7cce6","8c99bf",0.019],"legend_nova_152_luffy_smiling_gear_5":["L","e","527dff","b1c4ff",0.304],"legend_nova_153_luffys_mighty_gear_5":["K","e","529aff","b1d1ff",0.003],"legend_nova_154_luffys_resolve_under_the_night_sky":["L","e","5260ff","b1b7ff",0.751],"legend_nova_155_roronoa_zoro_from_one_piece2":["N","s","3b4bff","a7aeff",0.447],"legend_nova_156_roronoa_zoro_twin_dragon":["N","b","ffee32","fff7a3",0.671],"legend_nova_157_sanji_with_cigarette":["V","f","4b96ff","ff9a52",0.783],"legend_nova_158_smoker_in_one_piece":["O","b","ff9a52","ffd1b1",0.526],"legend_nova_159_straw_hat_luffy":["K","s","c7cce6","8c99bf",0.232],"legend_nova_160_sunset_voyage_nami":["P","p","ff9549","52b7ff",0.842],"legend_nova_161_trafalgar_d_water_law":["G","s","527dff","b1c4ff",0.542],"legend_nova_162_trafalgar_one_piece":["F","b","ff9a51","ffd1b1",0.246],"legend_nova_163_yamato_from_one_piece":["K","s","ff378b","ffa5cb",0.009],"legend_nova_164_zoro_king_of_hell2":["N","l","2cff84","a0ffc8",0.755],"legend_nova_165_cosmic_garou":["O","r","c7cce6","8c99bf",0.968],"legend_nova_166_fubuki_one_punch_man":["V","f","12ff4d","94ffaf",0.706],"legend_nova_167_garou_one_punch_man":["O","r","c7cce6","8c99bf",0.137],"legend_nova_168_genos":["M","r","ffb752","ffdeb1",0.066],"legend_nova_169_god_one_punch_man":["L","e","25a4ff","9dd6ff",0.053],"legend_nova_170_one_punch_endless_power":["K","r","ff9a52","ffd1b1",0.647],"legend_nova_171_tatsumaki_one_punch_man":["V","l","0dff21","92ff9b",0.601],"legend_nova_172_emilia_rezero":["G","s","9a52ff","d1b1ff",0.952],"legend_nova_173_floating_with_rem":["E","u","38acff","a5daff",0.696],"legend_nova_174_rem_rezero":["E","u","4d97ff","afd0ff",0.738],"legend_nova_175_rem_with_blue_hair_and_maid_outfit_rezero":["G","s","52b7ff","ff529a",0.306],"legend_nova_176_rezero_starting_life_in_another_world":["C","s","5260ff","ff4a96",0.81],"legend_nova_177_subaru_natsuki_quiet_courage":["V","l","527dff","ffd452",0.622],"legend_nova_178_annie":["G","s","52d4ff","ff7d52",0.356],"legend_nova_179_eren_2":["N","r","ff1e31","ff9aa2",0.534],"legend_nova_180_eren_yeager_from_attack_on_titan":["M","b","ffb752","ffdeb1",0.704],"legend_nova_181_eren_yeager_titan_strength":["V","s","529aff","b1d1ff",0.455],"legend_nova_182_erens_battle_roar":["M","r","ff9a52","ffd1b1",0.87],"legend_nova_183_erwin_smith_attack_on_titan":["M","r","ff551d","ffb399",0.17],"legend_nova_184_levi_ackerman_aot":["N","s","c7cce6","8c99bf",0.203],"legend_nova_185_levi_ackerman":["N","g","c7cce6","8c99bf",0.528],"legend_nova_186_mikasa_1":["O","g","c7cce6","8c99bf",0.047],"legend_nova_187_titan_rage":["O","r","c7cce6","8c99bf",0.324],"legend_nova_188_arise_sung_jinwoo":["F","s","5260ff","b1b7ff",0.842],"legend_nova_189_igris_knight":["O","s","7d52ff","c4b1ff",0.887],"legend_nova_190_igris_silent_knight":["M","s","ff3445","ffa4ab",0.113],"legend_nova_191_jin_woo_shadows_might":["O","g","c7cce6","8c99bf",0.946],"legend_nova_192_sung_jin_woo_beru":["O","s","5260ff","b1b7ff",0.485],"legend_nova_193_sung_jin_woo_darkness":["O","g","1e56ff","9ab3ff",0.824],"legend_nova_194_sung_jin_woo_ninja":["O","s","784bff","c2aeff",0.657],"legend_nova_195_sung_jin_woo_purple":["O","s","b752ff","deb1ff",0.482],"legend_nova_196_sung_jinwoo_dark_ascension":["O","s","0f23ff","939cff",0.706],"legend_nova_197_sung_jinwoo":["O","s","52b7ff","b1deff",0.996],"legend_nova_198_anya_forger_spy_x_family":["L","p","0f4bff","ff7d52",0.403],"legend_nova_199_yor_forger_in_spy_x_family":["N","p","c7cce6","8c99bf",0.702],"legend_nova_200_alice_zuberg_soa":["L","f","ffb143","ffdcab",0.199],"legend_nova_201_asuna_sword_grace":["V","l","529aff","b1d1ff",0.478],"legend_nova_202_kirito_and_asuna_sword_art_online_duo":["L","e","4894ff","adcfff",0.248],"legend_nova_203_kirito_sinon_and_death_gun":["N","e","ff527d","fff152",0.728],"legend_nova_204_sinon_sniper_of_silence":["G","e","ff9a52","ffd1b1",0.721],"legend_nova_205_sinon_soa":["V","e","ffb752","ffdeb1",0.551],"legend_nova_206_soa_kirito":["C","s","ff207d","ff9bc5",0.133],"legend_nova_207_virtual_elegance_asuna":["V","e","52b7ff","b1deff",0.338],"legend_nova_208_dark_world_of_tokyo_ghoul2":["O","r","ff6052","52b7ff",0.564],"legend_nova_209_kaneki_abyss":["O","g","ff3344","ffa3ab",0.628],"legend_nova_210_kaneki_and_touka_love_tokyo_ghoul":["L","p","ff182c","ff97a0",0.853],"legend_nova_211_kaneki_ken":["O","g","c7cce6","8c99bf",0.128],"legend_nova_212_ken_kaneki_masked":["N","p","ff3927","ffa69e",0.84],"legend_nova_213_ken_kaneki_with_white_hair":["N","g","ff1a2d","ff98a1",0.855],"legend_nova_214_ken_kaneki":["O","g","c7cce6","8c99bf",0.065],"legend_nova_215_ken_tokyo_ghoul":["O","g","52b7ff","ff5260",0.939],"legend_nova_216_tokyo_ghoul2":["O","g","c7cce6","8c99bf",0.352],"legend_nova_217_touka":["O","p","ff6052","ffb7b1",0.51],"legend_nova_218_kazutora_tokyo_shadows":["V","f","c7cce6","8c99bf",0.122],"legend_nova_219_manjiro_sano_tokyo_revengers":["V","f","ff9a52","52b7ff",0.44],"legend_nova_220_manjiro_sanos_sweet_escape":["V","l","3064ff","a2b9ff",0.661],"legend_nova_221_senju_kawaragi":["M","b","ff4454","ffabb2",0.594],"legend_nova_222_haruka_sakura":["N","e","c7cce6","8c99bf",0.932],"legend_nova_223_sakura_wind_breaker":["V","e","7d52ff","ff6052",0.87],"legend_nova_224_mitsuha_from_kimi_no_na_wa":["L","e","527dff","ff6052",0.217],"legend_nova_225_your_names_aesthetic_glow":["L","e","527dff","b1c4ff",0.123],"legend_nova_226_crimson_dark_vegeta":["O","r","ff5849","ffb4ad",0.938],"legend_nova_227_frieza":["O","r","c7cce6","8c99bf",0.128],"legend_nova_228_gogeta_from_dragon_ball":["L","e","ff6052","ffb7b1",0.571],"legend_nova_229_gogeta_with_blue_hair_dragon_ball":["L","e","52b7ff","b1deff",0.196],"legend_nova_230_gohan_beast_awakening":["O","r","c7cce6","8c99bf",0.585],"legend_nova_231_gohan_beast_form":["O","r","ff0d21","ff929b",0.328],"legend_nova_232_gohan_beast_mode":["K","r","396bff","b752ff",0.682],"legend_nova_233_goku_against_beerus":["E","e","52b7ff","b1deff",0.18],"legend_nova_234_goku_shenron":["V","l","3aceff","a7e9ff",0.699],"legend_nova_235_goku_and_vegeta_battle_dragon_ball":["K","s","45d1ff","abeaff",0.074],"legend_nova_236_goku_explosive_aura":["K","r","507cff","b0c4ff",0.394],"legend_nova_237_goku_furious":["M","r","ff6330","ffb9a2",0.614],"legend_nova_238_goku_fury":["K","r","527dff","b1c4ff",0.128],"legend_nova_239_goku_gathering_energy2":["L","e","52d4ff","b1ebff",0.409],"legend_nova_240_goku_hero":["V","r","ff7d52","4794ff",0.12],"legend_nova_241_goku_super_saiyan2":["K","e","ffee34","fff7a4",0.104],"legend_nova_242_goku_ultra_instinct_2":["L","e","c7cce6","8c99bf",0.187],"legend_nova_243_golden_frieza_in_dragon_ball":["K","e","ff3def","ffc929",0.017],"legend_nova_244_kid_buu_dragon_ball":["K","r","ff529a","ffb1d1",0.433],"legend_nova_245_perfect_cell_dragon_ball_z":["F","r","36ff8a","a4ffca",0.512],"legend_nova_246_silver_goku":["L","e","527dff","b1c4ff",0.298],"legend_nova_247_standing_gogeta_in_front_of_a_comet":["K","e","ff9a52","ffd1b1",0.506],"legend_nova_248_super_hero_gohan_ssj2":["F","r","ff7d52","45b2ff",0.703],"legend_nova_249_super_saiyan_rose_form":["K","r","ff50d3","ffb0eb",0.767],"legend_nova_250_trunks_dragon_ball":["C","s","c7cce6","8c99bf",0.525],"legend_nova_251_vegeta_dragon_ball":["K","r","ff5260","ffd452",0.068],"legend_nova_252_vegeta_ultra_ego":["K","r","d452ff","ebb1ff",0.203],"legend_nova_253_vegetas_saiyan_pride":["K","e","36abff","a4d9ff",0.178],"legend_nova_254_boruto_and_naruto_with_rasengan":["L","e","ff9a52","ffd1b1",0.082],"legend_nova_255_boruto_uzumaki_with_blue_tattoo":["F","s","3bceff","a7e9ff",0.789],"legend_nova_257_hinata_moonlit_blossom":["P","p","c7cce6","8c99bf",0.586],"legend_nova_258_itachi_flame_mastery":["O","f","ff4353","ffabb2",0.086],"legend_nova_259_itachi_sharingan_focus":["O","b","ff1f31","ff9aa3",0.319],"legend_nova_260_itachi_shillouette_in_front_of_the_red_moon":["L","p","ff5260","ffb1b7",0.281],"legend_nova_261_itachi_uchiha_mountain":["V","l","ff7d52","52d4ff",0.25],"legend_nova_262_itachi":["O","f","ff3d2b","ffa8a0",0.615],"legend_nova_263_kakashi_hatake_naruto":["F","e","2882ff","9ec7ff",0.121],"legend_nova_264_konan_akatsuki":["P","o","45fff0","3c2aff",0.43],"legend_nova_265_madara_and_hashirama":["E","r","52b7ff","ff529a",0.997],"legend_nova_266_madara_uchiha_naruto":["N","s","ff3b6c","ffa7bd",0.042],"legend_nova_267_naruto_and_kurama":["M","r","ff5821","ffb49b",0.772],"legend_nova_268_naruto_fireball":["S","r","ff9a52","ffd1b1",0.377],"legend_nova_269_naruto_orange_eyes":["M","r","ff7d52","ffc4b1",0.271],"legend_nova_270_naruto_red_eyes":["S","b","ff4b3b","ffaea7",0.415],"legend_nova_271_naruto_uzumaki_fury":["S","b","ff7b4e","ffc3b0",0.481],"legend_nova_272_obito_journey_to_darkness":["O","f","ff2814","ff9e95",0.597],"legend_nova_273_obito_mask":["X","s","529aff","b1d1ff",0.658],"legend_nova_274_obito_masked":["N","s","c7cce6","8c99bf",0.588],"legend_nova_275_rock_lee_chakra_energy":["K","l","7dff52","52ffb7",0.765],"legend_nova_276_sasuke_dark":["X","b","632eff","b9a1ff",0.512],"legend_nova_277_sasuke_in_the_rain":["O","g","ff7d52","ffc4b1",0.1],"legend_nova_278_sasuke_sharingan_eye":["M","b","ff5260","ffb1b7",0.844],"legend_nova_279_sasuke_uchiha_absorbing_natural_lightning_from_thunder":["F","s","17c5ff","96e5ff",0.111],"legend_nova_280_sasuke":["V","g","4473ff","abc0ff",0.017],"legend_nova_281_sharingan_kakashi":["F","e","c7cce6","8c99bf",0.453],"legend_nova_282_uchiha_madara_naruto":["V","f","ff7d52","ffc4b1",0.178],"legend_nova_283_choso_vs_itadori_yuji":["O","g","43efff","ff3a4b",0.784],"legend_nova_284_gojo_blue_eyes_jjk":["F","e","4995ff","adcfff",0.364],"legend_nova_285_gojo_hollow_purple":["X","s","1d30ff","9aa2ff",0.312],"legend_nova_286_gojo_satoru_with_purple_lightning_effects_jujutsu_kaisen":["X","s","6052ff","f152ff",0.226],"legend_nova_287_gojo_satoru_with_purple_strokes":["X","s","b348ff","ddadff",0.647],"legend_nova_288_heian_era_sukuna":["X","b","ff5141","ffb1a9",0.499],"legend_nova_289_jjk_nobara_1920x1080_1":["N","g","ff6052","ffb7b1",0.772],"legend_nova_290_king_of_curses":["N","b","52f1ff","ff7d52",0.099],"legend_nova_291_mahoraga_behind_megumi":["O","r","c7cce6","8c99bf",0.594],"legend_nova_292_maki_zenin_broken_limit":["F","e","f152ff","ff6052",0.162],"legend_nova_293_megumi_ten_shadows":["O","b","ffcb2f","ffe8a1",0.068],"legend_nova_294_satoru_gojo2":["X","s","5260ff","b1b7ff",0.98],"legend_nova_295_suguru_geto_jjk":["O","f","5260ff","b1b7ff",0.139],"legend_nova_296_suguru_geto_smile":["L","f","ff9a52","ffd1b1",0.244],"legend_nova_297_sukuna_fuga_flames":["M","b","ff2410","ff9c93",0.894],"legend_nova_298_sukuna":["O","b","ff2613","ff9e95",0.924],"legend_nova_299_toji_fushiguro_blade_of_ruin":["N","b","7d52ff","ff6052",0.275],"legend_nova_300_toji_fushiguro_playful_cloud":["N","r","529aff","ff5748",0.5],"legend_nova_301_yuji_cursed_rage":["X","r","ff2b18","ffa097",0.996],"legend_nova_302_yuji_itadori_city_chase":["V","f","52b7ff","b1deff",0.894],"legend_nova_303_yuji_itadori_crimson_strike":["X","r","ff3f6f","ffa9be",0.104],"legend_nova_304_yuta_and_cursed_rika":["X","b","ff4252","ffaab1",0.75],"legend_nova_305_yuta_jjk":["C","r","c7cce6","8c99bf",0.113],"legend_nova_306_yuta_okkotsu_inner_demon":["O","b","c7cce6","8c99bf",0.129],"legend_nova_307_made_in_abyss2":["L","l","529aff","ffb752",0.418],"legend_nova_308_nanachi_made_in_abyss":["P","l","ff9a52","ffd1b1",0.579],"legend_nova_309_nanachi":["P","p","ffb752","ffdeb1",0.609],"legend_nova_310_akaza_1":["C","s","227eff","9cc5ff",0.695],"legend_nova_311_flaming_swordsman_rengoku":["M","b","ff5f2a","ffb79f",0.02],"legend_nova_312_golden_zenitsu2":["F","b","ff8c3a","ffcba6",0.933],"legend_nova_313_inosuke_hashibira_wild_instincts_awake":["V","l","ff974c","ffd0af",0.204],"legend_nova_314_itachi_uchiha_burning_legacy":["O","g","ff2f63","ffa2b9",0.12],"legend_nova_315_kokushibo_from_demon_slayer":["O","g","ff0d72","ff92bf",0.025],"legend_nova_316_kokushibo_upper_moon_one":["C","g","ff4958","ffadb4",0.353],"legend_nova_317_moonlit_demon_kokushibo":["O","g","ff5260","b752ff",0.211],"legend_nova_318_muzan_demon_slayer":["O","g","c7cce6","8c99bf",0.557],"legend_nova_319_muzan_kibutsuji_blood_veil":["O","g","ff0d21","ff929b",0.994],"legend_nova_320_naruto_uzumaki_launch_rasengan":["S","l","ff964b","ffd0ae",0.141],"legend_nova_321_nezuko_1":["P","p","52b7ff","ff5260",0.929],"legend_nova_322_nezuko_in_demon_form":["O","b","2f63ff","a2b9ff",0.855],"legend_nova_323_rengoku_1":["M","b","ff7d52","ffc4b1",0.123],"legend_nova_324_rengoku_2":["M","b","ff6f3f","ffbea9",0.11],"legend_nova_325_rengoku_fiery":["M","b","ff5c25","ffb69d",0.065],"legend_nova_326_sabito_kimetsu_no_yaiba":["M","l","ff6633","ffbaa3",0.192],"legend_nova_327_shinobu_2":["P","a","7d52ff","ff529a",0.882],"legend_nova_328_shinobu_kocho_from_kimetsu_no_yaiba":["P","a","c7cce6","8c99bf",0.114],"legend_nova_329_shinobu_kocho_with_butterfly_kimetsu_no_yaiba":["P","a","6052ff","ff52f1",0.284],"legend_nova_330_swordsman_inosuke_hashibira":["E","u","527dff","b1c4ff",0.556],"legend_nova_331_tanjiro_1":["M","b","ff5a22","ffb59c",0.359],"legend_nova_332_tanjiro_2":["E","u","1677ff","96c2ff",0.306],"legend_nova_333_tanjiro_sun_vs_dragon":["M","b","ff2d3e","ffa0a8",0.007],"legend_nova_334_tengen_uzui_demon_slayer":["F","n","4876ff","adc1ff",0.887],"legend_nova_335_tengen_uzui_ds":["N","s","c7cce6","8c99bf",0.614],"legend_nova_336_yoriichi_solar_flare_hero_demon_slayer":["M","p","ff527d","ffb1c4",0.543],"legend_nova_337_yoriichi_tsugikuni_with_katana":["O","g","ff3567","ffa4bb",0.078],"legend_nova_338_yoriichi_tsugikuni":["M","b","ff6052","ffb7b1",0.342],"legend_nova_339_zenitsu_agatsuma_with_sword_kimetsu_no_yaiba":["F","b","ff9a52","ffd1b1",0.813],"legend_nova_340_zenitsu_demon_slayer":["F","b","ffa62a","ffd79f",0.429],"legend_nova_341_zenitsu_white":["F","e","c7cce6","8c99bf",0.897],"legend_pass_s1_sukuna":["M","b","ff2a2a","ff8a3c",0.42]};
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const cadres=new Set(),P={};let gl,src,boucle=0,dernier=0,rang=0,table=null,nb=0;
 function bruit(){
@@ -43073,6 +43258,8 @@ function bruit(){
  }
  return new ImageData(px,N,N);
 }
+const MOTIF={z:0,b:1,p:2,n:3,f:4,e:5,a:6,l:7,u:8,t:9,r:10,g:11,o:12,s:13};
+const rvb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
 function init(){
  if(gl!==undefined)return gl;
  src=document.createElement('canvas');src.width=480;src.height=624;
@@ -43089,14 +43276,14 @@ function init(){
 function programme(cle){
  if(cle in P)return P[cle];
  const p=gl.createProgram();
- for(const[type,code]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,DESSINS[cle]]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('[contour nova]',gl.getShaderInfoLog(o));return P[cle]=null}gl.attachShader(p,o)}
+ for(const[type,code]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,DESSINS[cle]||OUTILS+M_[cle]]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('[contour nova]',gl.getShaderInfoLog(o));return P[cle]=null}gl.attachShader(p,o)}
  gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
- return P[cle]={p,t:gl.getUniformLocation(p,'t'),E:gl.getUniformLocation(p,'E')};
+ const u={p};for(const x of['t','E','c2','c4','m','g'])u[x]=gl.getUniformLocation(p,x);return P[cle]=u;
 }
 function peindre(ms,o,largeur){
- const g=programme(o.cle);if(!g)return;
+ const fiche=DESSINS[o.cle]?null:PAL[o.cle],g=programme(fiche?fiche[0]:o.cle);if(!g)return;
  const E=largeur>240?1.2:.6,w=Math.round(L*E),ht=Math.round(H*E);
- gl.useProgram(g.p);gl.viewport(0,0,w,ht);gl.uniform1f(g.E,E);gl.uniform1f(g.t,ms/1000%600);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.useProgram(g.p);gl.viewport(0,0,w,ht);gl.uniform1f(g.E,E);gl.uniform1f(g.t,ms/1000%600+(fiche?fiche[4]*40:0));if(fiche){gl.uniform3fv(g.c2,rvb(fiche[2]));gl.uniform3fv(g.c4,rvb(fiche[3]));gl.uniform1f(g.m,MOTIF[fiche[1]]||0);gl.uniform1f(g.g,fiche[4]);}gl.drawArrays(gl.TRIANGLES,0,3);
  if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
  o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
 }
@@ -43113,7 +43300,7 @@ function tour(ms){
 }
 function cle(carte){
  const img=carte.querySelector('.tcg-card-portrait>img[data-card-art]');if(!img||typeof cards==='undefined')return null;
- if(!table||nb!==cards.length){nb=cards.length;table=new Map(cards.filter(c=>DESSINS[c.catalogKey]).map(c=>[c.image,c.catalogKey]))}
+ if(!table||nb!==cards.length){nb=cards.length;table=new Map(cards.filter(c=>DESSINS[c.catalogKey]||PAL[c.catalogKey]).map(c=>[c.image,c.catalogKey]))}
  return table.get(img.getAttribute('data-full')||img.getAttribute('src'))||null;
 }
 function poser(bord){
