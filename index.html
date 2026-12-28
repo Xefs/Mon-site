@@ -42811,7 +42811,7 @@ async function habiller(id){
  const c=cardById(id),url=adresse(c),zone=document.querySelector('#cardDialog .detail-layout.cdx');
  if(!zone||!url){retirer();return}
  if(url!==adresseFond){
-  retirer();adresseFond=url;
+  retirer();adresseFond=url;animee=c.rarity==='Nova'; /* les Nova bougent dès l'ouverture de la fiche */
   fond=document.createElement('video');fond.className='lgf-fond';fond.muted=true;fond.loop=true;fond.playsInline=true;fond.setAttribute('aria-hidden','true');
   fond.addEventListener('playing',()=>fond?.classList.add('on'));
   fond.addEventListener('timeupdate',recadrer);
@@ -42834,6 +42834,7 @@ async function habiller(id){
  fond.addEventListener('error',()=>{if(fond?.crossOrigin){fond.removeAttribute('crossorigin');fond.src=src;fond.play().catch(()=>{})}},{once:true});
  fond.src=src;fond.play().catch(()=>{});
  document.querySelectorAll('#cardDialog .lgf-animer').forEach(b=>b.disabled=false);
+ document.querySelectorAll('#cardDialog .lgf-animer').forEach(b=>animer(b));
 }
 if(typeof renderDetail==='function'){const base=renderDetail;renderDetail=function(id){const r=base.apply(this,arguments);habiller(id).catch(e=>console.warn('[fiche]',e));return r}}
 document.getElementById('cardDialog')?.addEventListener('close',retirer);
