@@ -21,8 +21,8 @@ function cible(e){
  if(e.code!=='Space'||e.ctrlKey||e.altKey||e.metaKey)return null;
  if(e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return null;
  const d=paquet();
- const s=voir('#lgSamourai[open] .lgs-passer');if(s)return()=>s.click();
- if(d)return()=>{if(d.classList.contains('summary-active')){const b=voir('#reopenSamePack')||voir('#openAnotherPack');b&&b.click()}else passer()};
+ const s=voir('#lgSamourai[open] .lgs-passer')||voir('#legendMusicReveal[open] [data-skip]')||voir('#legendSecretCinema[open] .lsc-skip');if(s)return()=>s.click();
+ if(d)return()=>{if(d.classList.contains('summary-active')){(document.getElementById('returnBoosterTab')||d.querySelector('[data-close="packDialog"]'))?.click()}else passer()};
  if(document.querySelector('dialog[open]'))return null;
  const b=voir('#bv4Open, #openPackButton');return b?()=>b.click():null;
 }
@@ -41978,7 +41978,7 @@ pack.addEventListener('close',()=>{stop();clearWarm()});window.addEventListener(
 const oldRarity=playRarityRevealSound;playRarityRevealSound=function(...a){if(!pack.open)return oldRarity.apply(this,a)};
 const oldDrum=playRevealDrumroll;playRevealDrumroll=function(...a){if(!pack.open)return oldDrum.apply(this,a);return null};
 if(typeof playSecretRevealSound==='function'){const base=playSecretRevealSound;playSecretRevealSound=function(...a){if(!pack.open)return base.apply(this,a)}}
-window.LegendMusicReveal={tracks,eligible,config,stop,detail(id){if(!cardById(id))return;detailId=id;renderDetail(id);const d=document.getElementById('cardDialog');if(!d.open)d.showModal();}};
+window.LegendMusicReveal={tracks,eligible,config,stop,spectre(){const r=active;if(!r?.analyser||!r.audio||r.audio.paused)return null;r.analyser.getByteFrequencyData(r.bins);return r.bins},detail(id){if(!cardById(id))return;detailId=id;renderDetail(id);const d=document.getElementById('cardDialog');if(!d.open)d.showModal();}};
 })();
 </script>
 <style id="legend-polished-ui-final">
@@ -59413,6 +59413,34 @@ html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .nm
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bv4-act .bv4-gift{order:-1!important;position:static!important;margin:0 auto 6px!important;transform:none!important}
 }
 </style>
+<script id="lg-vagues">
+/* Les vagues du site Light, en bas du récapitulatif d'un booster : deux vagues qui avancent, leur hauteur suit la musique. */
+(()=>{
+const d=document.getElementById('packDialog');if(!d)return;
+const toile=document.createElement('canvas');toile.id='lgVagues';toile.setAttribute('aria-hidden','true');
+const css=document.createElement('style');
+css.textContent='html:not(#_a):not(#_b):not(#_c) #packDialog>canvas#lgVagues{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:130px;margin:0;max-width:none;pointer-events:none;opacity:.38;z-index:-1;display:none}html:not(#_a):not(#_b):not(#_c) #packDialog.summary-active>canvas#lgVagues{display:block}';
+document.head.append(css);d.append(toile);
+const teinte=['#ffc83d','#ff4d8d','#7c4dff'];
+let niveau=0,crete=0,creux=0,horloge=0,image=0;
+function bouge(t){
+ if(!d.open||!d.classList.contains('summary-active')){image=0;horloge=0;return}
+ image=requestAnimationFrame(bouge);t=t||performance.now();const dt=Math.min(.05,horloge?Math.max(0,t-horloge)/1000:.016);horloge=t;
+ let force=0;const spectre=window.LegendMusicReveal?.spectre?.();
+ if(spectre){let e=0;for(let k=1;k<24;k++)e+=spectre[k]||0;e/=23*255;crete=Math.max(e,crete-dt*.12);creux=e<creux?e:creux+(e-creux)*Math.min(1,dt*.7);force=Math.min(1,Math.max(0,(e-creux)/Math.max(.1,crete-creux)))*Math.min(1,e*4)}
+ niveau+=(force-niveau)*(1-Math.exp(-dt/(force>niveau?.07:.3)));
+ const w=toile.clientWidth,h=130;if(!w)return;if(toile.width!==w){toile.width=w;toile.height=h}
+ const g=toile.getContext('2d'),deg=g.createLinearGradient(0,0,w,0);teinte.forEach((c,k)=>deg.addColorStop(k/(teinte.length-1),c));
+ g.clearRect(0,0,w,h);g.fillStyle=deg;const temps=t/1000,tour=Math.PI*2/Math.max(w,700);
+ for(const [alpha,ondes,vitesse,decal,taille] of [[.55,2,1.1,2,1],[1,3,1.6,0,.75]]){g.globalAlpha=alpha;g.beginPath();g.moveTo(0,h);
+  for(let x=0;x<=w+8;x+=8){const v=.65*Math.sin(x*tour*ondes-temps*vitesse+decal)+.35*Math.sin(x*tour*ondes*2.3-temps*vitesse*1.7);g.lineTo(x,h-12-niveau*46*taille-v*(6+niveau*34*taille))}
+  g.lineTo(w,h);g.closePath();g.fill()}
+ g.globalAlpha=1;
+}
+const suivre=()=>{if(!toile.isConnected)d.append(toile);if(!image&&d.open&&d.classList.contains('summary-active'))image=requestAnimationFrame(bouge)};
+new MutationObserver(suivre).observe(d,{attributes:true,attributeFilter:['class','open']});
+})();
+</script>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
    Retirer ce bloc (et « return null » dans les rôles) remet tout. */
