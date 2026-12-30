@@ -61358,12 +61358,12 @@ setInterval(peindre,400);
 html{--lg-bord:max(32px,calc((100vw - 1216px)/2))}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #main{width:auto!important;max-width:none!important;margin-left:var(--lg-bord)!important;margin-right:var(--lg-bord)!important;padding-left:0!important;padding-right:0!important;overflow-x:clip}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
-html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #main>.collection-tabs{max-width:100%!important;margin-left:0!important;margin-right:0!important}
-html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>section{width:100%!important;left:auto!important;right:auto!important;transform:none!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*:not(.gx-lobby),html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #main>.collection-tabs{max-width:100%!important;margin-left:0!important;margin-right:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>section:not(.gx-lobby){width:100%!important;left:auto!important;right:auto!important;transform:none!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body header.topbar{padding-left:var(--lg-bord)!important;padding-right:var(--lg-bord)!important;box-sizing:border-box!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body .bp3{border-inline:2px solid #ffffff14}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #legendTestOpen,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body .lg-guide-pastille{left:var(--lg-bord)!important}
-html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*>section{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;left:auto!important;right:auto!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*>section:not(.gx-lobby){width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;left:auto!important;right:auto!important;box-sizing:border-box!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .bv4-page :is(.personal-best-panel,.big-pulls){left:var(--lg-bord)!important;width:292px!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.bv4{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .legend-main-odds-wrap{left:auto!important;right:0!important;width:292px!important}
@@ -61381,6 +61381,77 @@ html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot :is(.p
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .nlsb-oh *{font-size:min(1em,20px)!important;white-space:nowrap}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.evo-page h2{font-size:30px!important;line-height:1.05!important}
 }
+</style>
+<style id="lg-barre-unie">
+@media (min-width:901px){
+/* barre du haut : une seule pièce, aux couleurs du site */
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding-left:calc(var(--lg-bord) + 18px)!important;padding-right:calc(var(--lg-bord) + 14px)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar::before{content:''!important;display:block!important;position:absolute;left:var(--lg-bord);right:var(--lg-bord);top:6px;bottom:6px;z-index:-1;border-radius:22px;border:2px solid transparent;background:linear-gradient(#141318f2,#141318f2) padding-box,linear-gradient(100deg,#ffc83dcc,#ff4d8d88 30%,#a77bff66 55%,#4bd8ff88 80%,#ffffff1f) border-box;box-shadow:0 14px 34px #0009;pointer-events:none}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar a.brand{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0 16px 0 0!important;border-right:2px solid #ffffff1a!important;border-radius:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar #legendTopNav{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;left:calc(var(--lg-bord) + 150px)!important;width:calc(100vw - 2*var(--lg-bord) - 430px)!important;justify-content:flex-start!important;gap:4px!important;padding:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar #legendTopNav>button{height:40px!important;padding:0 clamp(9px,.9vw,16px)!important;border:0!important;border-radius:14px!important;font:800 14px/1 'Zen Kaku Gothic New',system-ui,sans-serif!important;letter-spacing:.02em!important;transition:background .15s,color .15s}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar #legendTopNav>button:not([aria-current=page]):not(.active):hover{background:#ffffff14!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body>header.topbar #legendTopNav>button:is([aria-current=page],.active){background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important;box-shadow:0 6px 18px #ffb31f40!important}
+/* SBC dans la même colonne que les autres onglets */
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body #legendSbc{width:auto!important;max-width:none!important;margin-left:var(--lg-bord)!important;margin-right:var(--lg-bord)!important;padding-left:0!important;padding-right:0!important;background:none!important}
+/* accueil : plein écran */
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body #main:has(.gx-lobby){margin-left:0!important;margin-right:0!important;overflow-x:visible}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body #main:has(.gx-lobby) .lg-guide-pastille,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) body:has(.gx-lobby) .lg-guide-pastille{left:14px!important}
+}
+/* Evo : plus de galerie qui défile, on arrive sur les recettes */
+#legend-evolution-import-shell{display:none!important}
+</style>
+<script id="lg-evo-direct">
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('[data-legend-route="evolution"]')||typeof window.legendOuvrirEvolution!=='function')return;
+ e.preventDefault();e.stopImmediatePropagation();window.legendOuvrirEvolution();document.body.style.overflow='';
+},true);
+</script>
+<style id="lg-quetes-da">
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq{max-width:1216px!important;width:auto!important;margin:0 auto!important;padding:14px 12px 90px!important;font-family:'Zen Kaku Gothic New',system-ui,sans-serif!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-haut{margin:0 0 14px!important;padding:20px 24px!important;align-items:center!important;border-radius:28px;border:2px solid transparent;background:linear-gradient(#141318ee,#141318ee) padding-box,linear-gradient(100deg,#ffc83dcc,#ff4d8d88 35%,#a77bff66 60%,#4bd8ff88) border-box}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq h1{font:400 clamp(28px,3.4vw,44px)/1.05 'Dela Gothic One','Arial Black',sans-serif!important;font-style:normal!important;background:linear-gradient(100deg,#ffd45a,#ff8a3d,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-haut p{color:#cfc9da!important;margin-top:6px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-tout{border-radius:999px!important;padding:13px 24px!important;font:400 14px/1 'Dela Gothic One',sans-serif!important;background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important;box-shadow:0 8px 22px #ffb31f40}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-tout:disabled{background:#ffffff14!important;color:#ffffff80!important;box-shadow:none;opacity:1!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-corps{display:block!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglets{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px!important;margin-bottom:16px;padding:10px!important;border-radius:24px;background:#141318cc;border:2px solid #ffffff14}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-titre{display:none!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet{flex:1 1 auto;justify-content:center;gap:8px!important;padding:8px 12px!important;border:2px solid transparent!important;border-radius:16px!important;background:#ffffff0d!important;color:#fff!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet>span:nth-child(2){flex:0 0 auto!important;font-size:13px}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet small{color:#a9a3bf!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet.on{background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important;box-shadow:0 6px 18px #ffb31f40}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet.on small{color:#5a3d10!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-liste{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-q{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px!important;align-items:center;padding:16px 18px!important;border-radius:22px!important;border:2px solid #ffffff17!important;background:#1c1b23e6!important;box-shadow:none}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-q h3{grid-column:1/-1;font:400 14px/1.35 'Dela Gothic One',sans-serif!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-barre{grid-column:1/-1}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-barre i{height:10px!important;border-radius:99px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-barre u{background:linear-gradient(90deg,#4bd8ff,#a77bff,#ff4d8d,#ffc83d)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-bas{grid-column:1/-1}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-lot{border-radius:999px!important;border:1px solid #ffffff1f;background:#0b0b10!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-act{border-radius:999px!important;padding:10px 18px!important;border:0!important;background:#ffffff14!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-act.prendre{background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-q.prete{border-color:#2fe37a!important;background:linear-gradient(100deg,#0f3320,#1c1b23 65%)!important;box-shadow:0 0 22px #2fe37a33!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-q.faite{opacity:1!important;background:#141318b3!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-q.faite :is(h3,.q-barre,.q-lot){opacity:.45}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-act:disabled{background:#2fe37a1f!important;color:#7ff0ae!important}
+@media (max-width:760px){
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-liste{grid-template-columns:minmax(0,1fr)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglets{flex-wrap:nowrap!important;overflow-x:auto}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq .q-onglet{flex:0 0 auto!important}
+}
+@media (min-width:901px){
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #lgq{max-width:1216px!important;width:calc(100% - 0px)!important;margin:0 auto!important;padding-left:0!important;padding-right:0!important}
+}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #legendMaj{gap:9px!important;padding:4px 5px 4px 12px!important;border:2px solid #ffc83d!important;border-radius:99px!important;background:#141318f7!important;color:#fff!important;font:700 11.5px/1.2 'Zen Kaku Gothic New',system-ui,sans-serif!important;box-shadow:0 8px 24px #000a,0 0 14px #ffc83d40!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #legendMaj button{padding:6px 11px!important;border-radius:99px!important;background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important;font:400 11px/1 'Dela Gothic One',sans-serif!important}
+@media (min-width:901px){
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #viewRoot section.evo-page h2{font-size:24px!important;white-space:nowrap}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #viewRoot .nlsb-odds .nlsb-oh *{white-space:normal!important;font-size:min(1em,17px)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #viewRoot .nlsb-odds,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #viewRoot .nlsb-odds *{min-width:0!important;letter-spacing:normal}
+}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) body #legend-evolution-import-shell{display:none!important}
 </style>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
