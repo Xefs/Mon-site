@@ -59594,6 +59594,46 @@ html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .tc-tab>span{overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:12px!important}
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .tc-tab>b{display:none!important}
 </style>
+<script id="lg-bleu">/* Palette : fond noir, un seul accent bleu, texte blanc cassé (façon Kyara). Les couleurs de rareté et les cartes ne bougent pas. */
+(()=>{
+const ACC=[59,139,255];
+const GARDE=/tcg-card|cf3|detail-card|portrait-card|reveal-card|anime-card|transcendent|yuro-card|yuro-material|cxb-tab|rarity|rarete|\brar\b|-rar\b|odds|drop-r|godpack|data-rr|is-lr|lgv|sch-|\.sch\b|trs2/i;
+const VARS=/^--(r|tag|tag-c|sc|rc|rar.*|rarity.*)$/;
+const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;let h=0;if(d){h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,d?d/(1-Math.abs(2*l-1)):0,l]};
+const teinte=(r,g,b,a)=>{const[h,s,l]=hsl(r,g,b);let n=null;
+ if(l<.2&&s>.2)n=l<.07?[14,13,18]:l<.12?[18,17,23]:[28,26,35];
+ else if(s>.4&&l>.25&&l<.86&&!(h>=80&&h<250))n=ACC;
+ return n?'rgba('+n.join(', ')+', '+a+')':null};
+const RE=/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|rgba?\(([^()]*)\)/gi;
+const col=v=>v.replace(RE,(m,x,y)=>{let r,g,b,a=1;
+ if(x){if(x.length<5)x=[...x].map(c=>c+c).join('');[r,g,b]=[0,2,4].map(i=>parseInt(x.slice(i,i+2),16));if(x.length===8)a=+(parseInt(x.slice(6),16)/255).toFixed(3)}
+ else{const p=y.split(/[\s,\/]+/).filter(Boolean);if(p.length<3)return m;[r,g,b]=p.slice(0,3).map(Number);if([r,g,b].some(isNaN))return m;if(p[3])a=p[3].endsWith('%')?parseFloat(p[3])/100:(isNaN(+p[3])?p[3]:+p[3])}
+ return teinte(r,g,b,a)||m});
+const UTILE=/color|background|border|shadow|fill|stroke|outline|filter|^--/;
+function style(s){for(const p of [...s]){if(!UTILE.test(p)||VARS.test(p))continue;const v=s.getPropertyValue(p);if(!v)continue;const n=col(v);if(n!==v)s.setProperty(p,n,s.getPropertyPriority(p))}
+ /* raccourcis écrits avec var() : leurs détails sont vides, on traite le raccourci lui-même */
+ for(const p of ['background','border','border-color','box-shadow']){const v=s.getPropertyValue(p);if(v&&v.includes('var(')){const n=col(v);if(n!==v)s.setProperty(p,n,s.getPropertyPriority(p))}}}
+function liste(rs){for(const r of rs){if(r.style&&!(r.selectorText&&GARDE.test(r.selectorText)&&!r.selectorText.includes('.mkx-tab')))style(r.style);if(r.cssRules&&r.cssRules.length)liste(r.cssRules)}}
+function installer(doc,fond){
+ const vus=new WeakMap();
+ const passe=()=>{for(const s of doc.styleSheets){let rs;try{rs=s.cssRules}catch{continue}if(vus.get(s)===rs.length)continue;liste(rs);vus.set(s,rs.length)}};
+ const libre=e=>!GARDE.test(e.getAttribute('class')||'')&&!e.closest('.tcg-card,.detail-card,.reveal-card,.portrait-card');
+ const enLigne=n=>{if(n.nodeType!==1)return;for(const e of [n,...n.querySelectorAll('[style]')])if(e.style&&e.getAttribute('style')&&libre(e))style(e.style)};
+ let t=0;const plus=()=>{clearTimeout(t);t=setTimeout(passe,90)};
+ new doc.defaultView.MutationObserver(m=>{let css=false;for(const x of m){if(x.target.nodeName==='STYLE')css=true;for(const n of x.addedNodes){if(n.nodeName==='STYLE'||n.nodeName==='LINK'||n.querySelector?.('style'))css=true;enLigne(n)}}if(css)plus()}).observe(doc.documentElement,{childList:true,subtree:true});
+ const N='html'+':not(#_z)'.repeat(34)+' body';
+ const x=doc.createElement('style');x.textContent=N+' :is(.mkx-title,.q-haut h1,.sbc-tete>h2,.ev5-title,.ps7-h1,.bz-title,.tc-title,.ca-title,#viewRoot h1,#viewRoot h1 *){background-image:none!important;color:#edeae4!important;-webkit-text-fill-color:#edeae4!important}'+(fond?N+'{background-color:#0e0d12!important}':'');
+ passe();doc.head.append(x);
+ enLigne(doc.body||doc.documentElement);plus();setTimeout(passe,2500);doc.defaultView.addEventListener('load',plus);
+}
+installer(document,true);
+/* les jeux du Quiz sont dans un cadre du même site : même palette */
+const cadres=new WeakSet();
+const cadre=f=>{const va=()=>{try{if(!String(f.src).includes('/Light-2/'))return;const d=f.contentDocument;if(d&&d.body&&!cadres.has(d)){cadres.add(d);installer(d)}}catch{}};f.addEventListener('load',()=>setTimeout(va,60));va()};
+new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.nodeType===1){if(n.nodeName==='IFRAME')cadre(n);else n.querySelectorAll?.('iframe').forEach(cadre)}}).observe(document.documentElement,{childList:true,subtree:true});
+document.querySelectorAll('iframe').forEach(cadre);
+})();
+</script>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
    Retirer ce bloc (et « return null » dans les rôles) remet tout. */
