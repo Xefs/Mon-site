@@ -42211,7 +42211,8 @@ L.load=async function(){
 };
 L.tick=()=>{if(marketUI.data&&!marketUI.loading&&!marketUI.busy&&Date.now()-lu>30000){lu=Date.now();setTimeout(L.load);}};
 const stock=c=>inv.get(c?.catalogKey||cards.find(x=>x.id===c?.id)?.catalogKey);
-const mienne=c=>c?.catalogKey?cards.find(x=>x.catalogKey===c.catalogKey):null;
+/* index par clé : sans lui, la page Vendre reparcourt toute la collection pour chaque carte */
+let index=null;const mienne=c=>{if(!c?.catalogKey)return null;if(!index||index.src!==cards||index.n!==cards.length){const m=new Map();for(const x of cards)if(x.catalogKey&&!m.has(x.catalogKey))m.set(x.catalogKey,x);index={m,src:cards,n:cards.length}}return index.m.get(c.catalogKey)};
 L.qty=c=>Number(state.qty[mienne(c)?.id])||0;
 L.unsellable=c=>!mienne(c)||!!mienne(c).legendEvent;
 L.bounds=c=>{if(view!=='market'||!marketUI.data||!c?.catalogKey)return null;const i=stock(c),min=Number(i?.minimum)||minTier[TIERS[c.rarity]]||1;return {min,max:1000000,recommended:Math.max(min,Math.round(Number(i?.reference)||min*1.5))};};
@@ -48488,7 +48489,7 @@ function decorer(){
  v.querySelectorAll('button[data-nl-bd]').forEach(b=>{const l=NOEL.levels.filter(x=>x.boss)[Number(b.dataset.nlBd)],z=b.querySelector('.nlb-tier-s');if(!l||!z)return;
   const n=etoiles('noel:'+evenement()+':'+l.id);if(z.dataset.lgEt===String(n)&&z.querySelector('.lg-et'))return;z.dataset.lgEt=n;z.innerHTML=rang(n);z.setAttribute('aria-label',n+' étoiles sur 3')});
  const squad=v.querySelector('button.ca-btn[data-combat-mode="squad"]');
- if(squad&&!document.getElementById('legendEtoilesBtn'))squad.insertAdjacentHTML('beforebegin','<button type="button" class="ca-btn" id="legendEtoilesBtn">⭐ Mes étoiles</button>');
+ /* bouton « Mes étoiles » retiré */
 }
 const ech=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bilan(){
@@ -59469,6 +59470,9 @@ window.legendQuiz={ouvrir,fermer};
 })();
 </script>
 <style id="lg-accueil-epure">html body .gx-lobby .gx-clock,html body .gx-lobby .gx-nameplate{display:none!important}html body #viewRoot .gx-lobby{background:#000!important}html body #viewRoot .gx-lobby .gx-bg,html body #viewRoot .gx-lobby .gx-kanji,html body #viewRoot .gx-lobby .gx-art-empty{display:none!important}html body #viewRoot .gx-lobby .gx-stage::before,html body #viewRoot .gx-lobby .gx-stage::after,html body #viewRoot .gx-lobby .gx-art::before,html body #viewRoot .gx-lobby .gx-art::after,html body #viewRoot .gx-lobby::before,html body #viewRoot .gx-lobby::after{content:none!important;display:none!important}html body #viewRoot .gx-lobby .gx-stage,html body #viewRoot .gx-lobby .gx-art{background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;filter:none!important}html body:not(.lg-quiz-on):has(#viewRoot .gx-lobby):not(:has(dialog[open])) #lg-da-fond,html body:not(.lg-quiz-on):has(#viewRoot .gx-lobby):not(:has(dialog[open])) #lgGuide,html body:not(.lg-quiz-on):has(#viewRoot .gx-lobby):not(:has(dialog[open])) .lg-guide-pastille{display:none!important}</style>
+<style id="lg-vente-fluide">html body .mkx-own-grid>.mkx-own{content-visibility:auto;contain-intrinsic-size:auto 230px}</style>
+<style id="lg-event-plein">@media (min-width:901px){html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z).noon-on,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z).noel-on{overflow-x:hidden}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z).noel-on body #main{overflow:visible!important}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z).noel-on body #viewRoot section.nl{overflow:visible!important}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z).noel-on body .nl-bg{left:calc(50% - 50vw)!important;right:auto!important;width:100vw!important;max-width:none!important}}</style>
+<style id="lg-squad-net">html body #viewRoot .sqv-stage::before{display:none!important}</style>
 <style id="lg-profil-large">html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #main:has(.ps7-page){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;width:100%!important;max-width:none!important;overflow:visible!important}</style>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
