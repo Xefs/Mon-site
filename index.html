@@ -59535,36 +59535,6 @@ html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not
 }
 </style>
 <style id="lg-profil-large">html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #main:has(.ps7-page){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;width:100%!important;max-width:none!important;overflow:visible!important}</style>
-<style id="lg-relief-css">
-html:not(#_z):not(#_y):not(#_x) body #cardDialog .detail-card.lg-relief{overflow:visible!important;contain:none!important;scale:.85;transform-origin:50% 100%;rotate:var(--ry,0 1 0 0deg)}
-html:not(#_z):not(#_y):not(#_x) body #cardDialog .detail-card.lg-relief .detail-card-inner img:not(.lg-relief-p){filter:blur(5px) brightness(.5) saturate(1.15)!important}
-.lg-relief-c{position:absolute;left:50%;bottom:0;height:117%;aspect-ratio:3/4;translate:calc(-50% + var(--px,0px)) var(--py,0px);pointer-events:none;z-index:30;transition:translate .12s ease-out;filter:drop-shadow(0 14px 16px #000b) drop-shadow(0 0 14px #c85cff55);-webkit-mask-image:linear-gradient(#000 68%,transparent 86%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(#000 68%,transparent 86%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-.lg-relief-c img{display:block;width:100%!important;height:100%!important;object-fit:fill!important;clip-path:polygon(33.06% 30.00%,31.67% 28.75%,28.33% 30.21%,30.00% 27.50%,26.39% 27.71%,29.17% 26.25%,26.00% 25.42%,27.78% 23.33%,25.94% 23.25%,26.67% 21.04%,24.28% 22.50%,25.56% 19.58%,24.00% 20.00%,26.67% 18.33%,21.22% 19.38%,23.89% 17.50%,28.89% 15.42%,27.22% 15.42%,29.17% 14.58%,28.78% 13.83%,23.44% 13.96%,26.11% 13.00%,22.33% 12.21%,26.67% 11.17%,30.00% 11.46%,31.94% 9.79%,31.67% 8.96%,27.33% 7.92%,30.83% 8.12%,33.06% 7.50%,35.56% 5.62%,36.11% 5.00%,40.00% 4.17%,41.11% 3.12%,41.94% 1.46%,43.89% 1.17%,47.78% 1.46%,49.17% 0.50%,51.11% 0.00%,58.89% 0.00%,61.11% 0.33%,63.33% 1.46%,66.11% 1.67%,68.33% 1.88%,70.56% 2.50%,72.22% 4.17%,73.61% 5.83%,76.11% 6.88%,79.44% 6.12%,77.22% 7.71%,75.00% 8.12%,76.67% 8.96%,78.61% 8.96%,81.39% 9.50%,78.89% 10.00%,77.22% 10.42%,78.89% 11.04%,81.22% 11.33%,80.83% 12.50%,77.78% 12.92%,78.89% 14.38%,78.06% 17.50%,79.17% 20.00%,77.50% 20.83%,78.61% 23.33%,79.72% 25.00%,77.89% 26.67%,77.33% 28.75%,76.22% 32.08%,77.00% 33.42%,79.56% 34.67%,82.33% 36.33%,86.44% 36.83%,89.11% 36.75%,91.78% 36.25%,95.78% 35.33%,100.00% 34.08%,100.00% 100.00%,0.00% 100.00%,0.00% 52.92%,5.56% 52.00%,11.11% 50.92%,16.67% 49.58%,22.22% 48.67%,27.78% 47.67%,32.22% 46.42%,35.56% 44.33%,36.89% 43.33%,37.56% 40.00%,36.22% 35.83%,34.89% 33.00%,33.11% 30.50%)!important;filter:none!important;border-radius:0!important;transform:none!important;animation:none!important;opacity:1!important}
-.lg-relief-n{position:absolute;left:0;right:0;bottom:7%;z-index:31;pointer-events:none}
-</style>
-<script id="lg-relief-js">
-(()=>{ // Essai « relief » : le personnage sort de sa carte (pixels de l'illustration, aucun ajout dessiné)
-const CARTES={'mv-legend-bleach-aizen-001':1};
-const d=document.getElementById('cardDialog');if(!d)return;
-let prevu=0;
-function poser(){prevu=0;
-  const carte=d.querySelector('.detail-card');if(!carte)return;
-  let c=null;try{c=cardById(detailId)}catch{}
-  let calque=carte.querySelector(':scope>.lg-relief-c');
-  const video=[...carte.querySelectorAll('video')].some(v=>v.offsetWidth&&getComputedStyle(v).opacity>0.05&&!v.paused);
-  if(!c||!CARTES[c.catalogKey]||video){calque?.remove();carte.classList.remove('lg-relief');return}
-  carte.classList.add('lg-relief');
-  if(!calque){calque=document.createElement('div');calque.className='lg-relief-c';calque.setAttribute('aria-hidden','true');
-    const im=new Image();im.className='lg-relief-p';im.alt='';im.src=c.image;calque.append(im);carte.append(calque);}
-}
-new MutationObserver(()=>{prevu||(prevu=requestAnimationFrame(poser))}).observe(d,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class']});
-d.addEventListener('play',poser,true);d.addEventListener('pause',poser,true);
-d.addEventListener('pointermove',e=>{const carte=d.querySelector('.detail-card.lg-relief');if(!carte||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const x=Math.max(-1,Math.min(1,(e.clientX-innerWidth/2)/(innerWidth/3))),y=Math.max(-1,Math.min(1,(e.clientY-innerHeight/2)/(innerHeight/2)));
-  carte.style.setProperty('--px',(x*14).toFixed(1)+'px');carte.style.setProperty('--py',(y*7).toFixed(1)+'px');
-  carte.style.setProperty('--ry','0 1 0 '+(x*7).toFixed(1)+'deg');},{passive:true});
-})();
-</script>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
    Retirer ce bloc (et « return null » dans les rôles) remet tout. */
