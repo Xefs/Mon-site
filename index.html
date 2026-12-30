@@ -19,7 +19,7 @@ function passer(){
 }
 function cible(e){
  if(e.code!=='Space'||e.ctrlKey||e.altKey||e.metaKey)return null;
- if(e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return null;
+ if(e.target.closest?.('input,textarea,select,[contenteditable="true"]')||document.body.classList.contains('lg-quiz-on'))return null;
  const d=paquet();
  const s=voir('#lgSamourai[open] .lgs-passer')||voir('#legendMusicReveal[open] [data-skip]')||voir('#legendSecretCinema[open] .lsc-skip');if(s)return()=>s.click();
  if(d)return()=>{if(d.classList.contains('summary-active')){(document.getElementById('returnBoosterTab')||d.querySelector('[data-close="packDialog"]'))?.click()}else passer()};
@@ -41165,7 +41165,7 @@ html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) body .sm-edit{border-radius:16
  const route=v=>()=>{switchView(v);scrollTo(0,0)};
  const clic=sel=>()=>appuyer(sel),onglet=n=>()=>aller(n);
  const BARRE=[['Collection','集','Collection'],['Combat','戦','Combat'],['Booster','開','Booster'],['Marché','市','Marché'],['','他','Plus']];
- const VOLET=[['Jeu',[['交','SBC',onglet('SBC')],['進','Évolution',onglet('Evo')],['務','Quêtes',onglet('Quêtes')],['券','Passe',clic('#lgPassBtn')],['贈','Cadeau du jour',clic('.lg-cadeau-relais')],['夜','Night Market',clic('.legend-nuit-relais')],['覇','Méta',clic('.lg-meta-relais')]]],
+ const VOLET=[['Jeu',[['交','SBC',onglet('SBC')],['進','Évolution',onglet('Evo')],['務','Quêtes',onglet('Quêtes')],['問','Quiz',onglet('Quiz')],['券','Passe',clic('#lgPassBtn')],['贈','Cadeau du jour',clic('.lg-cadeau-relais')],['夜','Night Market',clic('.legend-nuit-relais')]]],
   ['Communauté',[['友','Amis',route('friends')],['番','Classement',route('ranking')],['新','Nouveautés',clic('#patchNotesButton')]]],
   ['Réglages',[['設','Paramètres',clic('[data-legend-settings]')],['音','Son',clic('[data-legend-son]')],['彩','Personnaliser',clic('[data-legend-custom]')],['人','Mon compte',clic('[data-legend-auth]')]]]];
  const fermer=()=>document.body.classList.remove('lg-volet-ouvert');
@@ -59439,6 +59439,53 @@ function bouge(t){
 }
 const suivre=()=>{if(!toile.isConnected)d.append(toile);if(!image&&d.open&&d.classList.contains('summary-active'))image=requestAnimationFrame(bouge)};
 new MutationObserver(suivre).observe(d,{attributes:true,attributeFilter:['class','open']});
+})();
+</script>
+<script id="lg-quiz">
+/* Onglet Quiz : le site Light tel quel, dans un cadre créé à l'ouverture et retiré en sortant (le reste de Legend ne le charge jamais). */
+(()=>{
+const SITE='https://xefs.github.io/Light-2/';
+const css=document.createElement('style');
+const P='html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) ';
+css.textContent=P+'#lgQuiz{position:fixed;left:0;right:0;bottom:0;z-index:999990;background:#08080c;display:flex;align-items:center;justify-content:center;margin:0;padding:0}'
++P+'#lgQuiz iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}'
++P+'#lgQuiz p{color:#c9c1d8;font:600 14px/1.5 system-ui,sans-serif;text-align:center;padding:0 24px}'
++P+'#lgQuiz p a{color:#ffc83d}'
++P+'body.lg-quiz-on{overflow:hidden!important}'
++P+'body.lg-quiz-on #legendTopNav button[aria-current]:not(.lg-quiz-onglet){background:transparent!important;color:#fff!important;box-shadow:none!important}'
++P+'body.lg-quiz-on #lg-barre,'+P+'body.lg-quiz-on #lg-volet{z-index:999995!important}'
++'@media (min-width:901px){'+P+'#lgQuiz iframe{left:var(--lg-bord);width:calc(100% - 2 * var(--lg-bord));border-radius:22px 22px 0 0;border:1px solid #ffffff1f;border-bottom:0;box-sizing:border-box}}';
+document.head.append(css);
+const bouton=document.createElement('button');bouton.type='button';bouton.className='lg-quiz-onglet';bouton.textContent='Quiz';bouton.style.order='7';
+const poser=()=>{const nav=document.getElementById('legendTopNav');if(nav&&!bouton.isConnected)nav.append(bouton)};
+let page=null;
+function place(){
+ if(!page)return;
+ const haut=document.querySelector('header.topbar')?.getBoundingClientRect().bottom||0;
+ let bas=0;for(const b of document.querySelectorAll('#lg-barre')){const r=b.getBoundingClientRect();if(r.height&&r.height<140&&r.width>innerWidth*.9&&r.bottom>innerHeight-4&&r.top>innerHeight/2)bas=Math.max(bas,innerHeight-r.top)}
+ page.style.top=Math.max(0,Math.round(haut)+8)+'px';page.style.bottom=Math.round(bas)+'px';
+}
+function ouvrir(){
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(!page){
+  page=document.createElement('section');page.id='lgQuiz';page.setAttribute('aria-label','Quiz');
+  page.innerHTML='<p>Chargement du Quiz… la première fois peut être longue.<br><a href="'+SITE+'" target="_blank" rel="noopener">L’ouvrir dans un nouvel onglet</a></p><iframe title="Quiz" allow="autoplay; fullscreen; clipboard-write; encrypted-media" allowfullscreen src="'+SITE+'"></iframe>';
+  document.body.append(page);
+ }
+ document.body.classList.add('lg-quiz-on');bouton.setAttribute('aria-current','page');place();
+}
+function fermer(){if(!page)return;page.remove();page=null;document.body.classList.remove('lg-quiz-on');bouton.removeAttribute('aria-current')}
+bouton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();ouvrir()});
+/* n'importe quel autre bouton de navigation referme le Quiz */
+document.addEventListener('click',e=>{
+ if(!page)return;const t=e.target.closest?.('button,a,[role=button]');
+ if(!t||t===bouton||page.contains(t)||t.matches('#lg-barre [data-v=""]'))return;
+ if(t.closest('header.topbar,#legendTopNav,#lg-barre,#lg-volet')&&!/Quiz$/.test(t.textContent.trim()))fermer();
+},true);
+addEventListener('hashchange',fermer);addEventListener('resize',place);
+new MutationObserver(poser).observe(document.querySelector('header.topbar')||document.body,{childList:true,subtree:true});
+poser();setInterval(()=>{poser();place()},700);
+window.legendQuiz={ouvrir,fermer};
 })();
 </script>
 <script id="lg-sans-ulti">
