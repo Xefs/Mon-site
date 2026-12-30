@@ -42213,8 +42213,6 @@ function poser(){
  const petit=innerWidth<700;
  for(let k=0;k<(petit?4:6);k++){const u=document.createElement('u'),d=R(22,40);
   u.style.cssText=`--c:${C[k%5]};--x:${R(-10,80)}vw;--y:${R(-10,75)}vh;--s:${R(48,72)}vmax;--dx:${R(-30,30)}vw;--dy:${R(-28,28)}vh;--d:${d}s;--r:${-R(0,d)}s`;f.append(u)}
- for(let k=0;k<(petit?8:20);k++){const b=document.createElement('b'),d=R(22,55);
-  b.style.cssText=`--y:${R(4,94)}vh;--s:${R(3,8)}px;--c:${C[k%5]};--d:${d}s;--r:${-R(0,d)}s`;f.append(b)}
  document.body.prepend(f);
 }
 if(document.readyState==='complete')setTimeout(poser,400);else addEventListener('load',()=>setTimeout(poser,400));
@@ -61353,6 +61351,37 @@ const d=document.getElementById('packDialog');if(d)new MutationObserver(peindre)
 setInterval(peindre,400);
 })();
 </script>
+<style id="lg-sans-particules">#lg-da-fond>b{display:none!important}</style>
+<style id="lg-colonne">
+/* Comme kyara.games : tout le site dans une colonne centrée, avec du vide à gauche et à droite (ordinateur). */
+@media (min-width:901px){
+html{--lg-bord:max(32px,calc((100vw - 1216px)/2))}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #main{width:auto!important;max-width:none!important;margin-left:var(--lg-bord)!important;margin-right:var(--lg-bord)!important;padding-left:0!important;padding-right:0!important;overflow-x:clip}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #main>.collection-tabs{max-width:100%!important;margin-left:0!important;margin-right:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>section{width:100%!important;left:auto!important;right:auto!important;transform:none!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body header.topbar{padding-left:var(--lg-bord)!important;padding-right:var(--lg-bord)!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body .bp3{border-inline:2px solid #ffffff14}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #legendTestOpen,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body .lg-guide-pastille{left:var(--lg-bord)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot>*>section{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;left:auto!important;right:auto!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .bv4-page :is(.personal-best-panel,.big-pulls){left:var(--lg-bord)!important;width:292px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.bv4{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .legend-main-odds-wrap{left:auto!important;right:0!important;width:292px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .legend-main-odds-wrap .nlsb-odds{width:100%!important;max-width:100%!important;box-sizing:border-box}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body header.topbar #legendTopNav{left:calc(var(--lg-bord) + 128px)!important;right:auto!important;transform:translateY(-50%)!important;translate:none!important;width:calc(100vw - 2*var(--lg-bord) - 400px)!important;max-width:none!important;justify-content:center!important;gap:2px!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body header.topbar #legendTopNav>button{padding-left:clamp(6px,.6vw,12px)!important;padding-right:clamp(6px,.6vw,12px)!important;min-width:0!important}
+/* pages dessinées pour un grand écran : même dessin, réduit à la colonne */
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.evo-page,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.bp3{zoom:.76}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.bp3{height:calc(100vh / .76)!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .personal-best-panel .lgh-tete b,html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .big-pulls .lgh-tete b{font-size:13px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot :is(.personal-best-panel,.big-pulls){overflow:hidden!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot :is(.personal-best-panel,.big-pulls) :is(.lgh,.lgh-tete,.lgh-bande){width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot :is(.personal-best-panel,.big-pulls) .lgh-tete b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot :is(.personal-best-panel,.big-pulls) .lgh-tout{padding:4px 8px!important;min-height:26px!important;font-size:11px!important}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot .nlsb-oh *{font-size:min(1em,20px)!important;white-space:nowrap}
+html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) body #viewRoot section.evo-page h2{font-size:30px!important;line-height:1.05!important}
+}
+</style>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
    Retirer ce bloc (et « return null » dans les rôles) remet tout. */
