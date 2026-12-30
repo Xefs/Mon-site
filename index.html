@@ -17712,7 +17712,9 @@ function lrbSkip(){const r=lrbRun,run=typeof referenceRevealRun!=='undefined'?re
 if(!globalThis.__yuroSkip)try{if(typeof playReferenceRarityReveal==='function'&&typeof clearReferenceRarityReveal==='function'){
  const basePlay=playReferenceRarityReveal,baseClear=clearReferenceRarityReveal;
  clearReferenceRarityReveal=function(){lrbClear();return baseClear.apply(this,arguments);};
- playReferenceRarityReveal=function(button,card){basePlay.apply(this,arguments);const run=referenceRevealRun;if(card?.rarity!=='Secret'||!run||run.button!==button)return;
+ playReferenceRarityReveal=function(button,card){
+  if(card?.rarity==='Secret'&&card.lrbType!=='Transcendant'){const d=$('packDialog');clearReferenceRarityReveal();if(!d?.open)return;d.style.setProperty('--pack-reveal-tint',card.lrbType==='Nova'?'#39ff83':card.legendEvent||window.legendEstEveil?.(card)?'#b266ff':'#ff3458');d.classList.add('rarity-tinted');setTimeout(()=>{if(typeof packFlow!=='undefined'&&packFlow.busy&&typeof packReviewRevealReady==='function'){clearTimeout(packFlow.timer);packReviewRevealReady()}},700);return;}
+  basePlay.apply(this,arguments);const run=referenceRevealRun;if(card?.rarity!=='Secret'||!run||run.button!==button)return;
   if(card.lrbType==='Transcendant'&&window.legendTransSC&&!(typeof reducedMotion==='function'&&reducedMotion())){const d=run.dialog,fin=!!card.apresVideo;setTimeout(()=>{try{clearReferenceRarityReveal();d.style.setProperty('--pack-reveal-tint','#e8f0ff');d.classList.add('rarity-tinted');if(typeof packFlow!=='undefined'&&packFlow.busy&&typeof packReviewRevealReady==='function'){clearTimeout(packFlow.timer);packReviewRevealReady()}}catch(e){console.warn('[sc]',e)}},0);window.legendTransSC(card,d,{fin});return;}/* LR, Nova, Éveil / event : plus de scène de révélation, la carte apparaît directement */{const d=run.dialog,teinte=card.lrbType==='Nova'?'#39ff83':card.legendEvent||window.legendEstEveil?.(card)?'#b266ff':'#ff3458';if(card.lrbType!=='Transcendant'){setTimeout(()=>{try{clearReferenceRarityReveal();d.style.setProperty('--pack-reveal-tint',teinte);d.classList.add('rarity-tinted');if(typeof packFlow!=='undefined'&&packFlow.busy&&typeof packReviewRevealReady==='function'){clearTimeout(packFlow.timer);packReviewRevealReady()}}catch(e){console.warn('[reveal]',e)}},0);return;}}
   const {scene,dialog}=run,r=lrbRect(button),under=document.createElement('div'),geo={cx:r.left+r.width/2,cy:r.top+r.height/2,w:r.width,h:r.height},built=lrbBuild(card,geo);
   const genre=card.lrbType==='Nova'?['NOVA','NV','nv']:card.lrbType?['SECRÈTE','SC','sc']:null;
@@ -18039,7 +18041,9 @@ let packFlow;
 if(!globalThis.__yuroSkip)try{packFlow={phase:'sealed',index:0,revealed:new Set(),fresh:[],busy:false,timer:null};
 }catch(e){globalThis.__yuroSkip=1;globalThis.__yuroBundleError(e,"pack-flow.js");}
 function mysteryRarity(card){return ['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(card.rarity);}
-function initializePackReview(fresh){if($("openAnotherPack"))$("openAnotherPack").hidden=true;if($('packSummaryPager'))$('packSummaryPager').hidden=true;packSummaryPage=0;cancelPackReview();packFlow={phase:'sealed',index:0,revealed:new Set(currentPull.map((id,i)=>mysteryRarity(cardById(id))?-1:i).filter(i=>i>=0)),fresh:[...fresh],busy:false,timer:null};$('packDialog').classList.remove('review-active','summary-active');$('packReviewControls').hidden=true;$('packCards').innerHTML='';}
+/* les SSR arrivent face visible */
+function faceCachee(card){return mysteryRarity(card)&&!(card.rarity==='Légendaire'&&!card.legendEvent&&!window.legendEstEveil?.(card));}
+function initializePackReview(fresh){if($("openAnotherPack"))$("openAnotherPack").hidden=true;if($('packSummaryPager'))$('packSummaryPager').hidden=true;packSummaryPage=0;cancelPackReview();packFlow={phase:'sealed',index:0,revealed:new Set(currentPull.map((id,i)=>faceCachee(cardById(id))?-1:i).filter(i=>i>=0)),fresh:[...fresh],busy:false,timer:null};$('packDialog').classList.remove('review-active','summary-active');$('packReviewControls').hidden=true;$('packCards').innerHTML='';}
 function cancelPackReview(){ $('packDialog').classList.remove('rarity-tinted');$('packDialog').style.removeProperty('--pack-reveal-tint');if(typeof clearSecretRevealEffects==='function')clearSecretRevealEffects();packFlow.animation?.cancel();packFlow.animation=null;clearTimeout(packFlow.timer);packFlow.timer=null;packFlow.busy=false;}
 function pullPresentationHTML(index,position=index){const base=cardById(currentPull[index]),actual=base?.rarity==='Transcendant'?{...base,transcendentEdition:typeof transcendentPullNumbers!=='undefined'?transcendentPullNumbers.get(index):null}:base,decoy=packDecoyCard(index),c=decoy||actual,shown=!!decoy||packFlow.revealed.has(index);return `<button class="reveal-card ${shown?'revealed':'big-pull-hidden'} ${mysteryRarity(c)?'high-rarity':''} ${index===currentPull.length-1?'final-pull':''}" data-reveal="${index}" data-tilt style="--r:${c.legendEvent?'#a855f7':c.color};--card-border-paint:${cardRarityPaint(globalThis.LEGEND_RAR(c))};--i:${position%5}" aria-label="${shown?escapeHTML(c.name)+', '+globalThis.LEGEND_RAR(c):'Carte mystère '+globalThis.LEGEND_RAR(c)+' : touche pour révéler'}" aria-pressed="${shown}"><span class="reveal-inner"><span class="reveal-back" aria-hidden="${shown}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Dos de carte Legend" decoding="async" draggable="false"></span></span><span class="reveal-front anime-card-frame shiny-v" aria-hidden="${!shown}">${cardFrontHTML(c)}${!decoy&&packFlow.fresh[index]?'<span class="new-label">NOUVEAU</span>':''}</span></span></button>`;}
 function openingPreviewHTML(){const c=cardById(currentPull[0]);if(!c)return '';return `<div class="pack-emerging-card" style="--r:${c.color}" aria-hidden="true"><img draggable="false" src="${mysteryRarity(c)?'assets/card-back-yuro-v5.svg':escapeHTML(c.image)}" class="${mysteryRarity(c)?'emerging-yuro-back':''}" alt=""></div>`;}
@@ -18049,7 +18053,7 @@ let packSummaryOrderKey='',packSummaryOrderMemo=[],packSummaryRenderToken=0;
 function packSummaryOrder(){const key=currentPull.join(',');if(key!==packSummaryOrderKey){const ranks=['Rare','Légendaire','Mythique','Secret','Nova','Transcendant'],rank=currentPull.map(id=>ranks.indexOf(cardById(id)?.rarity));packSummaryOrderMemo=currentPull.map((_,i)=>i).sort((a,b)=>rank[b]-rank[a]||a-b);packSummaryOrderKey=key;}return packSummaryOrderMemo.slice();}
 function renderPackReview(){const dialog=$('packDialog'),summary=packFlow.phase==='summary';if($('openAnotherPack'))$('openAnotherPack').hidden=!summary;if(!summary&&typeof preloadCardArt==='function')preloadCardArt(currentPull.slice(packFlow.index,packFlow.index+3).map(cardById));dialog.classList.remove('staged','tearing');dialog.classList.toggle('even-pull',currentPull.length%2===0);dialog.classList.toggle('review-active',!summary);dialog.classList.toggle('summary-active',summary);$('packStage').classList.add('hidden');$('packReviewControls').hidden=summary;const renderToken=++packSummaryRenderToken;if(summary){
 const list=packSummaryPageIndices(),first=list.length>6?4:list.length;$('packCards').innerHTML=list.slice(0,first).map((i,position)=>pullPresentationHTML(i,position)).join('');const addSummaryChunk=from=>requestAnimationFrame(()=>setTimeout(()=>{if(renderToken!==packSummaryRenderToken||packFlow.phase!=='summary'||!$('packDialog').open)return;const to=Math.min(list.length,from+3);$('packCards').insertAdjacentHTML('beforeend',list.slice(from,to).map((i,k)=>pullPresentationHTML(i,from+k)).join(''));if(to<list.length)addSummaryChunk(to);else if(typeof updatePackPresentation==='function')updatePackPresentation();},0));if(first<list.length)addSummaryChunk(first);}else $('packCards').innerHTML=pullPresentationHTML(packFlow.index);const progressStart=Math.floor(packFlow.index/5)*5;$('packProgress').innerHTML=currentPull.slice(progressStart,progressStart+5).map((_,offset)=>{const i=progressStart+offset;return`<span class="${i===packFlow.index?'current':i<packFlow.index?'seen':''}" ${i===packFlow.index?'aria-current="step"':''}></span>`;}).join('');$('packProgress').setAttribute('aria-label',`Carte ${packFlow.index+1} sur ${currentPull.length}`);if($('packCounter'))$('packCounter').textContent=`${packFlow.index+1} / ${currentPull.length}`;updatePackReviewLabels();renderPackSummaryPager(summary);if(typeof restorePackEnergy==='function')restorePackEnergy();if(!summary)document.querySelector(`[data-reveal="${packFlow.index}"]`)?.focus({preventScroll:true});else{dialog.scrollTop=0;$('returnBoosterTab').focus({preventScroll:true});}}
-function showPackSummary(){packSummaryPage=0;cancelPackReview();currentPull.forEach((id,i)=>{if(!mysteryRarity(cardById(id)))packFlow.revealed.add(i);});packFlow.phase='summary';renderPackReview();}
+function showPackSummary(){packSummaryPage=0;cancelPackReview();currentPull.forEach((id,i)=>{if(!faceCachee(cardById(id)))packFlow.revealed.add(i);});packFlow.phase='summary';renderPackReview();}
 function packReviewRevealReady(){if($('packDialog').querySelector('.cosmic-reveal-scene')){packFlow.timer=setTimeout(packReviewRevealReady,120);return;}packFlow.busy=false;packFlow.timer=null;$('packDialog').classList.remove('energy-info-pending');updatePackReviewLabels();if(typeof restorePackEnergy==='function')restorePackEnergy();}
 function interactWithPull(index){if(packFlow.phase==='sealed'||packFlow.busy||!$('packDialog').open)return; const now=performance.now();if(now-(packFlow.lastAct||0)<350)return;packFlow.lastAct=now;if(!packFlow.revealed.has(index)){const candidate=cardById(currentPull[index]);packFlow.secretSuspenseIndex=null;packFlow.rarityUpgradeIndex=null;if(typeof playCardSwitchSound==='function')playCardSwitchSound();packFlow.revealed.add(index);packFlow.busy=true;reveal(index);updatePackReviewLabels();packFlow.timer=setTimeout(packReviewRevealReady,typeof highRarityRevealDuration==='function'?highRarityRevealDuration(cardById(currentPull[index])):reducedMotion()?0:680);return;}if(typeof clearSecretRevealEffects==='function')clearSecretRevealEffects();if(packFlow.phase==='review')advancePackReview(1);}
 async function advancePackReview(direction=1){if(packFlow.busy||packFlow.phase!=='review')return;if(typeof clearSecretRevealEffects==='function')clearSecretRevealEffects();const flow=packFlow;const target=flow.index+direction;if(target<0)return;if(typeof playCardSwitchSound==='function')playCardSwitchSound();const card=document.querySelector(`[data-reveal="${flow.index}"]`);if(!reducedMotion()&&card?.animate){flow.busy=true;const animation=card.animate([{opacity:1,translate:'0 0',rotate:'0deg',scale:1},{opacity:0,translate:`${-direction*110}px -22px`,rotate:`${-direction*14}deg`,scale:.88}],{duration:230,easing:'cubic-bezier(.4,0,.7,.3)',fill:'forwards'});flow.animation=animation;try{await animation.finished;}catch{return;}if(packFlow!==flow||flow.phase!=='review'||!$('packDialog').open)return;flow.animation=null;flow.busy=false;}if(target>=currentPull.length){showPackSummary();return;}flow.index=target;$('packCards').setAttribute('data-direction',String(direction));renderPackReview();}
@@ -18087,7 +18091,7 @@ const PACK_HIGH_RANKS=['Mythique','Secret','Nova','Exclusive','Transcendant'];
 function packNextHighIndex(from){for(let i=from+1;i<currentPull.length;i++)if(PACK_HIGH_RANKS.includes(cardById(currentPull[i])?.rarity))return i;return -1;}
 function skipToNextHighPull(){if(packFlow.phase!=='review'||packFlow.busy||!$('packDialog').open||typeof packOpeningId!=='undefined'&&packOpeningId==='prestige')return;if(typeof clearSecretRevealEffects==='function')clearSecretRevealEffects();
  const next=packNextHighIndex(packFlow.index);if(next<0){showPackSummary();return;}
- for(let i=packFlow.index;i<next;i++)if(!mysteryRarity(cardById(currentPull[i])))packFlow.revealed.add(i);
+ for(let i=packFlow.index;i<next;i++)if(!faceCachee(cardById(currentPull[i])))packFlow.revealed.add(i);
  if(typeof playCardSwitchSound==='function')playCardSwitchSound();packFlow.index=next;$('packCards').setAttribute('data-direction','1');renderPackReview();}
 if(!globalThis.__yuroSkip)try{(function(){const skip=$('skipPackReview');if(!skip||$('skipToHighPull'))return;const b=document.createElement('button');b.id='skipToHighPull';b.type='button';b.hidden=true;b.className='btn ghost small';b.textContent='» Prochaine UR+';b.title='Passe directement à la prochaine carte UR ou plus rare';skip.before(b);b.addEventListener('click',skipToNextHighPull);})();
 }catch(e){globalThis.__yuroSkip=1;globalThis.__yuroBundleError(e,"pack-flow.js");}
@@ -53386,9 +53390,20 @@ function poserCarte(p){
 }
 function taille(){const k=Math.min(devicePixelRatio||1,Math.sqrt(2100000/(innerWidth*innerHeight)));W=cv.width=Math.round(innerWidth*k);H=cv.height=Math.round(innerHeight*k);u=H/1000;decor=peindre(genre);figee=null}
 function preparer(k){genre=k;monde();decor=peindre(k);perso=composer(k);figee=null}
+/* L'horloge de la scène avance image par image (jamais de saut), et ne part qu'une fois tout prêt. */
+let dern=0,horloge=0,calmes=0,debut=0,chauffes=0;
 function boucle(now){
  if(!dlg.open)return;
- if(!t0)t0=now;const t=enScene((now-t0)/1000,genre);
+ const pas=dern?now-dern:0;dern=now;
+ if(!t0){
+  /* chauffe, écran noir : la carte et son contour sont mis en place (invisibles) avant de lancer la scène */
+  if(!chauffes++){try{image(DUREE)}catch{}hote.style.opacity='0.001'}
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
+  calmes=pas>0&&pas<34?calmes+1:0;
+  if((calmes<8||now-debut<550)&&now-debut<1500){raf=requestAnimationFrame(boucle);return}
+  t0=1;horloge=0;sons(genre);
+ }else horloge+=Math.min(pas,42);
+ const t=enScene(horloge/1000,genre);
  if(t<COUPE+.11)poserCarte(null);
  try{image(t)}catch(e){fermer();signaler(e);return}
  const texte=t<DUREE?'Passer':'Continuer';if(bouton.textContent!==texte)bouton.textContent=texte;
@@ -53403,7 +53418,7 @@ function geler(){
 }
 function degeler(){
  document.documentElement.classList.remove('lgs-joue');
- for(const a of figes)try{a.play()?.catch?.(()=>{})}catch{}
+ for(const a of figes)try{if(a instanceof Animation&&a.playState!=='paused')continue;a.play()?.catch?.(()=>{})}catch{}
  figes=[];
 }
 function fermer(){cancelAnimationFrame(raf);if(dlg.open)dlg.close()}
@@ -53412,7 +53427,7 @@ tout.onclick=e=>{e.stopPropagation();attente=[];fermer()};
 function compter(){tout.hidden=!attente.length;tout.textContent='Tout passer ('+(attente.length+1)+')'}
 function suivante(){if(dlg.open)return;const x=attente.shift();if(!x)return;if(!$('packDialog').open||x.pull!==currentPull){attente=[];return}jouer(cardById(x.pull[x.i]))}
 /* « Passer » va droit à l'écran de la carte ; ensuite un clic ferme */
-function avancer(){if(fin<COUPE+.11){t0=performance.now()-(COUPE+.12+EN_PLUS[genre])*1000;if(bus){bus.disconnect();bus=null}fin=COUPE+.12}else fermer()}
+function avancer(){if(fin<COUPE+.11){t0=1;horloge=(COUPE+.12+EN_PLUS[genre])*1000;if(bus){bus.disconnect();bus=null}fin=COUPE+.12}else fermer()}
 bouton.onclick=e=>{e.stopPropagation();avancer()};
 dlg.addEventListener('click',e=>{e.stopPropagation();if(fin>=DUREE)fermer()});
 dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();avancer()}});
@@ -53427,7 +53442,7 @@ function jouer(c){
  try{
   cancelAnimationFrame(raf);sonOn=typeof state==='undefined'||state.sound!==false;
   genre=k;large=haut=0;hote.replaceChildren();hote.insertAdjacentHTML('beforeend',cardFrontHTML(c,{first:true}));poserCarte(null);
-  geler();dlg.showModal();compter();taille();preparer(k);roder(k);t0=0;fin=-9;sons(k);raf=requestAnimationFrame(boucle);
+  geler();dlg.showModal();compter();taille();preparer(k);roder(k);t0=0;fin=-9;dern=0;calmes=0;chauffes=0;debut=performance.now();raf=requestAnimationFrame(boucle);
   return true;
  }catch(e){fermer();degeler();signaler(e);return false}
 }
@@ -53618,6 +53633,13 @@ voir(document.body);
 })();
 </script>
 
+<style id="lg-sachet-net">
+/* au repos, le sachet est d'un seul tenant : pas de couture entre le haut et le corps */
+html body #packDialog .psh .psh-pack:not(.is-torn)>.psh-body{top:0}
+html body #packDialog .psh .psh-pack:not(.is-torn)>.psh-body>.psh-in{top:0}
+html body #packDialog .psh .psh-pack:not(.is-torn)>.psh-capR{visibility:hidden}
+html body #packDialog .psh .psh-float{will-change:transform}
+</style>
 </body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
 <style id="legend-ichigo-store">#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f18a0,#100f1855),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Store.webp") center/cover no-repeat!important;}#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-snow{display:none!important}</style><script>(()=>{function sync(){const sel=globalThis.legendEventSelection;const active=!!sel&&/ichigo.*blood.*chain/i.test(sel.name);document.querySelectorAll('#viewRoot .nl').forEach(el=>{if(el.hasAttribute('data-legend-ichigo')!==active)el.toggleAttribute('data-legend-ichigo',active);});}new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();</script><style id="legend-ichigo-full-assets">html body #viewRoot .nl[data-legend-ichigo][data-view="lobby"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Menu.png") center/cover no-repeat!important;}
@@ -54187,7 +54209,7 @@ const alias={haikyu:'haikyuu',boruto:'naruto',lattaquedestitans:'attackontitan',
 // Import both original track collections, including unassigned original links; route only by matching series.
 const index=new Map();for(const library of [config.anime,...Object.values(config.hosted)])for(const [name,tracks] of Object.entries(library)){const key=norm(name);const old=index.get(key)||[];index.set(key,[...new Map([...old,...tracks].filter(x=>x?.url).map(x=>[x.url,x])).values()]);}
 const tracks=c=>index.get(norm(c?.series))||index.get(alias[norm(c?.series)])||[];
-const eligible=c=>c?.rarity==='Légendaire'||c?.rarity==='Secret'||c?.rarity==='Nova';
+const eligible=c=>c?.rarity==='Secret'||c?.rarity==='Nova'||(c?.rarity==='Légendaire'&&!!c.legendEvent);
 const palettes={Légendaire:['SSR','伝','#f8cd57','4'],Secret:['LR','秘','#ff435a','6'],Nova:['NV','新','#2fe37a','6'],Event:['EV','祭','#a855f7','6']};
 const pack=document.getElementById('packDialog');if(!pack||typeof interactWithPull!=='function')return;
 const eclipse=document.createElement('dialog');eclipse.className='legend-eclipse';eclipse.id='legendMusicReveal';eclipse.setAttribute('aria-labelledby','legend-eclipse-title');
