@@ -54475,7 +54475,9 @@ function construire(etat,moi){
  const events=listings.slice(0,8).map(l=>({id:l.id,kind:'listed',listing_kind:'sale',card:l.card,actor_name:l.seller_name,price:l.price,created_at:l.created_at}));
  return {accountId:moi,catalog:cat,catalogVersion:'legend-'+version,listings,mine,offers,events,sales:marketUI.data?.sales||[],preview:false,balance:Math.floor(Number(etat.balance_cents||0)/100)};
 }
-const afficher=()=>{if(view==='market')renderMarket();};
+let vu='';
+const signature=()=>{const d=marketUI.data;return JSON.stringify([marketUI.error,d&&[d.balance,d.listings.map(l=>[l.id,l.status,l.price]),d.mine.map(l=>[l.id,l.status]),d.offers.map(o=>[o.id,o.status]),d.sales.length]])};
+const afficher=()=>{if(view!=='market')return;const s=signature();if(s===vu&&document.querySelector('.market-page .mkx-tabs,.market-page [data-market-tab]'))return;vu=s;renderMarket();};
 L.load=async function(){
  if(marketUI.loading)return;marketUI.loading=true;marketUI.error='';
  try{await limite((async()=>{const sb=await db(),{data:s}=await sb.auth.getSession();
@@ -54520,9 +54522,15 @@ L.act=async function(payload,reprise){
  }
 };
 /* Le serveur compte en pièces (solde en ligne), pas en ki de ce fichier. */
-const remplacer=t=>t.replace(/\bki\b/g,'pièces').replace(/\bKI\b/g,'PIÈCES').replace(/Commission 5 %/g,'Taxe 8 % (+ dépôt 3 %)');
+const remplacer=t=>t.replace('Fixe ton prix ou propose un échange','Ajoute jusqu’à 5 cartes à ton lot').replace('Fixe ton prix','Compose ton échange').replace(/\bki\b/g,'pièces').replace(/\bKI\b/g,'PIÈCES').replace(/Commission 5 %/g,'Taxe 8 % (+ dépôt 3 %)');
 function libelles(racine){const w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,v=remplacer(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}
-new MutationObserver(()=>{for(const r of document.querySelectorAll('.market-page,#marketDialog'))libelles(r);}).observe(document.body,{childList:true,subtree:true});
+/* Seul ce qui vient d'être ajouté est relu (et non toute la page à chaque animation). */
+const ZONE='.market-page,#marketDialog';
+function enEchange(){const k=document.getElementById('marketSellKind');if(k&&k.value!=='trade')document.querySelector('[data-market-kind="trade"]')?.click();}
+new MutationObserver(ms=>{let marche=false;for(const m of ms)for(const n of m.addedNodes){const el=n.nodeType===1?n:n.parentElement;if(!el)continue;
+  if(el.closest(ZONE)){marche=true;if(n.nodeType===3){const v=remplacer(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}else libelles(n);}
+  else if(n.nodeType===1)for(const r of n.querySelectorAll(ZONE)){marche=true;libelles(r);}}
+ if(marche)enEchange();}).observe(document.body,{childList:true,subtree:true});
 /* Onglet Cours : l'historique des ventes d'une carte est demandé quand on la choisit. */
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-market-quote]');if(!b||view!=='market'||!marketUI.data)return;const c=marketUI.data.catalog.find(x=>x.key===b.dataset.marketQuote);if(!c)return;
  rpc('history',{card_id:c.catalogKey}).then(h=>{if(!marketUI.data)return;const autres=marketUI.data.sales.filter(s=>s.card_key!==c.key);marketUI.data.sales=[...autres,...(h.sales||[]).map(s=>({card_key:c.key,price:Number(s.price),created_at:s.created_at}))];if((h.sales||[]).length)afficher();}).catch(()=>{});},true);
@@ -54625,7 +54633,7 @@ const troc=(()=>{
  return{etat,ajouter,concerne,agir,refus,releve};
 })();
 window.legendTroc=troc;
-document.head.insertAdjacentHTML('beforeend','<style id="legend-troc-css">html body #viewRoot#viewRoot .mkx-offer-act button[data-market-decline]{display:flex!important;justify-content:center;align-items:center;visibility:visible!important}</style>');
+document.head.insertAdjacentHTML('beforeend','<style id="legend-troc-css">html body #viewRoot#viewRoot .mkx-offer-act button[data-market-decline]{display:flex!important;justify-content:center;align-items:center;visibility:visible!important}html body #viewRoot#viewRoot#viewRoot .mkx-seg:has([data-market-kind]),html body #viewRoot#viewRoot#viewRoot .mkx-own-ref{display:none!important}</style>');
 if(typeof view!=='undefined'&&view==='market')renderView();
 })();
 </script>
