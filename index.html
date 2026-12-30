@@ -59443,7 +59443,7 @@ new MutationObserver(suivre).observe(d,{attributes:true,attributeFilter:['class'
 </script>
 <script id="lg-quiz">
 /* Onglet Quiz : les jeux de Light (Tier list, Tempo, Blind test, Tournoi), habillés comme une page de Legend.
-   Ils sont chargés à l'ouverture seulement ; Light seul n'est pas modifié, l'habillage est appliqué ici. */
+   Ils restent ouverts quand on change d'onglet (préparés d'avance sur ordinateur) ; Light seul n'est pas modifié, l'habillage est appliqué ici. */
 (()=>{
 const SITE=(location.protocol.startsWith('http')?location.origin:'https://xefs.github.io')+'/Light-2/';
 const P='html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) ';
@@ -59451,9 +59451,9 @@ const css=document.createElement('style');
 css.textContent=P+'#lgQuiz{position:fixed;left:0;right:0;bottom:0;z-index:999990;margin:0;padding:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}'
 +P+'#lgQuiz iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal;opacity:0;transition:opacity .25s}'
 +P+'#lgQuiz.pret iframe{opacity:1}'
-+P+'#lgQuiz.pret>i,'+P+'#lgQuiz.pret>p{display:none}'
++P+'#lgQuiz.cache{visibility:hidden!important;pointer-events:none!important;z-index:-1!important}'
++P+'#lgQuiz.pret>i{display:none}'
 +P+'#lgQuiz>i{width:46px;height:46px;border-radius:50%;border:4px solid #ffffff1f;border-top-color:#ffc83d;animation:lgqz-tourne .8s linear infinite}'
-+P+'#lgQuiz p{color:#c9c1d8;font:700 14px/1.6 system-ui,sans-serif;text-align:center;margin:0;padding:0 24px}'
 +'@keyframes lgqz-tourne{to{transform:rotate(360deg)}}'
 +P+'body.lg-quiz-on{overflow:hidden!important}'
 +P+'body.lg-quiz-on #main,'+P+'body.lg-quiz-on #lgGuide,'+P+'body.lg-quiz-on .lg-guide-pastille{visibility:hidden!important}'
@@ -59470,13 +59470,9 @@ const HABIT=[
  /* la page du dessous ne doit pas transparaître sous un jeu ouvert */
  Q+'body:has(>dialog:is(#da-menu,#pep,#bt,#tn)[open]:not(.seul))>:not(dialog){visibility:hidden!important}',
  Q+'.fond-cartes,'+Q+'.fond-carte,'+Q+'#tl-lumieres{display:none!important}',
- /* accueil : le titre « Quiz » remplace le logo Light */
- Q+'#da-menu>.da-top,'+Q+'#da-menu>.da-moi,'+Q+'#da-menu>p{display:none!important}',
+ /* accueil : les quatre jeux, sans bandeau au-dessus */
+ Q+'#da-menu>.da-top,'+Q+'#da-menu>.da-moi,'+Q+'#da-menu>p,'+Q+'#da-menu>h1{display:none!important}',
  Q+'#da-menu{justify-content:safe center!important;padding:24px 4vw!important}',
- Q+'#da-menu>h1{box-sizing:border-box;width:min(1216px,100%);margin:0 0 22px!important;padding:22px 30px!important;text-align:left!important;border:2px solid transparent;border-radius:26px;background:linear-gradient(#14121a,#14121a) padding-box,linear-gradient(110deg,#ffc83d,#ff4d8d,#a77bff,#4bd8ff) border-box;font-size:0!important}',
- Q+'#da-menu>h1>*{display:none!important}',
- Q+'#da-menu>h1::before{content:"QUIZ";display:block;font:400 clamp(30px,4.4vw,52px)/1.1 "Dela Gothic One",sans-serif;background:linear-gradient(100deg,#ffe27a,#ff8a3d,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}',
- Q+'#da-menu>h1::after{content:"Tier list, musiques, blind test et tournois.";display:block;margin-top:6px;font:700 13px/1.5 "Zen Kaku Gothic New",sans-serif;color:#cfc9da;-webkit-text-fill-color:#cfc9da;letter-spacing:0;text-transform:none}',
  Q+'#da-menu .choix-menu{width:min(1216px,100%)!important;gap:20px!important}',
  /* dans les jeux : le logo Light devient un retour au Quiz */
  Q+'.da-top .da-marque,'+Q+'#pep div.top .grp button.marque{height:auto!important;min-width:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}',
@@ -59485,18 +59481,21 @@ const HABIT=[
  Q+'.da-top .da-marque b::before,'+Q+'.da-top .da-marque b::after{content:none!important}',
  Q+'.da-top .da-marque b::after,'+Q+'#pep div.top .grp button.marque::after{content:"‹ Quiz"!important;display:inline-block!important;position:static!important;clip-path:none!important;transform:none!important;width:auto!important;height:auto!important;padding:13px 20px;border-radius:14px;background:#1b1922e6;border:1px solid #ffffff2e;color:#fff;-webkit-text-fill-color:#fff;font:400 13px/1 "Dela Gothic One",sans-serif;text-shadow:none;cursor:pointer}',
  '*{scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}',
- /* le bouton du profil (renard) devient « Réglages » : l'avatar est déjà dans la barre de Legend */
- Q+'.da-moi,'+Q+'#pep button.moi-chip,'+Q+'dialog .da-moi{height:auto!important;width:max-content!important;min-width:0!important;max-width:none!important;aspect-ratio:auto!important;white-space:nowrap!important;display:inline-flex!important;padding:13px 18px!important;border-radius:14px!important;background:#1b1922e6!important;border:1px solid #ffffff2e!important;box-shadow:none!important;font:400 13px/1 "Dela Gothic One",sans-serif!important;color:#fff!important}',
- Q+'.da-moi>*,'+Q+'#pep button.moi-chip>*{display:none!important}',
- Q+'.da-moi::after,'+Q+'#pep button.moi-chip::after{content:"⚙ Réglages"}'
+ /* plus de compte propre aux jeux : ni bouton de profil ou de réglages, ni « entre amis », ni publication : le compte Legend sert partout */
+ Q+'.da-moi,'+Q+'#pep .moi-chip,'+Q+'#pep .panneau,'+Q+'#pep [data-a="multi"],'+Q+'#pep [data-a="classement"],'+Q+'#tn [data-a="publier"],'+Q+'#tn form[data-f="com"],'+Q+'#tn .actions+p.petit,'+Q+'#bt #bt-nom,'+Q+'#bt h3:has(+#bt-nom),'+Q+'#bt .bloc:has(>#bt-nom:only-of-type):not(:has(#bt-code)){display:none!important}',
+ Q+'#pep .raccourcis{grid-template-columns:repeat(2,minmax(0,1fr))!important}',
+ Q+'#pep .raccourcis>.animes-b{grid-column:1/-1!important}'
 ].join('\n');
 
 const bouton=document.createElement('button');bouton.type='button';bouton.className='lg-quiz-onglet';bouton.textContent='Quiz';bouton.style.order='7';
 const poser=()=>{const nav=document.getElementById('legendTopNav');if(nav&&!bouton.isConnected)nav.append(bouton)};
-let page=null,cadre=null,veille=0;
+let page=null,cadre=null,veille=0,empreinte='';
+const ouvert=()=>!!page&&!page.classList.contains('cache');
+const signature=()=>{const m=moi();return m.nom+'|'+m.avatar}
 const sonActif=()=>{try{return state.sound!==false}catch{return true}};
 function moi(){
- try{const p=infinityPlayerProfile({});const nom=String(p.name||'').trim();return {nom:nom&&nom!=='Collectionneur'?nom.slice(0,16):'',avatar:p.avatar||''}}catch{return {nom:'',avatar:''}}
+ const image=document.querySelector('header.topbar .tn-avatar img')?.src||'';
+ try{const p=infinityPlayerProfile({});const nom=String(p.name||'').trim();return {nom:nom&&nom!=='Collectionneur'?nom.slice(0,16):'',avatar:p.avatar||image}}catch{return {nom:'',avatar:image}}
 }
 const enDonnees=src=>new Promise(ok=>{
  if(!src)return ok('');if(/^data:image\/(jpeg|png|webp);base64,/.test(src))return ok(src);
@@ -59505,21 +59504,25 @@ const enDonnees=src=>new Promise(ok=>{
 /* le pseudo et l'avatar Legend servent aussi dans les jeux (les deux sites partagent la même adresse) */
 async function partagerProfil(){
  if(location.origin!==new URL(SITE).origin)return;
- const {nom,avatar}=moi();if(!nom&&!avatar)return;
+ const {nom,avatar}=moi();
  const photo=await enDonnees(avatar);
  /* Legend range ses propres clés sous un préfixe : on passe par un cadre vide pour écrire là où les jeux lisent */
  const vide=document.createElement('iframe');vide.hidden=true;document.body.append(vide);
  try{
   const brut=vide.contentWindow.localStorage;
   const s=JSON.parse(brut.getItem('pepite2')||'{}');
-  if(!s.lie){s.profil=Object.assign({nom:'Joueur',avatar:'🦊',photo:'',banniere:'',bio:'',anime:''},s.profil);if(nom)s.profil.nom=nom;if(photo)s.profil.photo=photo;brut.setItem('pepite2',JSON.stringify(s))}
-  if(nom){const b=JSON.parse(brut.getItem('light-bt')||'{}');b.nom=nom;brut.setItem('light-bt',JSON.stringify(b))}
+  /* jamais de compte Light : son profil est remplacé par celui de Legend */
+  s.lie=false;delete s.salon;s.profil={nom:nom||'Joueur',avatar:'🦊',photo,banniere:'',bio:'',anime:''};brut.setItem('pepite2',JSON.stringify(s));
+  const b=JSON.parse(brut.getItem('light-bt')||'{}');b.nom=nom||'Joueur';brut.setItem('light-bt',JSON.stringify(b))
  }catch{}finally{vide.remove()}
 }
 function habiller(){
  let w,d;try{w=cadre.contentWindow;d=cadre.contentDocument;if(!d?.head||w.location.href==='about:blank')return false}catch{return 'ferme'}
  if(!d.getElementById('lg-habit')){const s=d.createElement('style');s.id='lg-habit';s.textContent=HABIT;d.documentElement.append(s)}
- if(!w.__lgSon){w.__lgSon=1;const jouer=w.HTMLMediaElement.prototype.play;w.HTMLMediaElement.prototype.play=function(){if(!sonActif())this.muted=true;return jouer.apply(this,arguments)}}
+ /* son : coupé si Legend est coupé, et rien ne joue tant que le Quiz est caché */
+ if(!w.__lgSon){const medias=w.__lgSon=new Set(),jouer=w.HTMLMediaElement.prototype.play;w.HTMLMediaElement.prototype.play=function(){medias.add(this);if(!ouvert())return w.Promise.resolve();
+  if(!sonActif()){this.muted=true;this.__lgMuet=1}else if(this.__lgMuet){this.muted=false;this.__lgMuet=0}return jouer.apply(this,arguments)}}
+ if(!d.__lgTexte&&d.body){d.__lgTexte=1;new w.MutationObserver(()=>{for(const m of d.querySelectorAll('#bt p.msg'))if(m.textContent.startsWith('Pas besoin de compte'))m.textContent='Tu joues avec ton profil Legend : entre juste le code.'}).observe(d.body,{childList:true,subtree:true})}
  const menu=d.getElementById('da-menu');
  if(menu&&!menu.__lg){menu.__lg=1;menu.addEventListener('cancel',e=>e.preventDefault())}
  return !!(menu&&d.querySelector('.da-top'));
@@ -59532,12 +59535,9 @@ function place(){
  const barre=document.getElementById('lg-barre')?.getBoundingClientRect();
  page.style.top=Math.max(0,Math.round(haut)+4)+'px';page.style.bottom=(barre&&barre.height?Math.round(innerHeight-barre.top):0)+'px';
 }
-function ouvrir(){
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- if(page){accueil();return}
- const cette=page=document.createElement('section');page.id='lgQuiz';page.setAttribute('aria-label','Quiz');
- page.innerHTML='<i></i><p>Chargement du Quiz…<br>La première fois peut être longue.</p>';
- document.body.append(page);document.body.classList.add('lg-quiz-on');bouton.setAttribute('aria-current','page');place();
+function creer(){
+ const cette=page=document.createElement('section');page.id='lgQuiz';page.className='cache';page.setAttribute('aria-label','Quiz');
+ page.innerHTML='<i></i>';document.body.append(page);place();empreinte=signature();
  partagerProfil().finally(()=>{
   if(page!==cette)return;
   cadre=document.createElement('iframe');cadre.title='Quiz';cadre.allow='autoplay; fullscreen; clipboard-write; encrypted-media';cadre.allowFullscreen=true;cadre.src=SITE;page.append(cadre);
@@ -59545,21 +59545,48 @@ function ouvrir(){
   veille=setInterval(()=>{const r=habiller();if(r===true||r==='ferme'&&Date.now()-debut>1500||Date.now()-debut>90000){cette.classList.add('pret');if(r!==false&&Date.now()-debut>400){clearInterval(veille);veille=0;setTimeout(()=>page===cette&&habiller(),1500)}}},100);
  });
 }
-function fermer(){if(!page)return;clearInterval(veille);veille=0;page.remove();page=cadre=null;document.body.classList.remove('lg-quiz-on');bouton.removeAttribute('aria-current')}
+function jeter(){clearInterval(veille);veille=0;page?.remove();page=cadre=null}
+function ouvrir(){
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(ouvert()){accueil();return}
+ /* le pseudo a changé depuis la préparation : on repart avec le bon */
+ if(page&&empreinte!==signature())jeter();
+ if(!page)creer();
+ page.classList.remove('cache');document.body.classList.add('lg-quiz-on');bouton.setAttribute('aria-current','page');place();
+}
+/* on quitte l'onglet : les jeux sont rangés, pas détruits, pour rouvrir instantanément */
+function fermer(){
+ if(!ouvert())return;
+ page.classList.add('cache');document.body.classList.remove('lg-quiz-on');bouton.removeAttribute('aria-current');
+ accueil();try{cadre.contentWindow.__lgSon?.forEach(m=>m.pause())}catch{}
+}
+/* ordinateur : les jeux se préparent en arrière-plan quelques secondes après l'arrivée sur le site.
+   Pas sur téléphone ni en économie de données : le fichier est lourd. */
+const prevoir=matchMedia('(pointer:fine)').matches&&innerWidth>900&&!navigator.connection?.saveData;
+function prechauffer(){
+ if(page||!prevoir)return;
+ if(document.hidden||document.querySelector('dialog[open]'))return void setTimeout(prechauffer,3000);
+ creer();
+}
+const lancer=()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(prechauffer),6000);
+document.readyState==='complete'?lancer():addEventListener('load',lancer);
+/* le compte se charge parfois après la préparation : on la refait en silence */
+setInterval(()=>{if(page&&!ouvert()&&!veille&&empreinte!==signature()){jeter();creer()}},5000);
 bouton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();ouvrir()});
 /* n'importe quel autre bouton de navigation referme le Quiz */
 document.addEventListener('click',e=>{
- if(!page)return;const t=e.target.closest?.('button,a,[role=button]');
+ if(!ouvert())return;const t=e.target.closest?.('button,a,[role=button]');
  if(!t||t===bouton||page.contains(t)||t.matches('#lg-barre [data-v=""]'))return;
  if(t.closest('header.topbar,#legendTopNav,#lg-barre,#lg-volet')&&!/Quiz$/.test(t.textContent.trim()))fermer();
 },true);
-addEventListener('keydown',e=>{if(page&&e.key==='Escape'){e.preventDefault();accueil()}},true);
+addEventListener('keydown',e=>{if(ouvert()&&e.key==='Escape'){e.preventDefault();accueil()}},true);
 addEventListener('hashchange',fermer);addEventListener('resize',place);
 new MutationObserver(poser).observe(document.querySelector('header.topbar')||document.body,{childList:true,subtree:true});
 poser();setInterval(()=>{poser();place()},700);
 window.legendQuiz={ouvrir,fermer};
 })();
 </script>
+<style id="lg-accueil-epure">html body .gx-lobby .gx-clock,html body .gx-lobby .gx-nameplate{display:none!important}</style>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
    Retirer ce bloc (et « return null » dans les rôles) remet tout. */
