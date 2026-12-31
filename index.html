@@ -60234,6 +60234,8 @@ style.textContent='@keyframes lgBalance{0%,100%{transform:perspective(900px) rot
 +R+'{position:absolute;z-index:23;margin:0;padding:0;perspective:1600px;pointer-events:none;user-select:none}'
 +R+'>.sachet{position:absolute;left:50%;top:calc(50%);width:var(--w);height:var(--h);margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;pointer-events:auto;touch-action:pan-y;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--w)),calc(var(--y)*var(--h))) rotateY(var(--ry)) scale(var(--s));filter:brightness(var(--b)) blur(var(--f));z-index:var(--z);opacity:var(--o);transition:none;outline:0}'
 +R+'>.sachet.devant{cursor:default}'
++R+'>.sachet{will-change:transform,opacity}'
++R+'.tourne>.sachet{filter:brightness(var(--b))}'
 +R+'>.sachet>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55))}'
 +R+'>.sachet>iframe{position:absolute;left:50%;top:50%;width:calc(var(--w)*2.1);height:calc(var(--h)*1.3);max-width:none;transform:translate(-50%,-50%);border:0;background:transparent;color-scheme:dark;pointer-events:none;opacity:0;display:none}'
 +R+'>.sachet.devant>iframe{display:block}'
@@ -60315,7 +60317,7 @@ function batir(){
 function disposer(){
  el.querySelectorAll('.sachet').forEach((b,i)=>{
   const a=(i-rot)*2*Math.PI/N,d=(1-Math.cos(a))/2,c=Math.sin(a);
-  const v={x:(c*.53).toFixed(4),y:(-.22*d).toFixed(4),ry:(-34*c).toFixed(2)+'deg',s:(1-.34*d).toFixed(4),b:Math.max(.3,1-.95*d).toFixed(3),f:(2.2*d).toFixed(2)+'px',z:String(2+Math.round((1-d)*6)),o:Math.max(0,Math.min(1,(1-d)*2.6-.15)).toFixed(3)};
+  const v={x:(c*.53).toFixed(4),y:'0',ry:(-34*c).toFixed(2)+'deg',s:(1-.48*d).toFixed(4),b:Math.max(.3,1-.95*d).toFixed(3),f:(2.2*d).toFixed(2)+'px',z:String(2+Math.round((1-d)*6)),o:Math.max(0,Math.min(1,(1-d)*2.6-.15)).toFixed(3)};
   for(const k in v)b.style.setProperty('--'+k,v[k]);
   b.style.pointerEvents=v.o>0?'':'none';b.tabIndex=v.o>0?0:-1;
  });
@@ -60324,10 +60326,10 @@ function disposer(){
 function rouler(t){
  const dt=Math.min(50,tic?t-tic:16);tic=t;
  let ecart=(((cour-rot)%N)+N)%N;if(ecart>N/2)ecart-=N;
- if(Math.abs(ecart)<.004){rot=cour;roule=0;tic=0;disposer();return}
- rot+=ecart*(1-Math.exp(-dt/150));disposer();roule=requestAnimationFrame(rouler);
+ if(Math.abs(ecart)<.006){rot=cour;roule=0;tic=0;el.classList.remove('tourne');disposer();return}
+ rot+=ecart*(1-Math.exp(-dt/105));disposer();roule=requestAnimationFrame(rouler);
 }
-const lancer=()=>{if(!roule)roule=requestAnimationFrame(rouler)};
+const lancer=()=>{if(!roule){el.classList.add('tourne');roule=requestAnimationFrame(rouler)}};
 function dessiner(){
  el.querySelectorAll('.sachet').forEach((b,i)=>{const devant=decalage(i)===0,lot=CHOIX[i][0],img=b.querySelector(':scope>img');
   if(images[lot]&&img.getAttribute('src')!==images[lot])img.src=images[lot];
@@ -60349,8 +60351,9 @@ function tourner(sens){
  if(!ouvert)return;
  cour=(cour+sens+N)%N;voulu=CHOIX[cour][0];dernier=Date.now();lancer();dessiner();
  /* on attend que la rotation soit finie (et les clics enchaînés) avant de changer la page */
- clearTimeout(attente);attente=setTimeout(appliquer,450);
+ clearTimeout(attente);attente=setTimeout(quandPose,250);
 }
+function quandPose(){attente=setTimeout(roule?quandPose:appliquer,roule?60:90)}
 function mesurer(scene){
  const ev=!!scene.closest('.nl');
  const s=scene.getBoundingClientRect(),centre=s.left+s.width/2;
