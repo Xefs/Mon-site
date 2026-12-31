@@ -43117,11 +43117,11 @@ function placer(z,s){
  z.style.zoom='1';
  if(grand){
   const titre=[...document.querySelectorAll('#viewRoot .nl p,#viewRoot .nl span,#viewRoot .nl small')].find(e=>/avec tes cristaux/i.test(e.textContent)&&!e.children.length);
-  const haut=Math.round(Math.max(120,(titre?titre.getBoundingClientRect().bottom:220)+14)),dispo=innerHeight-haut-10,carte=Math.max(70,Math.min(132,Math.floor((dispo-104)/3))),haute=carte*3+104;
+  const cale=innerWidth>=1200,haut=cale?188:Math.round(Math.max(120,(titre?titre.getBoundingClientRect().bottom:220)+14)),dispo=cale?Math.min(436,innerHeight-haut-10):innerHeight-haut-10,carte=Math.max(70,Math.min(132,Math.floor((dispo-(cale?128:104))/3))),haute=cale?dispo:carte*3+104;
   const bord=Math.max(14,Math.round(document.getElementById('viewRoot')?.getBoundingClientRect().left||14));
   const v={position:'fixed',left:bord+'px',top:(haut+Math.max(0,Math.round((dispo-haute)/2)))+'px',width:'300px',height:haute+'px',translate:'none',transform:'none',margin:'0','z-index':'5',animation:'none',display:'block'};
   for(const [k,x] of Object.entries(v))z.style.setProperty(k,x,'important');
-  const dec=z.getBoundingClientRect().left;z.style.setProperty('width',Math.max(220,Math.min(290,Math.round(gauche-dec-24)))+'px','important');
+  const dec=z.getBoundingClientRect().left;z.style.setProperty('width',(cale?292:Math.max(220,Math.min(290,Math.round(gauche-dec-24))))+'px','important');
   s.style.setProperty('--lg-h',carte+'px');
  }else{for(const k of GRAND)z.style.removeProperty(k);z.style.setProperty('display','block','important');z.style.setProperty('width','100%','important');z.style.setProperty('min-width','0','important');s.style.setProperty('--lg-h','112px');}
 }
@@ -59760,6 +59760,16 @@ html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):no
 @media (min-width:900px) and (max-height:790px){html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) .nlsb-stage{zoom:.74}}
 @media (min-width:900px) and (max-height:710px){html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) .nlsb-stage{zoom:.68}}
 </style>
+<style id="lg-event-colonnes">/* Événement : mêmes colonnes, aux mêmes places, que l’onglet Booster */
+@media (min-width:1200px){
+html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t) .nlsb-odds{position:fixed!important;left:calc(50% + 309px)!important;right:auto!important;top:169px!important;width:292px!important;max-width:292px!important;margin:0!important;translate:none!important;transform:none!important}
+html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t) .nl-wallet{left:calc(50% + 309px)!important;right:auto!important;width:292px!important;justify-content:flex-end!important;margin:0!important;translate:none!important;transform:none!important}
+html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t) html body #viewRoot#viewRoot .nl:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t) .nlsb-chase>.lg-defile{height:100%!important}
+}
+</style>
+<script id="lg-logo-repere">/* Le bouton retour des modes se range juste sous le logo Legend de la barre */
+(()=>{const poser=()=>{const l=document.querySelector('header.topbar .legend-wordmark')||document.querySelector('.legend-wordmark');if(!l)return;const r=l.getBoundingClientRect(),b=l.closest('nav')?.getBoundingClientRect()||r;if(!r.width)return;const h=document.documentElement.style,x=Math.round(r.left)+'px',y=Math.round(Math.max(b.bottom,r.bottom+14)+10)+'px';if(h.getPropertyValue('--lg-logo-x')!==x)h.setProperty('--lg-logo-x',x);if(h.getPropertyValue('--lg-logo-y')!==y)h.setProperty('--lg-logo-y',y)};addEventListener('resize',poser);setInterval(poser,500);poser()})();</script>
+<style id="lg-retour-logo">@media (min-width:900px){html body button.nly-back:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p):not(#_q):not(#_r):not(#_s):not(#_t){left:var(--lg-logo-x,38px)!important;top:var(--lg-logo-y,82px)!important}}</style>
 <style id="lg-anti-clignote">
 /* la barre de défilement garde toujours sa place : les onglets ne glissent plus de gauche à droite */
 html:not(.lr-sans-barre){scrollbar-gutter:stable!important}
