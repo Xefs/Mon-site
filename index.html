@@ -60267,6 +60267,110 @@ function peindre(){
 setInterval(peindre,60);
 })();
 </script>
+<script id="lg-evo-aizen">
+(()=>{
+/* Contour « Ascension », repris des anciennes cartes évoluées (retiré avec les contours animés), à l'essai sur la carte Nova d'Aizen.
+   ids : carte -> couleurs relevées sur son illustration (principale, accent). */
+const AMB={
+ 920005:{a:[.55,.25,1],b:[.93,.86,1]}    /* Aizen Nova : violet et lilas */
+};
+const L=400,H=520,cadres=new Set();let boucle=0,dernier=0,tourniquet=0,gl,src,U={};
+const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const fs=`precision highp float;uniform float t,E;uniform vec3 ca,cb;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v*1.06;}
+void main(){
+vec2 s=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E);
+vec2 p=(s-vec2(200.,260.))*.75+vec2(150.,190.),v=p-vec2(150.,190.);
+vec2 q0=abs(v)-vec2(75.,111.)+10.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-10.,o=max(d,0.);
+if(d<-20.){gl_FragColor=vec4(0.);return;}
+vec2 w=vec2(fb(vec2(p.x*.03,p.y*.012+t*.7)),fb(vec2(p.x*.05+7.,p.y*.02+t*1.1)));
+float x=abs(v.x)+(w.x-.5)*36.;
+float f1=pow(1.-abs(2.*fb(vec2(x*.075,p.y*.01+t*.9)+w*1.3)-1.),10.);
+float f2=pow(1.-abs(2.*fb(vec2(x*.14+4.,p.y*.015+t*1.5)+w)-1.),14.);
+float pres=exp(-o/22.);
+float conv=smoothstep(130.,60.,p.y)*exp(-abs(v.x)/50.);
+float I=(f1*.85+f2*.45)*pres*(.55+.5*smoothstep(380.,100.,p.y))+exp(-o/12.)*.4+conv*(f1+.3)*.45;
+float or_=smoothstep(.5,.72,fb(vec2(x*.05+11.,p.y*.012+t*.6)));
+vec3 teinte=mix(ca,cb,or_*smoothstep(.22,.75,I));
+vec3 lum=teinte*I+vec3(.92,.96,1.)*pow(I,3.)*.3;
+float eclat=exp(-length((p-vec2(150.,77.))*vec2(1.,2.3))/19.);
+lum+=mix(ca,vec3(1.),.7)*eclat*(.6+.18*sin(t*2.4));
+float u=fract(t*.24),y=320.-u*270.;
+lum+=mix(ca,vec3(1.),.45)*exp(-abs(p.y-y+(w.y-.5)*14.)/3.)*exp(-o/28.)*(1.-u)*.75;
+vec2 g=vec2(p.x/11.,(p.y+t*52.)/34.);float e=h(floor(g));
+lum+=mix(cb,vec3(1.),.4)*step(.93,e)*smoothstep(.3,0.,length((fract(g)-.5)*vec2(1.,.55)))*exp(-o/40.);
+vec3 c=1.-exp(-lum*1.2);
+/* le bord de la carte se dissout dans la lumière */
+float ligne=d+(fb(p*.09+vec2(0.,t*1.2))-.5)*7.;
+c=max(c,mix(ca,vec3(1.),.35)*exp(-abs(ligne+1.)/3.4)*.95);
+c*=smoothstep(-13.,-2.,d);
+float bords=smoothstep(0.,34.,s.x)*smoothstep(400.,366.,s.x)*smoothstep(0.,34.,s.y)*smoothstep(520.,486.,s.y);
+c*=bords;
+gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
+function init(){
+ if(gl!==undefined)return gl;
+ src=document.createElement('canvas');src.width=480;src.height=624;
+ gl=src.getContext('webgl',{premultipliedAlpha:true});
+ if(!gl)return gl=null;
+ const P=gl.createProgram();
+ for(const[type,code]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('evo',gl.getShaderInfoLog(o));return gl=null}gl.attachShader(P,o)}
+ gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['t','E','ca','cb'])U[n]=gl.getUniformLocation(P,n);
+ return gl;
+}
+const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r.width:0};
+function peindre(o,E,ms){
+ const w=Math.round(L*E),ht=Math.round(H*E),A=AMB[o.id];
+ gl.viewport(0,0,w,ht);gl.uniform1f(U.E,E);gl.uniform1f(U.t,ms/1000%600);gl.uniform3fv(U.ca,A.a);gl.uniform3fv(U.cb,A.b);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
+ o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
+}
+function tour(ms){
+ boucle=0;
+ for(const o of cadres)if(!o.c.isConnected)cadres.delete(o);
+ if(!cadres.size)return;
+ if(ms-dernier>32&&!document.hidden){
+  dernier=ms;
+  /* les grandes cartes à chaque image, les petites à tour de rôle */
+  const grands=[],petits=[];
+  for(const o of cadres){const l=visible(o.carte);if(l)(l>240?grands:petits).push(o)}
+  for(const o of grands)peindre(o,1.2,ms);
+  const n=Math.min(petits.length,grands.length?2:5);
+  for(let i=0;i<n;i++)peindre(petits[(tourniquet+i)%petits.length],.6,ms);
+  tourniquet+=n;
+ }
+ boucle=requestAnimationFrame(tour);
+}
+let par=null,taille=-1;
+function carteDe(img){
+ if(typeof cards==='undefined')return null;
+ if(!par||taille!==cards.length){taille=cards.length;par=new Map(cards.filter(c=>AMB[c.id]).map(c=>[c.image,c.id]))}
+ return par.get(img.getAttribute('src'));
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte||window.legendApercu?.(carte)||carte.querySelector(':scope>canvas.lg-evo'))return;
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]');const id=img&&carteDe(img);
+ if(!id||!init())return;
+ carte.querySelector(':scope>canvas.lg-petale')?.remove();
+ /* la classe lg-halo reprend les réglages de cadre des auras événement */
+ const c=document.createElement('canvas');c.className='lg-halo lg-evo';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
+ cadres.add({c,x:c.getContext('2d'),carte,id});
+ if(!boucle)boucle=requestAnimationFrame(tour);
+}
+const SEL='.tcg-card-border';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+scan(document.documentElement);
+/* l'image d'une carte arrive parfois après son cadre */
+setInterval(()=>scan(document.documentElement),1000);
+window.LgEvoAizen={etat:()=>({ok:!!gl,cadres:cadres.size})};
+})();
+</script>
 <style id="lg-toast-da">
 /* notification de gain : panneau sombre, accent bleu, comme les compteurs du site */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #toast.toast{box-sizing:border-box!important;min-height:58px!important;height:auto!important;padding:11px 22px 11px 12px!important;gap:12px!important;align-items:center!important;overflow:hidden!important;border:1px solid #ffffff1f!important;border-radius:16px!important;background:linear-gradient(135deg,#3b8bff30,#121117f5 55%)!important;box-shadow:0 14px 34px #0009!important;color:#fff!important;font:800 15px/1.35 "Zen Kaku Gothic New",Outfit,system-ui,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;clip-path:none!important}
