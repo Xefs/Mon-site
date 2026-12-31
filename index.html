@@ -779,6 +779,31 @@ function vitesse(t,sortie,dt){
  }
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 }
+/* ── la nébuleuse : des nuages de couleur qui tournent lentement, et des étoiles qui scintillent ── */
+const nuages=[],etoiles=[];
+/* un nuage = des dizaines de voiles ronds et flous entassés au hasard : une forme irrégulière, dessinée une seule fois */
+function nuage(r,v,b){const c=toile(512,512),x=c.getContext('2d');
+ for(let i=0;i<70;i++){const a=hasard(0,6.28),d=Math.pow(Math.random(),.7)*170,px=256+Math.cos(a)*d*1.15,py=256+Math.sin(a)*d*.8,t=hasard(22,86),g=x.createRadialGradient(px,py,0,px,py,t),k=hasard(.05,.17);
+  g.addColorStop(0,'rgba('+r+','+v+','+b+','+k+')');g.addColorStop(1,'rgba('+r+','+v+','+b+',0)');x.fillStyle=g;x.fillRect(px-t,py-t,t*2,t*2)}
+ return texture(c,true)}
+function semerCiel(){
+ const teintes=[nuage(150,70,255),nuage(255,60,170),nuage(40,200,255),nuage(90,80,255)];
+ /* [x, y] en moitiés d'écran, taille en largeurs, couleur */
+ [[-.72,-.55,.82,0],[.78,-.48,.7,1],[-.8,.6,.72,2],[.66,.66,.86,0],[0,-.92,.66,3],[.1,.95,.7,1],[-1,0,.6,3],[1,.08,.64,2],[-.34,.28,.5,1],[.36,-.26,.5,2]]
+  .forEach(([x,y,t,k],i)=>nuages.push({x,y,t,tex:teintes[k],p:hasard(0,6.28),v:(i%2?1:-1)*hasard(.6,1.3)}));
+ for(let i=0,n=W<760?110:230;i<n;i++)etoiles.push({x:hasard(-.5,.5),y:hasard(-.5,.5),t:Math.random()<.06?hasard(12,20):hasard(2.5,7),p:hasard(0,6.28),v:hasard(1.5,4)});
+}
+function ciel(t,sortie){
+ const nait=borne(t/600),R=Math.max(W,H),ecart=1+.9*Math.pow(sortie,2);
+ gl.blendFunc(gl.ONE,gl.ONE);
+ for(const n of nuages){
+  /* chaque nuage dérive autour de sa place en tournant sur lui-même */
+  const x=(n.x*W/2+Math.cos(t/4200*n.v+n.p)*W*.035)*ecart,y=(n.y*H/2+Math.sin(t/3600*n.v+n.p)*H*.05)*ecart,d=R*n.t*ecart*(1+.06*Math.sin(t/1900+n.p));
+  plat(n.tex,x,y,d,d*.8,t/14000*n.v+n.p,nait*(.82+.18*Math.sin(t/1400+n.p)));
+ }
+ for(const e of etoiles){const k=.5+.5*Math.sin(t/1000*e.v+e.p);plat(TEX.point,e.x*W*ecart,e.y*H*ecart,e.t*(.7+.5*k),e.t*(.7+.5*k),0,nait*(.2+.75*k*k))}
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
 function tunnel(t){
  if(!revele&&attendues&&(pretes>=attendues||t>1600)&&cartes.length){revele=t;
   /* les illustrations se suivent sans que deux voisines se ressemblent */
@@ -837,7 +862,7 @@ function image(){
  gl.clearColor(.043,.039,.071,1);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  plat(TEX.fond,0,0,W*1.25,H*1.5,0,1);
- portail(t,sortie);vitesse(t,sortie,dt);
+ ciel(t,sortie);portail(t,sortie);vitesse(t,sortie,dt);
  tunnel(t);
  plat(TEX.ombre,0,0,Math.min(W*.8,660),Math.min(H*.5,380),0,.85*(1-sortie));
  forge(t,sortie);mots(t,sortie);
@@ -861,7 +886,7 @@ onmessage=async e=>{
  TEX.fond=halo('rgba(52,86,190,.55)','rgba(28,30,80,.35)');TEX.ombre=halo('rgba(4,3,12,.94)','rgba(4,3,12,.6)');
  TEX.bleu=halo('#3f8cff','rgba(63,80,255,.25)');TEX.blanc=halo('#fff','rgba(143,196,255,.4)');TEX.point=halo('#fff','rgba(95,180,255,.7)');TEX.lame=lame();
  texte=toile(512,128);texteTex=texture(texte);
- preparer();semerDecor();t0=avant=performance.now();image();
+ preparer();semerDecor();semerCiel();t0=avant=performance.now();image();
  attendues=m.cartes.length;m.cartes.forEach(carte);
  try{const i=await createImageBitmap(await(await fetch(m.logo)).blob()),c=toile(1024,512);c.getContext('2d').drawImage(i,0,0,1024,512);logoTex=texture(c,true)}catch(x){}
 };
