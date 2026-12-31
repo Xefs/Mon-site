@@ -60371,6 +60371,97 @@ setInterval(()=>scan(document.documentElement),1000);
 window.LgEvoAizen={etat:()=>({ok:!!gl,cadres:cadres.size})};
 })();
 </script>
+<script id="lg-brume-event">
+(()=>{
+/* Contour « Brume » de toutes les cartes event, teinté d'après l'illustration de chaque carte.
+   Un seul moteur WebGL ; les couleurs sont lues une fois par image. */
+const L=400,H=520,cadres=new Set(),teintes=new Map();let boucle=0,dernier=0,tourniquet=0,gl,src,U={};
+const fs="precision highp float;uniform float t,E;uniform int M;uniform vec3 ca,cb;\nfloat h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}\nfloat fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v*1.06;}\nfloat fil(float x,float k){return pow(max(1.-abs(2.*x-1.),0.),k);}\nvoid main(){\nvec2 s=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E);\nvec2 p=(s-vec2(200.,260.))*.75+vec2(150.,190.),v=p-vec2(150.,190.);\nvec2 q0=abs(v)-vec2(75.,111.)+10.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-10.,o=max(d,0.);\nif(d<-20.){gl_FragColor=vec4(0.);return;}\nvec2 w=vec2(fb(vec2(p.x*.03,p.y*.014+t*.6)),fb(vec2(p.x*.04+7.,p.y*.022+t*.9)));\nfloat a=atan(v.y/111.,v.x/75.);\nfloat I=0.,mel=0.;vec3 lum=vec3(0.);\nvec2 z=v*.018;\nif(M==0){ /* encre \u00e9carlate : des nuages d'encre qui se d\u00e9ploient dans l'eau */\n vec2 q=vec2(fb(z+vec2(0.,-t*.11)),fb(z+vec2(5.,t*.09)));\n vec2 r=vec2(fb(z*1.6+q*2.8+vec2(t*.1,0.)),fb(z*1.6+q*2.8+vec2(3.,-t*.12)));\n float f=fb(z*1.4+r*2.6);\n float dens=f+exp(-o/44.)*.55-.66;\n float masse=smoothstep(.0,.2,dens);\n float bord=exp(-pow(dens-.03,2.)*520.);\n float plis=fil(fract(f*5.5+r.x),4.);\n I=masse*(.22+.7*plis*r.y*1.6)+bord*.75+exp(-o/11.)*.4;\n mel=smoothstep(.45,.68,r.x)*.9;\n}else if(M==1){ /* brume spectrale : de longs voiles p\u00e2les qui s'\u00e9tirent */\n for(int k=0;k<3;k++){float fk=float(k);\n  vec2 u=vec2(v.x*(.015+fk*.006),v.y*(.01+fk*.004)+t*(.12+fk*.07))+fk*13.;\n  vec2 q=vec2(fb(u*1.5),fb(u*1.5+4.+t*.08));\n  float m=fb(u*1.3+q*2.4);\n  float voile=smoothstep(.45,.75,m);\n  float fils=fil(fb(vec2((u.x+q.x*1.3)*5.,u.y*1.2+q.y)),7.);\n  I+=(voile*voile*.55+fils*voile*.85+fil(m,14.)*.22)*(1.-fk*.2);}\n I*=exp(-o/58.);I+=exp(-o/13.)*.45;\n mel=smoothstep(.42,.68,fb(z*.8+vec2(0.,t*.1)));\n}else if(M==2){ /* marbre vivant : des veines qui serpentent dans la pierre sombre */\n vec2 q=vec2(fb(z*.9+t*.05),fb(z*.9+7.-t*.04));\n vec2 u=z+q*2.4;\n float v1=fil(fb(u*1.5+vec2(t*.04,0.)),18.),v2=fil(fb(u*3.4+9.),24.),v3=fil(fb(u*.8+4.),7.);\n float fond=smoothstep(.3,.8,fb(u*2.+3.));\n float passe=.6+.8*pow(.5+.5*sin((v.x+v.y)*.022-t*1.5+q.x*5.),5.);\n I=((v1*1.15+v2*.6)*passe+v3*.3+fond*.16)*exp(-o/56.)+exp(-o/11.)*.45;\n mel=smoothstep(.3,.9,v1*passe+v2*.5);\n}else if(M==3){ /* d\u00e9chirure : l'espace s'ouvre et laisse voir un autre ciel */\n float bruit=fb(vec2(cos(a),sin(a))*4.+t*.12)+(fb(v*.075+t*.2)-.5)*.55;\n float bordR=12.+62.*bruit;\n float l=o-bordR;\n float trou=smoothstep(2.,-2.,l);\n float levre=exp(-l*l/5.),aura=exp(-max(l,0.)/11.)*step(0.,l);\n vec2 q=v*.016+vec2(fb(v*.02+t*.07),fb(v*.02+9.-t*.06))*1.8;\n float ciel=smoothstep(.34,.8,fb(q));\n float et=0.;for(int k=0;k<2;k++){float pas=8.+float(k)*7.;vec2 g=(v+vec2(t*(3.+float(k)*4.),0.))/pas;float e=h(floor(g)+float(k)*9.);vec2 f=fract(g)-.5;\n  et+=step(.86,e)*exp(-dot(f,f)*pas*pas*.8)*(.5+.5*sin(t*2.+e*80.));}\n float eclat=fil(fb(v*.06+vec2(t*.6,-t*.4)),24.)*aura;\n I=trou*(.07+ciel*ciel*.85+et*1.2)+levre*1.5+aura*.4+eclat*1.3+exp(-o/9.)*.35;\n mel=clamp(trou*smoothstep(.4,.65,fb(q*1.4+3.)),0.,1.);\n}else if(M==4){ /* miasme : une vapeur lourde qui bouillonne, \u00e9clair\u00e9e par le dedans */\n vec2 u=z*1.25+vec2(0.,t*.16);\n vec2 q=vec2(fb(u+t*.09),fb(u+6.-t*.08));\n float m=fb(u*1.5+q*2.3),m2=fb(u*1.5+q*2.3+vec2(.14,.2));\n float masse=smoothstep(.34,.66,m);\n float relief=clamp((m-m2)*4.5+.45,0.,1.);\n float coeur=pow(smoothstep(.45,.8,fb(u*2.4+q*3.+vec2(t*.2,0.))),2.);\n I=(masse*(.1+.75*relief*relief)+masse*coeur*1.5)*exp(-o/55.)+exp(-o/12.)*.45;\n for(int k=0;k<2;k++){float pas=19.+float(k)*11.;vec2 g=vec2(v.x+sin(v.y*.05+t+float(k))*6.,v.y+t*(17.+float(k)*13.))/pas;float e=h(floor(g)+float(k)*5.);\n  I+=step(.82,e)*exp(-dot(fract(g)-.5,fract(g)-.5)*pas*pas*.35)*exp(-o/38.)*.9*smoothstep(2.,12.,d);}\n mel=clamp(coeur*masse*1.6,0.,1.);\n}else{ /* poussi\u00e8re d'\u00e9toiles : des courants de grains scintillants */\n float courant=0.;\n vec2 q=vec2(fb(z*1.1+vec2(t*.09,0.)),fb(z*1.1+8.-t*.08));\n float b=a-t*.16+(q.x-.5)*2.2;\n float bandes=fb(vec2(o*.045+(q.y-.5)*2.4,sin(b*2.)*1.1+cos(b)*.8));\n courant=smoothstep(.36,.74,bandes);\n for(int k=0;k<3;k++){float pas=3.6+float(k)*2.1;\n  vec2 g=(v+(q-.5)*46.+vec2(-t*(6.+float(k)*5.),-t*(10.+float(k)*4.)))/pas;float e=h(floor(g)+float(k)*23.);vec2 f=fract(g)-.5;\n  float sc=.35+.65*pow(.5+.5*sin(t*(2.+e*3.)+e*90.),3.);\n  I+=step(.72-.32*courant,e)*exp(-dot(f,f)*11.)*sc*(.25+courant*1.05);}\n I=(I*.85+courant*courant*.4+fil(bandes,9.)*.3)*exp(-o/55.)+exp(-o/11.)*.45;\n mel=smoothstep(.4,.65,q.y);\n}\nvec3 teinte=mix(ca,cb,mel*smoothstep(.05,.6,I));\nlum+=teinte*I+vec3(.92,.96,1.)*pow(min(I,1.5),3.)*.3;\n/* poussi\u00e8re de lumi\u00e8re */\nvec2 g=vec2(p.x/11.,(p.y+t*38.)/30.);float e=h(floor(g));\nlum+=mix(cb,vec3(1.),.5)*step(.93,e)*smoothstep(.26,0.,length((fract(g)-.5)*vec2(1.,.6)))*exp(-o/42.)*(.6+.4*sin(t*4.+e*90.));\nvec3 c=1.-exp(-lum*1.2);\nfloat ligne=d+(fb(p*.09+vec2(0.,t*1.2))-.5)*7.;\nc=max(c,mix(ca,vec3(1.),.35)*exp(-abs(ligne+1.)/3.4)*.95);\nc*=smoothstep(-13.,-2.,d);\nfloat bords=smoothstep(0.,30.,s.x)*smoothstep(400.,370.,s.x)*smoothstep(0.,30.,s.y)*smoothstep(520.,490.,s.y);\nc*=bords;\ngl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}",M=1;
+const OR=[[.9,.55,.04],[1,.95,.68]];
+function init(){
+ if(gl!==undefined)return gl;
+ src=document.createElement('canvas');src.width=480;src.height=624;
+ gl=src.getContext('webgl',{premultipliedAlpha:true});
+ if(!gl)return gl=null;
+ const P=gl.createProgram();
+ for(const[type,code]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('brume',gl.getShaderInfoLog(o));return gl=null}gl.attachShader(P,o)}
+ gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['t','E','M','ca','cb'])U[n]=gl.getUniformLocation(P,n);
+ src.addEventListener('webglcontextlost',()=>{for(const o of cadres)o.c.remove();cadres.clear();gl=undefined});
+ return gl;
+}
+/* teinte dominante de l'illustration (et une seconde si elle se détache) */
+function tsl(t,s,l){const f=n=>{const k=(n+t/30)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
+function extraire(img){
+ const k=document.createElement('canvas');k.width=40;k.height=56;const x=k.getContext('2d',{willReadFrequently:true});
+ x.drawImage(img,0,0,40,56);const p=x.getImageData(0,0,40,56).data,N=36,poids=new Array(N).fill(0);let total=0;
+ for(let i=0;i<p.length;i+=4){const r=p[i]/255,v=p[i+1]/255,b=p[i+2]/255,max=Math.max(r,v,b),min=Math.min(r,v,b),d=max-min;
+  if(d<.12||max<.18)continue;
+  let t=max===r?((v-b)/d+6)%6:max===v?(b-r)/d+2:(r-v)/d+4;t*=60;
+  /* la peau compte peu, sinon tout finit orangé */
+  const peau=t>10&&t<40&&d/max<.6&&max>.55?.2:1,w=(d/max)*(d/max)*max*peau;poids[Math.floor(t/10)%N]+=w;total+=w}
+ if(total<12)return[[.55,.62,.78],[.95,.97,1]]; /* illustration grise : brume d'argent */
+ const liss=poids.map((w,i)=>w+.6*(poids[(i+1)%N]+poids[(i+N-1)%N]));
+ let a=0;for(let i=1;i<N;i++)if(liss[i]>liss[a])a=i;
+ let b=-1;for(let i=0;i<N;i++){const e=Math.min(Math.abs(i-a),N-Math.abs(i-a));if(e>=6&&(b<0||liss[i]>liss[b]))b=i}
+ const ta=a*10+5;
+ return[tsl(ta,.92,.5),b>=0&&liss[b]>liss[a]*.35?tsl(b*10+5,.95,.72):tsl(ta,1,.84)];
+}
+function couleurs(url){
+ let t=teintes.get(url);if(t)return t;
+ t={v:null};teintes.set(url,t);
+ const i=new Image();i.crossOrigin='anonymous';
+ i.onload=()=>{try{t.v=extraire(i)}catch{t.v=OR}};
+ i.onerror=()=>{t.v=OR};
+ i.src=url;return t;
+}
+const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r.width:0};
+function peindre(o,E,ms){
+ const t=o.teinte.v;if(!t)return;
+ const w=Math.round(L*E),ht=Math.round(H*E);
+ gl.viewport(0,0,w,ht);gl.uniform1f(U.E,E);gl.uniform1i(U.M,M);gl.uniform1f(U.t,ms/1000%600);gl.uniform3fv(U.ca,t[0]);gl.uniform3fv(U.cb,t[1]);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
+ o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
+}
+function tour(ms){
+ boucle=0;
+ for(const o of cadres)if(!o.c.isConnected)cadres.delete(o);
+ if(!cadres.size||!gl)return;
+ if(ms-dernier>32&&!document.hidden){
+  dernier=ms;
+  const grands=[],petits=[];
+  for(const o of cadres){const l=visible(o.carte);if(l)(l>240?grands:petits).push(o)}
+  for(const o of grands.slice(0,3))peindre(o,1.2,ms);
+  const n=Math.min(petits.length,grands.length?2:5);
+  for(let i=0;i<n;i++)peindre(petits[(tourniquet+i)%petits.length],.6,ms);
+  tourniquet+=n;
+ }
+ boucle=requestAnimationFrame(tour);
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte)return;
+ const deja=carte.querySelector(':scope>canvas.lg-brume');
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]'),url=img&&img.getAttribute('src');
+ if(!bord.hasAttribute('data-ev')||!url||window.legendApercu?.(carte)){deja?.remove();return}
+ if(deja){const o=deja.lgBrume;if(o&&o.url!==url){o.url=url;o.teinte=couleurs(url)}return}
+ if(!init())return;
+ /* la classe lg-halo reprend les réglages de cadre des auras */
+ const c=document.createElement('canvas');c.className='lg-halo lg-brume';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
+ const o={c,x:c.getContext('2d'),carte,url,teinte:couleurs(url)};c.lgBrume=o;cadres.add(o);
+ if(!boucle)boucle=requestAnimationFrame(tour);
+}
+const SEL='.tcg-card-border';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+scan(document.documentElement);
+/* l'image d'une carte arrive ou change parfois après son cadre */
+setInterval(()=>scan(document.documentElement),1000);
+window.LgBrumeEvent={etat:()=>({ok:!!gl,cadres:cadres.size,teintes:[...teintes.values()].map(t=>t.v)})};
+})();
+</script>
 <style id="lg-toast-da">
 /* notification de gain : panneau sombre, accent bleu, comme les compteurs du site */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #toast.toast{box-sizing:border-box!important;min-height:58px!important;height:auto!important;padding:11px 22px 11px 12px!important;gap:12px!important;align-items:center!important;overflow:hidden!important;border:1px solid #ffffff1f!important;border-radius:16px!important;background:linear-gradient(135deg,#3b8bff30,#121117f5 55%)!important;box-shadow:0 14px 34px #0009!important;color:#fff!important;font:800 15px/1.35 "Zen Kaku Gothic New",Outfit,system-ui,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;clip-path:none!important}
