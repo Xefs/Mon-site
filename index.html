@@ -59675,12 +59675,12 @@ async function jouer(vraie){
  const centre='translateY('+dy+'px) scale('+grand+')';
  porteur.style.transform=centre;
  /* arrivée : les vagues s'ouvrent depuis le nom, le texte se resserre */
- p.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
+ p.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
  if(!doux){
-  p.querySelectorAll('img').forEach(i=>{const s=i.className==='d'?-1:1;i.animate([{translate:70*s+'px 0',scale:'.15 1',opacity:0},{translate:'0 0',scale:'1 1',opacity:1}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})});
-  [...bloc.children].forEach((n,k)=>n.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:620,delay:80+k*90,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));
+  p.querySelectorAll('img').forEach(i=>{const s=i.className==='d'?-1:1;i.animate([{translate:70*s+'px 0',scale:'.15 1',opacity:0},{translate:'0 0',scale:'1 1',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  [...bloc.children].forEach((n,k)=>n.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:420,delay:60+k*60,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));
  }
- await Promise.race([attendre(1650),saute]);
+ await Promise.race([attendre(1100),saute]);
  /* départ : le voile s'efface sur la scène animée et la plaque glisse à sa place */
  document.querySelector('#lgPlein>video.art')?.play().catch(()=>{});
  const duree=doux?350:850,courbe='cubic-bezier(.65,0,.25,1)';
