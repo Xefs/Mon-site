@@ -60334,8 +60334,9 @@ style.textContent=S+'.lg-dechire{background:transparent!important;border:0!impor
 +S+'>#lgDechire{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;z-index:99;cursor:pointer;overflow:hidden;transition:opacity .3s}'
 +S+'>#lgDechire>*{position:absolute;pointer-events:none}'
 +S+'>#lgDechire>canvas{left:0;top:0;width:100%;height:100%}'
-+S+'>#lgDechire>.sceau{left:50%;transform:translateX(-50%) translateY(8px);white-space:nowrap;padding:9px 22px;border-radius:999px;border:1px solid var(--c);background:#0d0c12e0;box-shadow:0 0 22px var(--c);color:#fff;font:900 17px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.08em;opacity:0;transition:opacity .25s,transform .25s}'
-+S+'>#lgDechire>.sceau.on{opacity:1;transform:translateX(-50%) translateY(0)}'
++S+'>#lgDechire>.sceau{margin:0;padding:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%) scale(2.1);white-space:nowrap;text-align:center;color:#fff;font:900 90px/1 "Dela Gothic One","Arial Black",sans-serif;letter-spacing:.02em;-webkit-text-stroke:.17em var(--o);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 0 .06em #000) drop-shadow(0 0 .22em var(--g)) drop-shadow(0 0 .45em var(--g));opacity:0;transition:opacity .16s,transform .32s cubic-bezier(.2,1.5,.4,1)}'
++S+'>#lgDechire>.sceau:not([data-nom=""])::after{content:attr(data-nom);display:block;margin-top:.12em;font:inherit;font-size:.34em;letter-spacing:.14em;color:#fff}'
++S+'>#lgDechire>.sceau.on{opacity:1;transform:translate(-50%,-50%) scale(1)}'
 ;
 /* la page reste entièrement visible pendant la déchirure : le site la masque d'habitude derrière une fenêtre */
 const P='html'+':not(#_z)'.repeat(48)+' body:has(#packDialog.lg-dechire)';
@@ -60384,7 +60385,7 @@ function jouer(dialog,pull){
  let scene=source();const direct=!!scene;
  const {info,carte}=meilleure(pull);
  const el=document.createElement('div');el.id='lgDechire';el.className='lg-garde';el.style.setProperty('--c',info.light);
- el.innerHTML='<canvas></canvas><p class="sceau"></p>';
+ el.innerHTML='<canvas></canvas><p class="sceau lg-garde"></p>';
  const moi=courant={el,dialog,pull,fini:false,raf:0,boucle:null};
  globalThis.lgDechireEnCours=true;dialog.classList.remove('psh-on');dialog.classList.add('lg-dechire');dialog.append(el);
  const passer=()=>finir(moi);el.addEventListener('click',passer);
@@ -60404,7 +60405,7 @@ function animer(moi,s,info,carte,direct){
  const coupe=B.y+B.h*.095,dents=[];for(let i=0;i<=36;i++)dents.push([B.x-4+(B.w+8)*i/36,coupe+(i%2?-1:1)*(2+Math.random()*3)]);
  const tl=dents[0][0],tr=dents[36][0];
  const sceau=el.querySelector('.sceau'),barre=document.getElementById('legendTopNav')?.getBoundingClientRect();
- sceau.style.left=(B.x+B.w/2)+'px';sceau.style.top=Math.max(barre&&barre.height?barre.bottom+4:8,B.y-44)+'px';
+ sceau.style.left=(B.x+B.w/2)+'px';sceau.style.top=(B.y+B.h*.5)+'px';
  sceau.textContent={Secret:'LR',Transcendant:'SC · SECRET'}[info.seal.startsWith('EV')?'':info.best]||info.seal||String(carte?.rarity||'').toUpperCase();
  const t0=performance.now(),DEPART=520,DECHIRE=480,T1=DEPART+DECHIRE,TENUE=info.tier>=4?2000:1350;
  let coupeFaite=false,sceauFait=false,masque=false,avant=0;
@@ -60413,6 +60414,12 @@ function animer(moi,s,info,carte,direct){
  /* à la déchirure, les flammes du booster annoncent la rareté par leur couleur */
  const cle=info.seal.startsWith('EV')?'EV':info.best;
  const annonce={Rare:['#1f7bff','#8fd0ff'],Légendaire:['#ffb300','#ffe066'],Secret:['#ff1426','#ff6a5c'],Nova:['#0fd45c','#8dffb5'],EV:['#8f2bff','#c995ff'],Transcendant:['#ffffff','#e4ecff']}[cle]||[info.light,info.light];
+ const [contour,halo]={Rare:['#1466ff','#4f9dff'],Légendaire:['#e8a100','#ffc933'],Secret:['#e8001a','#ff3346'],Nova:['#06a84a','#2dff86'],EV:['#7a14e6','#a94dff'],Transcendant:['#14121c','#ffffff']}[cle]||[annonce[0],annonce[0]];
+ sceau.style.setProperty('--o',contour);sceau.style.setProperty('--g',halo);
+ /* le code en très grand, son nom en dessous (NV / NOVA, SC / SECRET) */
+ const [code,...suite]=sceau.textContent.replace(/★/g,'').trim().split(' · ');
+ sceau.textContent=code;sceau.dataset.nom=suite.join(' · ');
+ sceau.style.fontSize=Math.round(Math.min(B.w*.38,B.w*1.15/Math.max(1,code.length)))+'px';
  const toiles=direct?[...document.querySelectorAll('#lgChoix canvas.lg-flammes-toile')]:[];moi.toiles=toiles;
  let vire=false;
  const virer=()=>{vire=true;for(const t of toiles){t.vire=annonce;for(const g of t.grains||[])g.c=annonce[Math.random()<.6?0:1]}};
