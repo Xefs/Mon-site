@@ -60267,6 +60267,59 @@ function peindre(){
 setInterval(peindre,60);
 })();
 </script>
+<script id="lg-relief">
+/* Carte en relief : la tête et la main sortent du cadre. À l'essai sur la carte Nova d'Aizen, dans sa fiche.
+   Les contours sont tracés sur sa vidéo (1920×1080), où le personnage ne bouge presque pas. */
+(()=>{
+const d=document.getElementById('cardDialog');if(!d)return;
+const zone=(x0,y0,e,pts)=>pts.split(' ').map(p=>{const [x,y]=p.split(',').map(Number);return [x0+x/e,y0+y/e]});
+const CARTES={920005:{haut:110,formes:[
+ zone(400,0,3.68,'230,480 150,430 190,400 150,360 120,300 190,250 215,200 212,120 250,108 300,105 340,80 420,55 470,30 500,0 600,0 640,30 700,20 760,5 800,20 850,20 920,55 950,110 1000,160 1070,185 1045,215 1000,225 1035,260 1110,270 1070,295 1040,310 1070,370 1120,395 1095,400 1100,440 1130,480 1140,570 1100,600 400,600'),
+ zone(660,500,2.03,'300,420 500,362 525,335 570,318 620,316 665,322 700,302 725,285 740,262 765,248 800,236 845,222 870,227 878,240 862,262 835,282 812,290 790,312 760,332 730,345 705,380 688,420 700,440 745,455 762,440 768,418 790,406 808,405 822,430 835,480 852,530 862,555 855,575 825,590 760,602 722,592 712,575 700,590 712,620 690,650 670,690 640,700 612,690 590,640 560,680 540,700 500,700 300,640')],fondu:[1]}};
+const css=document.createElement('style');css.id='lg-relief-css';
+const P='html:not(#_a):not(#_b):not(#_c) body dialog#cardDialog .detail-front.lg-relief';
+css.textContent=P+'{clip-path:inset(var(--lg-coupe) 0 0 0 round 5.3%)!important}'+P+' :is(.cf3-tag,.cf3-top){margin-top:var(--lg-coupe)!important}'
++'html:not(#_a):not(#_b):not(#_c) body dialog#cardDialog canvas.lg-relief-toile{position:absolute!important;max-width:none!important;max-height:none!important;pointer-events:none!important;z-index:30!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;transform:translateZ(2px)}';
+document.head.append(css);
+const toile=document.createElement('canvas');toile.className='lg-relief-toile lg-garde';toile.setAttribute('aria-hidden','true');
+const calque=document.createElement('canvas'),MX=150,MY=20;let front=null,dernier=0;
+function ranger(){if(front){front.classList.remove('lg-relief');front.style.removeProperty('--lg-coupe');front=null}toile.remove()}
+function dessiner(t){
+ if(!d.open){ranger();return}
+ requestAnimationFrame(dessiner);if(t-dernier<33)return;dernier=t;
+ const carte=CARTES[detailId],v=carte&&d.querySelector('.detail-front video.lgf-carte');
+ if(!v||v.readyState<2||!v.videoWidth){ranger();return}
+ const f=v.closest('.detail-front'),art=v.closest('.tcg-card-portrait');if(!f||!art){ranger();return}
+ if(front!==f){ranger();front=f}
+ const FW=f.offsetWidth,FH=f.offsetHeight,AW=art.offsetWidth,AH=art.offsetHeight,ax=art.offsetLeft,ay=art.offsetTop;if(!AH)return;
+ const e=AH/1080,coupe=Math.round(ay+carte.haut*e-ax),vw=AH*16/9,dec=/translate\(\s*(-?[\d.]+)%/.exec(v.style.transform),vx=AW/2+(dec?dec[1]/100:-.5)*vw;
+ if(f.style.getPropertyValue('--lg-coupe')!==coupe+'px')f.style.setProperty('--lg-coupe',coupe+'px');
+ f.classList.add('lg-relief');
+ if(toile.parentNode!==f.parentNode)f.parentNode.append(toile);
+ const k=Math.min(2,devicePixelRatio||1),W=FW+2*MX,H=FH+2*MY;
+ if(toile.width!==Math.round(W*k)||toile.height!==Math.round(H*k)){toile.width=Math.round(W*k);toile.height=Math.round(H*k);for(const [n,x] of [['width',W],['height',H],['left',f.offsetLeft-MX],['top',f.offsetTop-MY]])toile.style.setProperty(n,x+'px','important')}
+ const g=toile.getContext('2d');g.setTransform(k,0,0,k,MX*k,MY*k);g.clearRect(-MX,-MY,W,H);
+ const R=FW*.053,cadre=()=>g.roundRect(0,coupe,FW,FH-coupe,R);
+ /* le haut du cadre, redessiné plus bas : la tête passe par-dessus */
+ g.save();g.beginPath();g.rect(-MX,coupe-1,W,R+ax);g.clip();g.beginPath();cadre();g.roundRect(ax,coupe+ax,AW,FH,Math.max(0,R-ax));g.fillStyle=getComputedStyle(f).backgroundColor;g.fill('evenodd');g.restore();
+ const contour=p=>{p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](ax+vx+x*e,ay+y*e));g.closePath()};
+ const image=()=>g.drawImage(v,ax+vx,ay,vw,AH);
+ /* l'ombre portée, uniquement hors de la carte */
+ g.save();g.beginPath();g.rect(-MX,-MY,W,H);cadre();g.clip('evenodd');g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=18*k;g.shadowOffsetY=8*k;g.fillStyle='#14062e';for(const p of carte.formes){g.beginPath();contour(p);g.fill()}g.restore();
+ /* une forme « fondue » rejoint en douceur le dessin de la carte, assombri en bas : pas de démarcation au poignet */
+ carte.formes.forEach((p,i)=>{
+  if(!carte.fondu?.includes(i)){g.save();g.beginPath();contour(p);g.clip();image();g.restore();return}
+  if(calque.width!==toile.width||calque.height!==toile.height){calque.width=toile.width;calque.height=toile.height}
+  const c=calque.getContext('2d'),fin=ax+AW,deg=c.createLinearGradient(fin-AW*.14,0,fin,0);deg.addColorStop(0,'#0000');deg.addColorStop(1,'#000');
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,calque.width,calque.height);c.setTransform(k,0,0,k,MX*k,MY*k);
+  c.save();c.beginPath();p.forEach(([x,y],j)=>c[j?'lineTo':'moveTo'](ax+vx+x*e,ay+y*e));c.closePath();c.clip();c.drawImage(v,ax+vx,ay,vw,AH);c.globalCompositeOperation='destination-in';c.fillStyle=deg;c.fillRect(-MX,-MY,W,H);c.restore();
+  g.drawImage(calque,-MX,-MY,W,H);
+ });
+}
+let actif=false;
+setInterval(()=>{if(d.open&&!actif){actif=true;requestAnimationFrame(function lancer(t){dessiner(t)})}else if(!d.open&&actif){actif=false;ranger()}},250);
+})();
+</script>
 <style id="lg-toast-da">
 /* notification de gain : panneau sombre, accent bleu, comme les compteurs du site */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #toast.toast{box-sizing:border-box!important;min-height:58px!important;height:auto!important;padding:11px 22px 11px 12px!important;gap:12px!important;align-items:center!important;overflow:hidden!important;border:1px solid #ffffff1f!important;border-radius:16px!important;background:linear-gradient(135deg,#3b8bff30,#121117f5 55%)!important;box-shadow:0 14px 34px #0009!important;color:#fff!important;font:800 15px/1.35 "Zen Kaku Gothic New",Outfit,system-ui,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;clip-path:none!important}
