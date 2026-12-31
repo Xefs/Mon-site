@@ -66,6 +66,8 @@ function installer(doc,fond){
 installer(document,true);
 /* les jeux du Quiz sont dans un cadre du même site : même palette */
 const cadres=new WeakSet();
+/* le Quiz l'appelle avant de se montrer : sans ça, les anciennes couleurs restent visibles jusqu'à la fin du chargement */
+window.lgBleu=d=>{if(d?.head&&!cadres.has(d)){cadres.add(d);installer(d)}};
 const cadre=f=>{const va=()=>{try{if(!String(f.src).includes('/Light-2/'))return;const d=f.contentDocument;if(d&&d.body&&!cadres.has(d)){cadres.add(d);installer(d)}}catch{}};f.addEventListener('load',()=>setTimeout(va,60));va()};
 new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.nodeType===1){if(n.nodeName==='IFRAME')cadre(n);else n.querySelectorAll?.('iframe').forEach(cadre)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.querySelectorAll('iframe').forEach(cadre);
@@ -59388,6 +59390,7 @@ async function partagerProfil(){
 function habiller(){
  let w,d;try{w=cadre.contentWindow;d=cadre.contentDocument;if(!d?.head||w.location.href==='about:blank')return false}catch{return 'ferme'}
  if(!d.getElementById('lg-habit')){const s=d.createElement('style');s.id='lg-habit';s.textContent=HABIT;d.documentElement.append(s)}
+ try{window.lgBleu?.(d)}catch{}
  /* son : coupé si Legend est coupé, et rien ne joue tant que le Quiz est caché */
  if(!w.__lgSon){const medias=w.__lgSon=new Set(),jouer=w.HTMLMediaElement.prototype.play;w.HTMLMediaElement.prototype.play=function(){medias.add(this);if(!ouvert())return w.Promise.resolve();
   if(!sonActif()){this.muted=true;this.__lgMuet=1}else if(this.__lgMuet){this.muted=false;this.__lgMuet=0}return jouer.apply(this,arguments)}}
