@@ -42296,7 +42296,7 @@ let value=.35;try{const saved=localStorage.getItem('legend-reveal-music-volume-v
 volume.value=Math.round(value*100);let context=null,active=null,running=false,warm=new Map(),lastTracks=new Map();
 const canSound=()=>state.sound!==false;
 const motionOff=()=>typeof reducedMotion==='function'?reducedMotion():matchMedia('(prefers-reduced-motion: legend-off)').matches;
-function chosen(c){const list=tracks(c);if(!list.length)return null;const prev=lastTracks.get(norm(c.series)),pool=list.length>1?list.filter(t=>t.url!==prev):list;return pool[Math.floor(Math.random()*pool.length)]||list[0]}
+function chosen(c){let list=tracks(c);if(document.querySelector('#packDialog.legend-test-bleach')){const chantees=list.filter(t=>window.lgKaraoke?.CHANSONS[t.name]);if(chantees.length)list=chantees}if(!list.length)return null;const prev=lastTracks.get(norm(c.series)),pool=list.length>1?list.filter(t=>t.url!==prev):list;return pool[Math.floor(Math.random()*pool.length)]||list[0]}
 function media(track,cors=true){const a=new Audio();if(cors)a.crossOrigin='anonymous';a.preload='auto';a.loop=true;a.src=track.url;return a}
 function release(a){if(!a)return;try{a.pause();a.removeAttribute('src');a.load()}catch{}}
 function clearWarm(){for(const x of warm.values())release(x.audio);warm.clear()}
@@ -42399,17 +42399,16 @@ html body #packDialog.legend-test-pack::after{content:"BOOSTER TEST · RIEN N'ES
 <script id="legend-booster-test">
 (()=>{
 const open=document.getElementById('legendTestOpen'),menu=document.getElementById('legendTestMenu'),dialog=document.getElementById('packDialog');
-const choices=[['R','Rare','#79b8ff','5 cartes R'],['SSR','Légendaire','#f5ce65','4 R + 1 SSR'],['LR','Secret','#ff414e','4 R + 1 LR'],['NV','Nova','#39ff83','4 R + 1 Nova'],['SC','Transcendant','#ffffff','4 R + 1 secrète'],['Toutes','mix','#b79af6','R, SSR, LR, SC'],['ÉVEIL','eveil','#ffc24d','4 R + 1 Éveil'],['LR → SC','haut','#ff7ad9','5 LR, Nova ou secrètes']];
+const choices=[['R','Rare','#79b8ff','5 cartes R'],['SSR','Légendaire','#f5ce65','4 R + 1 SSR'],['LR','Secret','#ff414e','4 R + 1 LR'],['NV','Nova','#39ff83','4 R + 1 Nova'],['SC','Transcendant','#ffffff','4 R + 1 secrète'],['Toutes','mix','#b79af6','R, SSR, LR, SC'],['ÉVEIL','eveil','#ffc24d','4 R + 1 Éveil'],['Test Bleach','bleach','#2fe37a','5 Nova de Bleach']];
 const pick=(rarity,used)=>{const pool=cards.filter(c=>(rarity==='eveil'?c.rarity==='Secret'&&window.legendEstEveil?.(c):c.rarity===rarity&&!c.legendEvent)&&c.image&&!c.retired&&!used.has(c.id)&&(rarity==='eveil'||!window.legendHorsBooster?.(c)));const c=pool[Math.floor(Math.random()*pool.length)];if(c)used.add(c.id);return c;};
 function run(target){
  if(dialog.open)return;
 
- const hautes=['Secret','Nova','Transcendant'];
- const wanted=target==='haut'?Array.from({length:5},()=>hautes[Math.floor(Math.random()*hautes.length)]):target==='mix'?['Rare','Rare','Légendaire','Secret','Transcendant']:['Rare','Rare','Rare','Rare',target];
- const used=new Set(),pulled=wanted.map(r=>pick(r,used)).filter(Boolean);
+ const wanted=target==='mix'?['Rare','Rare','Légendaire','Secret','Transcendant']:['Rare','Rare','Rare','Rare',target];
+ const used=new Set(),bleach=target==='bleach'?cards.filter(c=>c.series==='Bleach'&&c.rarity==='Nova'&&c.image&&!c.retired).sort(()=>Math.random()-.5):null,pulled=bleach?(bleach.length?Array.from({length:5},(_,i)=>bleach[i%bleach.length]):[]):wanted.map(r=>pick(r,used)).filter(Boolean);
  if(pulled.length<5){notify('Pas assez de cartes de cette rareté.');return;}
  menu.hidden=true;open.setAttribute('aria-expanded','false');
- dialog.classList.add('legend-test-pack');
+ dialog.classList.add('legend-test-pack');dialog.classList.toggle('legend-test-bleach',target==='bleach');
  if(typeof preloadCardArt==='function')preloadCardArt(pulled);
  packBatchCount=1;packOpeningId='multivers';currentPull=pulled.map(c=>c.id);
  $('packTitle').textContent='5 cartes, booster test.';$('revealHint').textContent='Rien n’est ajouté à ta collection.';
@@ -42420,7 +42419,7 @@ function run(target){
 }
 for(const [label,rarity,color,detail] of choices){const b=document.createElement('button');b.type='button';b.style.setProperty('--c',color);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=label;b.lastChild.textContent=detail;b.onclick=()=>run(rarity);menu.append(b);}
 open.onclick=()=>{menu.hidden=!menu.hidden;open.setAttribute('aria-expanded',String(!menu.hidden));};
-dialog.addEventListener('close',()=>{if(!dialog.open)dialog.classList.remove('legend-test-pack');});
+dialog.addEventListener('close',()=>{if(!dialog.open)dialog.classList.remove('legend-test-pack','legend-test-bleach');});
 if(typeof updatePackReviewLabels==='function'){const base=updatePackReviewLabels;updatePackReviewLabels=function(...a){const r=base.apply(this,a);if(dialog.classList.contains('legend-test-pack')&&packFlow.phase==='summary')$('revealHint').textContent='Booster test : rien n’est ajouté à ta collection.';return r;};}
 })();
 </script>
