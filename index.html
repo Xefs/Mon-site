@@ -14,7 +14,7 @@ function passer(){
  tour=setInterval(()=>{
   const d=paquet();
   if(!d||d.classList.contains('summary-active')||Date.now()-debut>20000){clearInterval(tour);tour=null;return}
-  for(const s of ['.tr-passer','#packDialog .psh-skip','#skipPackReview']){const b=voir(s);if(b&&(!b.checkVisibility||b.checkVisibility({visibilityProperty:true,opacityProperty:true})))b.click()}
+  for(const s of ['#lgDechire','.tr-passer','#packDialog .psh-skip','#skipPackReview']){const b=voir(s);if(b&&(!b.checkVisibility||b.checkVisibility({visibilityProperty:true,opacityProperty:true})))b.click()}
  },120);
 }
 function cible(e){
