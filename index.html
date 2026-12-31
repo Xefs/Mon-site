@@ -59187,7 +59187,7 @@ const toile=document.createElement('canvas');toile.id='lgVagues';toile.setAttrib
 const css=document.createElement('style');
 css.textContent='html:not(#_a):not(#_b):not(#_c) #packDialog>canvas#lgVagues{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:130px;margin:0;max-width:none;pointer-events:none;opacity:.38;z-index:-1;display:none}html:not(#_a):not(#_b):not(#_c) #packDialog.summary-active>canvas#lgVagues{display:block}';
 document.head.append(css);d.append(toile);
-const teinte=['#ffc83d','#ff4d8d','#7c4dff'];
+const teinte=['#1e4fd8','#3b8bff','#5fd0ff'];
 let niveau=0,crete=0,creux=0,horloge=0,image=0;
 function bouge(t){
  if(!d.open||!d.classList.contains('summary-active')){image=0;horloge=0;return}
@@ -59908,35 +59908,38 @@ html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #toast.toast::after{background:#3b8bff!important;box-shadow:none!important}
 </style>
 <style id="lg-eventail-css">
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .bv4-stage>#lgEventail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:23;--h:clamp(180px,min(31dvh,15vw),310px);--w:calc(var(--h) * .6);width:calc(var(--w) * 3.3);height:calc(var(--h) + 80px);pointer-events:none}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button{position:absolute;left:50%;top:14px;width:var(--w);height:var(--h);margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform-origin:50% 115%;transform:translateX(calc(-50% + var(--i) * var(--w) * .57)) translateY(calc(var(--a) * 12px)) rotate(calc(var(--i) * 5deg));transition:transform .22s cubic-bezier(.2,.9,.3,1.2),filter .2s;filter:drop-shadow(0 14px 22px #000a) brightness(.86);z-index:calc(5 - var(--a))}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button:hover,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button:focus-visible{transform:translateX(calc(-50% + var(--i) * var(--w) * .57)) translateY(-14px) rotate(calc(var(--i) * 2deg)) scale(1.07);filter:drop-shadow(0 22px 30px #000c) brightness(1.08);z-index:9;outline:0}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button.is-choisi{filter:drop-shadow(0 0 22px #3b8bffaa) brightness(1.05);z-index:6}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button>img{display:block;width:100%;height:100%;object-fit:contain}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button>i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,#7fd8ff30 52%,#ff8ad830 58%,transparent 70%);background-size:260% 100%;mix-blend-mode:screen;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;display:none;animation-delay:calc(var(--i) * .25s)}
-@keyframes lgev-reflet{0%,35%{background-position:120% 0}75%,100%{background-position:-40% 0}}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button>b{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);padding:5px 10px;border-radius:999px;border:1px solid #ffffff1f;background:#121117eb;color:#e6e3ee;font:800 11px/1 "Zen Kaku Gothic New",Outfit,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button.is-choisi>b{background:#3b8bff;border-color:#3b8bff;color:#06101f}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button.is-vide{cursor:default}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button.is-vide>span{position:absolute;inset:2% 6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:10px;border:2px dashed #ffffff47;background:linear-gradient(160deg,#1c1a26,#0f0e15);color:#8f899c;font:400 15px/1.3 "Dela Gothic One",sans-serif;text-transform:uppercase}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgEventail>button.is-vide>span em{font:700 34px/1 sans-serif;font-style:normal}
-/* le sachet 3D reste en coulisses tant qu'il n'ouvre rien : il revient en plein écran pour l'ouverture */
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body.lg-eventail-on>#legendBetaBooster3D:not(.lg-ouvre-grand){opacity:0!important;pointer-events:none!important}
-/* boosters d'éveil : plus de grande image derrière */
+/* éventail : sachets droits, côte à côte sans se toucher, en léger arc */
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail{position:absolute;z-index:23;width:0;height:0;pointer-events:none}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button{position:absolute;left:calc(var(--n) * var(--w) * 1.08);top:0;width:var(--w);height:var(--h);margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:translateY(calc(var(--a) * var(--a) * 5px));filter:brightness(.82) drop-shadow(0 12px 16px #000a);transition:transform .22s cubic-bezier(.2,.9,.3,1.2),filter .2s}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button:hover,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button:focus-visible{transform:translateY(calc(var(--a) * var(--a) * 5px - 10px)) scale(1.05);filter:brightness(1.05) drop-shadow(0 18px 22px #000b);outline:0}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button.is-choisi{transform:translateY(calc(var(--a) * var(--a) * 5px - 12px)) scale(1.06);filter:brightness(1.08) drop-shadow(0 0 18px #3b8bffcc)}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button>img{display:block;width:100%;height:100%;object-fit:fill}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button>b{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);padding:5px 9px;border-radius:999px;border:1px solid #ffffff1f;background:#121117eb;color:#e6e3ee;font:800 10px/1 "Zen html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) bodyaku Gothic New",Outfit,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button.is-choisi>b{background:#3b8bff;border-color:#3b8bff;color:#06101f}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button.is-vide>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:10px;border:2px dashed #ffffff47;background:linear-gradient(160deg,#1c1a26,#0f0e15);color:#8f899c;font:400 14px/1.3 "Dela Gothic One",sans-serif;text-transform:uppercase}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgEventail>button.is-vide>span em{font:700 34px/1 sans-serif;font-style:normal}
+/* l'ancien sachet n'est jamais montré, même une seconde */
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot #boosterShop .bv4-stage>*,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"] .nlsb-stage>*{visibility:hidden!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"] .legend-event-3d-frame{display:none!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#legendBetaBooster3D:not(.lg-ouvre-grand){opacity:0!important;pointer-events:none!important}
+/* un éveil fait partie du menu Booster : ni grande image, ni en-tête d'événement */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"] .nl-bg{display:none!important}
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"]{background:transparent!important}
-/* menus des éveils et déchirure : sachet 3D immobile */
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .legend-event-pack3d:has(>img.lg-fige)>.legend-event-3d-frame{display:none!important}
-html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .legend-event-pack3d>img.lg-fige{visibility:visible!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:auto!important;height:90%!important;max-width:none!important;object-fit:contain!important;z-index:11!important;filter:drop-shadow(0 18px 28px #000a)!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"] :is(.nl-back,.nly-back,.nl-title,.nl-head h1,.nl-head h2){visibility:hidden!important}
+/* ouverture : fond de lumières bleues, aucun cadre autour du sachet */
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .psh-bg{background:radial-gradient(52% 52% at 50% 44%,#3b8bff52,transparent 70%),radial-gradient(70% 50% at 12% 100%,#1e4fd870,transparent 70%),radial-gradient(60% 50% at 92% 6%,#5fd0ff3a,transparent 70%),#0a0d19!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog :is(.psh-body,.psh-capL,.psh-cap,.psh-in,.sch.legend-sch){box-shadow:none!important;background:transparent!important;border-color:transparent!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .sch.legend-sch>img{object-fit:fill!important;width:100%!important;height:100%!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .sch.legend-sch::before,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .sch.legend-sch::after{display:none!important}
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .psh-float,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .psh-pile{animation:none!important}
+/* le fond de lumieres bleues du site reste derriere les boosters d'eveil */
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body:has(#viewRoot .nl[data-view="shop"])>#lg-da-fond{display:block!important}
 </style>
 <script id="lg-eventail-js">
 (()=>{
-const LOTS=[['team','Clan'],['waifu','Waifu'],['transfo','Éveil']],CLE='lg-sachets-3d-v3';
-let images={};try{images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
-const depart=Date.now();
-let depuis=false;
-/* chaque sachet est rendu par la scène 3D du site, puis figé en image : il ne bouge pas et ne coûte rien ensuite */
+const LOTS=[['normal','Normal'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['prestige','Prestige']],CLE='lg-sachets-3d-v4';
+let images={};try{for(const v of [1,2,3])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+const depart=Date.now(),echecs={};
 let enCours=false;
 /* la scène, avec l'illustration du booster demandé ; null tant que l'illustration se charge */
 function scene3d(lot){
@@ -59953,27 +59956,32 @@ function rogner(toile){
  const d=x.getImageData(0,0,c.width,c.height).data;let g=c.width,h=c.height,dr=0,bs=0;
  for(let py=0;py<c.height;py+=2)for(let px=0;px<c.width;px+=2)if(d[(py*c.width+px)*4+3]>60){if(px<g)g=px;if(px>dr)dr=px;if(py<h)h=py;if(py>bs)bs=py}
  if(dr-g<80||bs-h<120)return '';
- const o=document.createElement('canvas');o.width=dr-g+4;o.height=bs-h+4;o.getContext('2d').drawImage(c,g-2,h-2,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/webp',.9);
+ const lw=dr-g+4,lh=bs-h+4,r=Math.min(1,520/lw),o=document.createElement('canvas');o.width=Math.round(lw*r);o.height=Math.round(lh*r);o.getContext('2d').drawImage(c,g-2,h-2,lw,lh,0,0,o.width,o.height);return o.toDataURL('image/webp',.86);
 }
 function photographier(lot){
  const doc=scene3d(lot);if(!doc)return;
  enCours=true;
  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.setAttribute('sandbox','allow-scripts allow-same-origin');
- f.style.cssText='position:fixed;left:0;top:0;width:680px;height:650px;border:0;opacity:.01;pointer-events:none;z-index:-1;background:transparent';
+ f.style.cssText='position:fixed;left:0;top:0;width:700px;height:900px;border:0;opacity:.01;pointer-events:none;z-index:-1;background:transparent';
  /* garder l'image dessinée pour pouvoir la photographier */
  const garde='<script>(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return g.call(this,t,/webgl/.test(t)?Object.assign({},o,{preserveDrawingBuffer:true}):o)}})()<\/script>';
- /* le sachet entier tient dans la photo, bandes du haut et du bas comprises */
- const cadre=doc.replace('function P(e,t){return Math.max(70,Math.min(e>=768?390:e>=640?315:255,(t-36)*.70))}','function P(e,t){return Math.max(12,Math.min(e*.46,t*.44))}').replace('s=a>=640?24:40','s=0');
+ let cadre=doc;
+ for(const [a,b] of [
+  /* le sachet entier tient dans la photo */
+  ['function P(e,t){return Math.max(70,Math.min(e>=768?390:e>=640?315:255,(t-36)*.70))}','function P(e,t){return Math.max(12,Math.min(e*.46,t*.44))}'],['s=a>=640?24:40','s=0'],
+  /* bien droit, face à nous : ni flottement ni rotation */
+  ['Math.sin(.9*t)*.34','0'],['Math.sin(.65*t)*.07','0'],['o=.06*Math.sin(1.75*t),i=.015*Math.sin(1.1*t)','o=0,i=0'],
+  /* image fine */
+  ['Math.min(window.devicePixelRatio||1,g?u:1.5)','2'],['Math.min(window.devicePixelRatio||1,g?r:1.5)','2']])cadre=cadre.replace(a,b);
  f.srcdoc=cadre.replace(/<head[^>]*>/i,m=>m+garde);
  document.body.append(f);
  let essais=0,stable=0;
  const voir=setInterval(()=>{
   let src='';
-  try{const t=f.contentDocument?.querySelector('canvas');if(t&&++stable>7)src=rogner(t)}catch(e){}
-  if(src||++essais>60){clearInterval(voir);f.remove();enCours=false;if(src){images[lot]=src;try{localStorage.setItem(CLE,JSON.stringify(images))}catch{}}else echecs[lot]=(echecs[lot]||0)+1}
+  try{const t=f.contentDocument?.querySelector('canvas');if(t&&++stable>8)src=rogner(t)}catch(e){}
+  if(src||++essais>70){clearInterval(voir);f.remove();enCours=false;if(src){images[lot]=src;try{localStorage.setItem(CLE,JSON.stringify(images))}catch{}poser()}else echecs[lot]=(echecs[lot]||0)+1}
  },250);
 }
-const echecs={};
 /* le même sachet 3D figé sert à l'écran de déchirure */
 function habillerOuverture(){
  const n=images.normal;
@@ -59981,63 +59989,83 @@ function habillerOuverture(){
  const origine=window.legendSachetSpecial;
  if(origine&&!origine.__lg){const f=()=>{const r=origine(),src=images[globalThis.legendEventSelection?.lot];return r&&src?r.replace(/src="data:image\/[^"]*"/,()=>'src="'+src+'"'):r};f.__lg=1;window.legendSachetSpecial=f}
 }
-/* dans le menu d'un éveil, le sachet 3D qui tourne est remplacé par son image figée */
-function figerEveil(){
- const hote=document.querySelector('#viewRoot .nl[data-view="shop"] .nlsb-stage .legend-event-pack3d');
- const src=images[globalThis.legendEventSelection?.lot];
- if(!hote||!src)return;
- let img=hote.querySelector(':scope>img.lg-fige');
- if(!img){img=document.createElement('img');img.className='lg-fige';img.alt='';img.draggable=false;hote.append(img)}
- if(img.getAttribute('src')!==src)img.src=src;
-}
-function ouvrirEveil(lot,titre){
+const boutique=()=>document.querySelector('#viewRoot .nl[data-view="shop"]');
+function choisir(lot,titre){
+ if(lot==='prestige'){try{notify('Le booster Prestige arrive bientôt.')}catch{}return}
+ if(lot==='normal'){if(boutique())quitter();switchView('boosters');return}
+ if(boutique()&&globalThis.legendEventSelection?.lot===lot)return;
  const name=window.LEGEND_CATS?.[lot]?.[0]?.noms?.[0];
  if(!name||typeof globalThis.openNoel!=='function'){try{notify('Ce booster arrive bientôt.')}catch{}return}
- depuis=true;
  globalThis.legendEventSelection={name,anime:window.LEGEND_NEUFS?.[name]?.serie,titre,lot};
- globalThis.openNoel({legendCharacter:true});
- let essais=0;const va=setInterval(()=>{const b=document.querySelector('#viewRoot .nl [data-nl-view="shop"]');if(b){clearInterval(va);b.click();scrollTo(0,0)}else if(++essais>60||document.querySelector('#viewRoot .nl[data-view="shop"]'))clearInterval(va)},80);
+ /* directement sur les boosters, sans passer par l'accueil de l'événement */
+ globalThis.openNoel({legendCharacter:true,shop:true});
 }
-function bouton(i,nom,src){
- const b=document.createElement('button');b.type='button';b.style.setProperty('--i',i-2);b.style.setProperty('--a',Math.abs(i-2));
- b.innerHTML=(src?'<img alt="" draggable="false"><i aria-hidden="true"></i>':'<span><em>?</em>Prestige</span>')+'<b></b>';
- b.querySelector('b').textContent=nom;b.setAttribute('aria-label','Booster '+nom);
- if(src){b.querySelector('img').src=src;b.style.setProperty('--m','url("'+src+'")')}else b.classList.add('is-vide');
- return b;
+/* revient à l'accueil des événements, pour que l'onglet Combat ne reste pas bloqué sur un booster */
+let sortie=false;
+function quitter(){const b=document.querySelector('#viewRoot .nl[data-view="shop"] :is(.nl-back,.nly-back)');if(!b)return;
+ /* sans le rideau de transition : le retour est immediat, rien ne se redessine apres coup */
+ const rideau=globalThis.yuroWipe;sortie=true;try{globalThis.yuroWipe=null;b.click()}finally{globalThis.yuroWipe=rideau;sortie=false}}
+let bloc=null;
+function construire(){
+ bloc=document.createElement('div');bloc.id='lgEventail';
+ for(const [lot,titre] of LOTS){
+  const b=document.createElement('button');b.type='button';b.dataset.lot=lot;b.innerHTML='<b></b>';b.querySelector('b').textContent=titre;b.setAttribute('aria-label','Booster '+titre);
+  b.onclick=()=>choisir(lot,titre);bloc.append(b);
+ }
+ document.body.append(bloc);
 }
+function habiller(b,lot){
+ const src=images[lot],cle=src?'img':'vide';
+ if(b.dataset.etat!==cle){
+  b.dataset.etat=cle;b.querySelector(':scope>img,:scope>span')?.remove();
+  if(src){const i=document.createElement('img');i.alt='';i.draggable=false;b.prepend(i)}
+  else{const v=document.createElement('span');v.innerHTML=lot==='prestige'?'<em>?</em>Prestige':'';b.prepend(v)}
+  b.classList.toggle('is-vide',!src);
+ }
+ if(src&&b.firstElementChild.getAttribute('src')!==src)b.firstElementChild.src=src;
+}
+const visible=e=>!!e&&e.getClientRects().length>0;
 function poser(){
- const scene=document.querySelector('#viewRoot #boosterShop .bv4-stage');
- const la=!!scene&&scene.getClientRects().length>0;
- const frame=document.getElementById('legendBetaBooster3D');
- if(frame)frame.classList.toggle('lg-ouvre-grand',frame.offsetWidth*(frame.getBoundingClientRect().width/(frame.offsetWidth||1))>innerWidth*.8||frame.offsetWidth>innerWidth*.8);
- let ev=document.getElementById('lgEventail');
- const cles=['normal',...LOTS.map(l=>l[0])];
- if(!enCours&&(la||Date.now()-depart>3000)){const manque=cles.find(k=>!images[k]&&!(echecs[k]>=2));if(manque)photographier(manque)}
- habillerOuverture();figerEveil();
- const normal=images.normal,arts=LOTS.map(l=>images[l[0]]);
- const pret=la&&normal&&arts.every(Boolean);
- document.body.classList.toggle('lg-eventail-on',!!(la&&(ev||pret)));
- if(pret&&(!ev||ev.parentNode!==scene)){
-  ev?.remove();ev=document.createElement('div');ev.id='lgEventail';
-  const n=bouton(0,'Normal',normal);n.classList.add('is-choisi');ev.append(n);
-  LOTS.forEach(([lot,titre],k)=>{const b=bouton(k+1,titre,arts[k]);b.onclick=()=>ouvrirEveil(lot,titre);ev.append(b)});
-  const v=bouton(4,'Prestige','');v.onclick=()=>{try{notify('Le booster Prestige arrive bientôt.')}catch{}};ev.append(v);
-  scene.append(ev);
- }
- /* un éveil ouvert depuis ici reste sous l'onglet Booster */
- const nl=document.querySelector('#viewRoot .nl');
- if(depuis){
-  if(la)depuis=false;
-  else if(nl){for(const x of document.querySelectorAll('#legendTopNav button,#lg-barre button')){const t=x.textContent.trim();if(t==='Booster'){x.classList.add('active');x.setAttribute('aria-current','page')}else if(t==='Combat'){x.classList.remove('active');x.removeAttribute('aria-current')}}}
- }
+ const nb=document.querySelector('#viewRoot #boosterShop .bv4-stage'),ev=boutique()?.querySelector('.nlsb-stage');
+ const scene=visible(ev)?ev:visible(nb)?nb:null;
+ if(!scene){if(bloc)bloc.style.display='none';return}
+ if(!bloc||!bloc.isConnected)construire();
+ const actif=scene===ev?globalThis.legendEventSelection?.lot||'team':'normal';
+ [...bloc.children].forEach((b,n)=>{b.style.setProperty('--n',n);b.style.setProperty('--a',Math.abs(n-2));b.classList.toggle('is-choisi',b.dataset.lot===actif);habiller(b,b.dataset.lot)});
+ /* taille : tout tient entre les panneaux de gauche et de droite */
+ bloc.style.display='';
+ const s=scene.getBoundingClientRect(),centre=s.left+s.width/2;
+ const cotes=scene===ev?document.querySelector('#viewRoot .nlsb-odds'):document.querySelector('#viewRoot .legend-main-odds-wrap,#viewRoot .legend-main-odds');
+ const c=cotes?.getBoundingClientRect();
+ const place=c&&c.left>centre?2*(c.left-centre)-28:Math.min(s.width,innerWidth)-28;
+ const bas=(scene===ev?document.querySelector('#viewRoot .nlsb-main .lg-ouvre'):document.querySelector('#viewRoot #boosterShop .bv4-below'))?.getBoundingClientRect();
+ const fond=bas&&bas.height?bas.top:s.bottom;
+ /* 5 sachets + 4 petits écarts */
+ const w=Math.max(56,Math.min(place/5.36,(fond-s.top-80)/1.6,190)),h=w*1.6;
+ bloc.style.setProperty('--w',w+'px');bloc.style.setProperty('--h',h+'px');
+ bloc.style.left=(centre+scrollX-5.32*w/2)+'px';bloc.style.top=((s.top+fond-h)/2+scrollY-10)+'px';
 }
-/* le retour d'un éveil ouvert d'ici ramène à l'éventail */
-addEventListener('click',e=>{
- if(!depuis)return;
- if(e.target.closest?.('#legendTopNav button,#lg-barre button')){depuis=false;return}
- if(e.target.closest?.('#viewRoot .nl .nl-back,#viewRoot .nl .nly-back')){e.preventDefault();e.stopImmediatePropagation();depuis=false;switchView('boosters')}
-},true);
-setInterval(()=>{if(!document.hidden)poser()},120);
+function suivre(){
+ const frame=document.getElementById('legendBetaBooster3D');
+ if(frame)frame.classList.toggle('lg-ouvre-grand',frame.offsetWidth>innerWidth*.8);
+ if(!enCours&&(document.querySelector('#viewRoot #boosterShop')||Date.now()-depart>3000)){const manque=LOTS.map(l=>l[0]).find(k=>k!=='prestige'&&!images[k]&&!(echecs[k]>=2));if(manque)photographier(manque)}
+ habillerOuverture();poser();
+ /* un éveil reste sous l'onglet Booster ; en partant, le surlignage revient à la page affichée */
+ 
+ if(boutique()){force=touche=true;allume('boosters')}
+ else if(force){force=false;allume(typeof view!=='undefined'?view:'boosters')}
+}
+let force=false,touche=false;
+const allume=route=>{for(const x of document.querySelectorAll('#legendTopNav [data-legend-route]')){const oui=x.dataset.legendRoute===route;x.classList.toggle('active',oui);if(oui)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')}};
+/* apres un passage par un eveil, le surlignage suit le bouton clique */
+addEventListener('click',e=>{const b=touche&&e.target.closest?.('#legendTopNav [data-legend-route]');if(b)setTimeout(()=>allume(b.dataset.legendRoute),60)},true);
+addEventListener('click',e=>{if(!sortie&&boutique()&&e.target.closest?.('#legendTopNav button,#lg-barre button'))quitter()},true);
+/* rafraîchir sur un éveil ramène à l'onglet Booster */
+addEventListener('pagehide',()=>{if(boutique())history.replaceState(null,'','#boosters')});
+/* posé dès que la page change, avant qu'elle soit dessinée */
+new MutationObserver(m=>{if(m.every(x=>bloc&&bloc.contains(x.target)))return;poser()}).observe(document.getElementById('viewRoot')||document.body,{childList:true,subtree:true});
+addEventListener('resize',poser);
+setInterval(()=>{if(!document.hidden)suivre()},120);
 })();
 </script>
 <style id="lg-boss-large">
