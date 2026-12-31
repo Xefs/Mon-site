@@ -745,6 +745,40 @@ function preparer(){
  }
  for(let i=0;i<34;i++)points.push({a:hasard(0,6.28),d:hasard(160,520),t:hasard(0,500),v:hasard(480,780)});
 }
+/* ── le décor : un portail au bout du tunnel et des traits de vitesse ── */
+const traits=[];
+function anneau(fin){const c=toile(512,512),x=c.getContext('2d');x.translate(256,256);x.shadowColor='#6fb6ff';
+ const rond=(r,l,coul,flou,tirets)=>{x.setLineDash(tirets||[]);x.lineWidth=l;x.strokeStyle=coul;x.shadowBlur=flou;x.beginPath();x.arc(0,0,r,0,6.2832);x.stroke()};
+ if(!fin){rond(208,9,'#bfe2ff',34);rond(208,3,'#ffffff',10);rond(186,2,'rgba(150,120,255,.85)',14);
+  x.setLineDash([]);x.lineWidth=3;x.strokeStyle='rgba(190,215,255,.8)';for(let i=0;i<48;i++){x.rotate(6.2832/48);x.beginPath();x.moveTo(212,0);x.lineTo(i%4?222:236,0);x.stroke()}}
+ else{rond(166,4,'#9d7bff',18,[60,22,8,22]);rond(146,2,'rgba(190,220,255,.8)',10,[5,13]);
+  x.setLineDash([]);x.font='700 26px serif';x.textAlign='center';x.fillStyle='rgba(210,230,255,.9)';for(const k of '伝説召喚英雄覚醒超越新星'){x.fillText(k,0,-116);x.rotate(6.2832/12)}}
+ return texture(c,true)}
+function trait(coul){const c=toile(256,16),x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,coul);g.addColorStop(1,'#fff');x.fillStyle=g;x.shadowColor=coul;x.shadowBlur=5;x.fillRect(0,6,250,4);return texture(c)}
+function semerDecor(){
+ TEX.anneau=anneau(0);TEX.runes=anneau(1);TEX.trait=trait('#6fb6ff');TEX.trait2=trait('#a77bff');TEX.coeur=halo('rgba(170,200,255,.95)','rgba(96,72,230,.45)');
+ for(let i=0,n=W<760?60:120;i<n;i++)traits.push({a:hasard(0,6.28),r:hasard(.16,.9)*Math.hypot(W,H)/2,u:Math.random(),v:hasard(.8,1.8),l:hasard(.05,.13),e:hasard(2,5),t:Math.random()<.35?'trait2':'trait'});
+}
+const charge=t=>fin?1:1-Math.pow(1-borne(t/4800),2);
+function portail(t,sortie){
+ const p=charge(t),saut=Math.pow(sortie,3),d=Math.min(W*.92,H*1.02)*(.62+.38*p)*(1+saut*4.5),nait=borne(t/700),souffle=1+.02*Math.sin(t/260);
+ gl.blendFunc(gl.ONE,gl.ONE);
+ plat(TEX.coeur,0,0,d*1.15*souffle,d*1.15*souffle,0,nait*(.3+.3*p));
+ plat(TEX.anneau,0,0,d*souffle,d*souffle,t/5200,nait*(.55+.45*p)*(1-saut*.6));
+ plat(TEX.runes,0,0,d*souffle,d*souffle,-t/3600,nait*(.35+.5*p)*(1-saut*.6));
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
+/* traits de lumière qui jaillissent du fond : ils s'allongent à mesure qu'ils approchent */
+function vitesse(t,sortie,dt){
+ const elan=.55+.45*charge(t)+3*doux(sortie),loin=Math.max(W,H);
+ gl.blendFunc(gl.ONE,gl.ONE);
+ for(const s of traits){
+  s.u=(s.u+dt/1500*s.v*elan)%1;
+  const q=s.u*s.u,r1=s.r*.12+q*(s.r+loin*.45),r0=Math.max(0,r1-(14+q*loin*s.l*elan)),c=Math.cos(s.a),n=Math.sin(s.a),m=(r0+r1)/2;
+  plat(TEX[s.t],c*m,n*m,r1-r0,s.e*(1+q*2.2),s.a,borne(s.u*2.2)*.8);
+ }
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
 function tunnel(t){
  if(!revele&&attendues&&(pretes>=attendues||t>1600)&&cartes.length){revele=t;
   /* les illustrations se suivent sans que deux voisines se ressemblent */
@@ -803,8 +837,9 @@ function image(){
  gl.clearColor(.043,.039,.071,1);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  plat(TEX.fond,0,0,W*1.25,H*1.5,0,1);
+ portail(t,sortie);vitesse(t,sortie,dt);
  tunnel(t);
- plat(TEX.ombre,0,0,Math.min(W*.9,760),Math.min(H*.7,520),0,1);
+ plat(TEX.ombre,0,0,Math.min(W*.8,660),Math.min(H*.5,380),0,.85*(1-sortie));
  forge(t,sortie);mots(t,sortie);
  if(fin&&!finPostee&&ms-fin>=600){finPostee=true;postMessage('ok')}
 }
@@ -826,7 +861,7 @@ onmessage=async e=>{
  TEX.fond=halo('rgba(52,86,190,.55)','rgba(28,30,80,.35)');TEX.ombre=halo('rgba(4,3,12,.94)','rgba(4,3,12,.6)');
  TEX.bleu=halo('#3f8cff','rgba(63,80,255,.25)');TEX.blanc=halo('#fff','rgba(143,196,255,.4)');TEX.point=halo('#fff','rgba(95,180,255,.7)');TEX.lame=lame();
  texte=toile(512,128);texteTex=texture(texte);
- preparer();t0=avant=performance.now();image();
+ preparer();semerDecor();t0=avant=performance.now();image();
  attendues=m.cartes.length;m.cartes.forEach(carte);
  try{const i=await createImageBitmap(await(await fetch(m.logo)).blob()),c=toile(1024,512);c.getContext('2d').drawImage(i,0,0,1024,512);logoTex=texture(c,true)}catch(x){}
 };
