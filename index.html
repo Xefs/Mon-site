@@ -5453,7 +5453,7 @@ function noelSpecialOwned(stat){const e=typeof ecoState==='function'?ecoState():
 function noelCraftSpecial(stat){const sp=typeof ECO_SPECIAL_MODS!=='undefined'?ECO_SPECIAL_MODS[stat]:null;if(!sp)throw Error('Objet inconnu.');const s=noelState();
  if(noelSpecialOwned(stat)>=sp.max)throw Error('Tu as déjà le '+sp.name+'.'); const all=(1<<NOEL_ITEMS.length)-1;if(((Number(s.ac)||0)&all)!==all)throw Error('Active les '+NOEL_ITEMS.length+' emplacements de l’Atelier.');s.ac=0;s.gm=Math.min(9,(Number(s.gm)||0)+1);return s.gm;}
 let NOEL_BOOSTER;
-if(!globalThis.__yuroSkip)try{NOEL_BOOSTER=Object.freeze({name:'Booster',price:1,packs:Object.freeze({1:1,2:2,5:5,10:10,25:25,50:50,100:100,200:200,500:500,1000:1000,2000:2000}),flakePack:Object.freeze({n:25,price:9000,max:10}),
+if(!globalThis.__yuroSkip)try{NOEL_BOOSTER=Object.freeze({name:'Booster',price:1,packs:Object.freeze({1:1,2:2,5:5,10:10,25:25,50:50,100:100,200:200,500:500,1000:1000,2000:2000,5000:5000}),flakePack:Object.freeze({n:25,price:9000,max:10}),
  lr:['manual-1e12a5c7-bcf1-417d-bdb5-254b0620b80b' ,'manual-28c1f1dc-ba09-423d-aee4-9a8b786c6c5c' ,'manual-ee5b9d8b-c4e1-41f7-a43d-2996d2e29c84' ,'manual-74197d19-b7c3-496e-bef8-756ee5aec4b3' ,'manual-73116a4d-dff6-49f7-8a34-083ebe223a32' ],
  w:Object.freeze({'manual-1e12a5c7-bcf1-417d-bdb5-254b0620b80b':.3}), 
  
@@ -17516,7 +17516,7 @@ if(!globalThis.__yuroSkip)try{(function(){
   
   const usable=list.filter(s=>s.id==='ki'?state.ki>=offer.price&&offer.price>0:s.stock>0);
   const chooser=usable.length>1||(usable.length===1&&usable[0].id!==src.id)?`<div class="bv4-pay" role="radiogroup" aria-label="Payer avec"><span>Payer avec</span>${list.filter(s=>usable.includes(s)||s.id===src.id).map(s=>`<button type="button" role="radio" class="bv4-chip is-${s.id==='ki'?'ki':'gift'}" data-bv4-pay="${s.id}" aria-checked="${s.id===src.id}">${s.id==='ki'?`${esc(s.label)} <b>${fr(offer.price)} ki / booster</b>`:`Gratuit <b>${fr(s.stock)}</b>`}</button>`).join('')}</div>`:'';
-  return `<h2 class="bv4-sr" id="purchaseTitle" tabindex="-1">Ouvrir ${esc(offer.name)}</h2><div class="batch-presets bv4-seg" role="group" aria-label="Nombre de boosters">${[1,5,10,25,50,100,200,500,1000,2000].map(v=>`<button type="button" data-batch-count="${v}" aria-pressed="${!window.lgTout&&v===q}">×${v}</button>`).join('')}<button type="button" data-batch-all aria-pressed="${!!window.lgTout}">ALL</button></div>${giftHTML(offer,list)}<button type="button" class="bv4-open is-${src.id}${src.id==='reward'?' is-free':''}" id="bv4Open" ${src.attr} data-source="${src.id}" ${ok?'':'disabled'}><span class="bv4-open-main">Ouvrir${n>1?' ×'+n:''}</span> <span class="bv4-open-pay">${esc(pay)}</span></button><p class="bv4-meta">${n*5} cartes${sub?' · '+esc(sub):''}</p>${pityHTML(offer)}${chooser}<p id="batchAvailability" class="bv4-note" role="status">${esc(note)}</p>`;}
+  return `<h2 class="bv4-sr" id="purchaseTitle" tabindex="-1">Ouvrir ${esc(offer.name)}</h2><div class="batch-presets bv4-seg" role="group" aria-label="Nombre de boosters">${[1,5,10,25,50,100,200,500,1000,2000,5000].map(v=>`<button type="button" data-batch-count="${v}" aria-pressed="${!window.lgTout&&v===q}">×${v}</button>`).join('')}<button type="button" data-batch-all aria-pressed="${!!window.lgTout}">ALL</button></div>${giftHTML(offer,list)}<button type="button" class="bv4-open is-${src.id}${src.id==='reward'?' is-free':''}" id="bv4Open" ${src.attr} data-source="${src.id}" ${ok?'':'disabled'}><span class="bv4-open-main">Ouvrir${n>1?' ×'+n:''}</span> <span class="bv4-open-pay">${esc(pay)}</span></button><p class="bv4-meta">${n*5} cartes${sub?' · '+esc(sub):''}</p>${pityHTML(offer)}${chooser}<p id="batchAvailability" class="bv4-note" role="status">${esc(note)}</p>`;}
  
  
  const ECLIPSE_PITY_KI=500000;
@@ -50551,7 +50551,7 @@ html:not(#_a) body:not(#_c) #viewRoot:not(#_d) .nlsb>aside.nlsb-odds li.lg-gp .n
  const peindre=()=>{prevu=false;racine.querySelectorAll('.nlsb>.nlsb-main').forEach(m=>{
    if(!origine(m).length)return;let z=m.querySelector(':scope>.lg-ouvre');
    if(!z){z=document.createElement('div');z.className='lg-ouvre';
-     z.innerHTML='<div class="lg-seg" role="group" aria-label="Nombre de boosters">'+[1,5,10,25,50,100,200,500,1000,2000,'ALL'].map(q=>'<button type="button" data-q="'+q+'">'+(q==='ALL'?q:'×'+q)+'</button>').join('')+'</div><button type="button" class="lg-go"><span>Ouvrir</span><small></small></button>';
+     z.innerHTML='<div class="lg-seg" role="group" aria-label="Nombre de boosters">'+[1,5,10,25,50,100,200,500,1000,2000,5000,'ALL'].map(q=>'<button type="button" data-q="'+q+'">'+(q==='ALL'?q:'×'+q)+'</button>').join('')+'</div><button type="button" class="lg-go"><span>Ouvrir</span><small></small></button>';
      z.onclick=e=>{const c=e.target.closest('button[data-q]');if(c){quantite=c.dataset.q==='ALL'?'ALL':Number(c.dataset.q);peindre();return}if(e.target.closest('.lg-go'))de(m,quantite)?.click()};
      m.append(z)}
    z.querySelectorAll('button[data-q]').forEach(b=>{const v=String(b.dataset.q===String(quantite));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
