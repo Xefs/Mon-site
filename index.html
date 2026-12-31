@@ -60243,8 +60243,8 @@ style.textContent='@keyframes lgBalance{0%,100%{transform:perspective(900px) rot
 +R+'>.fleche{position:absolute;top:calc(50% - 22px);width:44px;height:44px;margin:0;border-radius:50%;border:1px solid rgba(140,175,255,.3);background:rgba(13,17,32,.85);color:#fff;font:700 24px/1 system-ui;cursor:pointer;pointer-events:auto;z-index:9;display:flex;align-items:center;justify-content:center;padding:0 0 4px}'
 +R+'>.fleche:hover{background:#3b8bff;border-color:#3b8bff}'
 +R+'>.fleche.g{left:calc(50% - var(--w)*.64 - 22px)}'+R+'>.fleche.d{left:calc(50% + var(--w)*.64 - 22px)}'
-+R+'>.nom{position:absolute;left:50%;top:calc(50% + var(--h)/2 + 2px);transform:translateX(-50%);z-index:9;margin:0;padding:7px 18px;border:0;border-radius:99px;background:#3b8bff;color:#06101f;font:400 13px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap}'
-+R+'>.voisin{position:absolute;top:calc(50% + var(--h)*.31 - 28px);transform:translateX(-50%);z-index:9;margin:0;padding:5px 11px;border-radius:99px;border:1px solid rgba(140,175,255,.28);background:rgba(13,17,32,.85);color:#c9d6f5;font:400 10px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto}'
++R+'>.nom{position:absolute;left:50%;top:calc(50% + var(--h)/2 + 4px);transform:translateX(-50%);z-index:9;margin:0;padding:7px 18px;border:0;border-radius:99px;background:#3b8bff;color:#06101f;font:400 13px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap}'
++R+'>.voisin{position:absolute;top:calc(50% + var(--h)/2 + 4px);transform:translateX(-50%);z-index:9;margin:0;padding:5px 11px;border-radius:99px;border:1px solid rgba(140,175,255,.28);background:rgba(13,17,32,.85);color:#c9d6f5;font:400 10px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto}'
 +R+'>.voisin.vg{left:calc(50% - var(--w)*.64)}'+R+'>.voisin.vd{left:calc(50% + var(--w)*.64)}'
 
 +R+'::after{content:"";position:absolute;left:50%;top:calc(50% + var(--h)*.27);width:calc(var(--w)*1.8);height:calc(var(--h)*.3);transform:translateX(-50%);border-radius:50%;border:1px solid rgba(255,255,255,.1);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:0;pointer-events:none}'
@@ -60278,7 +60278,13 @@ bas.textContent=
 +C+'#boosterShop .bv4-pay>:not(button),'+C+'#boosterShop .bv4-pay::before{display:none!important}'
 +'html:has(body.lg-compact){overflow:hidden!important}'
 +C+'.nlsb-sub{position:fixed!important;left:var(--lg-c)!important;bottom:76px!important;top:auto!important;transform:translateX(-50%)!important;translate:none!important;margin:0!important;white-space:nowrap;z-index:31}'
-+C+'.nlsb-main .lg-ouvre{bottom:8px!important}'
++BOITE+'{height:118px!important;justify-content:flex-start!important}'
++C+'#boosterShop .bv4-act{justify-content:flex-start!important}'
++C+':is(.batch-presets,.lg-seg)>button{font:900 12px/26px "Zen Kaku Gothic New",sans-serif!important;letter-spacing:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#fff!important;transform:none!important}'
++C+':is(.batch-presets,.lg-seg)>button:is(.active,.on,.is-on,.is-active,.sel,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:#3b8bff!important;color:#0e0d12!important;text-shadow:none!important}'
++C+':is(#bv4Open,.lg-ouvre .lg-go){display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 6px 0 24px!important;border-radius:999px!important;font:900 16px/1 "Zen Kaku Gothic New",sans-serif!important;letter-spacing:.02em!important;text-transform:uppercase!important;transform:none!important}'
++C+':is(#bv4Open,.lg-ouvre .lg-go)>*{margin:0!important;padding:0!important;background:none!important;border:0!important;font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important}'
++C+':is(#bv4Open,.lg-ouvre .lg-go)>:last-child{padding:6px 14px!important;border-radius:999px!important;background:#121117b0!important;font-size:12px!important;text-transform:none!important}'
 +C+'.nlsb-sub{bottom:-200px!important}'
  /* panneaux : réduits d'un bloc et posés en bas, de part et d'autre */
 +C+':is(.personal-best-panel,.big-pulls,.nlsb-chase){position:fixed!important;left:var(--lg-gx)!important;right:auto!important;top:auto!important;width:292px!important;margin:0!important;transform:scale(var(--lg-s))!important;transform-origin:0 100%!important;translate:none!important;zoom:1!important}'
@@ -60289,6 +60295,9 @@ bas.textContent=
 +C+':is(.legend-main-odds-wrap,.nlsb-odds){position:fixed!important;left:var(--lg-dx)!important;right:auto!important;top:auto!important;bottom:calc(50vh - 263px * var(--lg-s))!important;width:292px!important;margin:0!important;transform:scale(var(--lg-s))!important;transform-origin:0 100%!important;translate:none!important;zoom:1!important}'
 +C+'.legend-main-odds-wrap .nlsb-odds{position:static!important;transform:none!important}'
 +C+'>#lgSolde{height:52px!important;transform:scale(var(--lg-s));transform-origin:100% 0}'
++C+'>#lgSolde,'+C+'>#lgRaccCopie button,'+C+'#viewRoot .lg-raccourcis button{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}'
++C+'>#lgSolde>span{border:0!important;text-shadow:0 1px 4px #000}'
++C+'>#lgRaccCopie button::before,'+C+'#viewRoot .lg-raccourcis button::before{display:none!important}'
 +C+'#legendTestOpen{left:12px!important;bottom:8px!important}';
 document.head.append(bas);
 let el=null,ouvert=false,cour=0,rot=0,roule=0,tic=0,dep=null,glisse=false,voulu=null,attente=0,dernier=0;
@@ -60347,7 +60356,7 @@ function mesurer(scene){
  const s=scene.getBoundingClientRect(),centre=s.left+s.width/2;
  const barre=document.getElementById('legendTopNav')?.getBoundingClientRect();
  const haut=Math.max(12,barre&&barre.height&&barre.top<innerHeight/2?Math.max(barre.bottom,66):0)+8;
- const w=Math.round(Math.max(120,Math.min((innerHeight-haut-160)/1.6,innerWidth*(innerWidth<700?.56:.24),420))),h=Math.round(w*1.6),large=w*2.4;
+ const w=Math.round(Math.max(120,Math.min((innerHeight-haut-172)/1.6,innerWidth*(innerWidth<700?.56:.24),420))),h=Math.round(w*1.6),large=w*2.4;
  const compact=innerWidth>=1051,racine=document.documentElement.style;
  document.body.classList.toggle('lg-compact',compact);
  if(compact){
