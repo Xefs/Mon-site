@@ -678,106 +678,175 @@ const t0=performance.now();(function montrer(){let reste=0;
   if(image||performance.now()-t0>9000){b.classList.add('lg-ok');if(!window.__lgCartes)window.__lgCartes=performance.now()}else reste++});
  if(reste&&z.isConnected)setTimeout(montrer,40)})();
 z.classList.add('lg-reel');
-})()}catch(e){console.warn('[chargement]',e)}</script><script id="lg-forge">
-/* Chargement : on file droit dans un tunnel de cartes (sol, plafond, murs) pendant que le L de Legend se forge, puis un coup de sabre révèle la suite.
-   Tout bouge par des animations du navigateur : elles restent fluides pendant que la page se prépare. */
-try{(()=>{
-const z=document.getElementById('yuroStartup'),mur=z?.querySelector('.lg-wall');if(!mur)return;
-const W=innerWidth,H=innerHeight,doux=false /* toujours animé, à la demande du joueur */;
-const P='html:not(#_z):not(#_z):not(#_z) body #yuroStartup';
-const logo='url("'+(window.LEGEND_LOGO?.img?.src||'')+'")';
-const st=document.createElement('style');
-st.textContent=
- P+' :is(.lg-core,.lg-name,.lg-bar,.lg-txt,.lg-floor,.lg-wave,.lg-comet,.lg-rays,.lg-spark,.ys-seal,.ys-name,.ys-bar,.ys-txt,.ys-k){display:none!important}'
-+P+' .lg-wall{position:absolute;inset:0;perspective:620px;perspective-origin:50% 50%;transform-style:preserve-3d;mask:none!important;-webkit-mask:none!important;z-index:1;animation:none!important;filter:none!important}'
-+P+' .lg-c{left:50%!important;top:50%!important;animation:none;opacity:0}'
-+P+' .lgf{position:absolute;inset:0;z-index:4;pointer-events:none;font-family:Outfit,system-ui,sans-serif}'
-+P+' .lgf>.fond{position:absolute;inset:0;background:radial-gradient(30% 34% at 50% 50%,#03030bf5 0,#03030bb0 45%,transparent 100%)}'
-+P+' .lgf>.bout{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;background:radial-gradient(closest-side,#4f8dff66,#5a3bff22 55%,transparent)}'
-+P+' .lgf-logo{position:absolute;left:50%;top:50%;width:var(--lw);height:var(--lh);margin:calc(var(--lh)/-2) 0 0 calc(var(--lw)/-2)}'
-+P+' .lgf-logo>i{position:absolute;inset:0;background:var(--logo) 0 0/100% 100% no-repeat}'
-+P+' .lgf-logo>b{position:absolute;left:50%;top:50%;width:150%;height:3px;margin:-1.5px 0 0 -75%;border-radius:3px;background:linear-gradient(90deg,transparent,#8fd0ff 35%,#fff 62%,transparent);box-shadow:0 0 18px 4px #5fb4ff;opacity:0}'
-+P+' .lgf-point{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #5fb4ff;opacity:0}'
-+P+' .lgf-eclair{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffffff 0,#8fc4ff99 14%,transparent 52%);opacity:0}'
-+P+' .lgf-texte{position:absolute;left:0;right:0;top:calc(50% + var(--lh)/2 + 22px);text-align:center;color:#cfe0ff;font-size:12px;letter-spacing:.34em;text-transform:uppercase;text-shadow:0 2px 8px #000}'
-+P+' .lgf-texte>strong{display:block;margin-bottom:6px;color:#fff;font:italic 900 26px/1 Archivo,"Arial Black",sans-serif;letter-spacing:.04em}';
-document.head.append(st);
-const el=(cl,parent,tag='div')=>{const n=document.createElement(tag);if(cl)n.className=cl;parent.append(n);return n};
-const scene=el('lgf lg-garde',z);el('fond',scene);el('bout',scene);
-
-/* ── le tunnel ── */
-const modeles=[...mur.querySelectorAll('.lg-c')];
-const s=Math.max(.42,Math.min(1,Math.min(W/1700,H/880)));
-const X=Math.max(W*.4,230),Y=Math.max(H*.47,300*s),FOND=-4200,PRES=470,TOUR=5200;
-/* [x, y, rotation] : deux files au sol, deux au plafond, deux rangées sur chaque mur */
-const files=[
- [-X*.42,Y,'rotateX(88deg)'],[X*.42,Y,'rotateX(88deg)'],
- [-X*.42,-Y,'rotateX(-88deg)'],[X*.42,-Y,'rotateX(-88deg)'],
- [-X,-150*s,'rotateY(74deg)'],[-X,160*s,'rotateY(74deg)'],
- [X,-150*s,'rotateY(-74deg)'],[X,160*s,'rotateY(-74deg)']];
-const PAR=W<760?6:10,vols=[];let n=0;
-if(modeles.length){
- files.forEach(([x,y,rot],f)=>{for(let i=0;i<PAR;i++,n++){
-  const c=n<modeles.length?modeles[n]:modeles[(n*7)%modeles.length].cloneNode(true);
-  if(n>=modeles.length){c.classList.add('lg-ok');mur.append(c)}
-  const pos=zz=>'translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,'+zz+'px) '+rot+' scale('+s.toFixed(2)+')';
-  const fixe=FOND+(PRES-FOND)*i/PAR;
-  vols.push(c.animate(doux?[{transform:pos(fixe),opacity:.8},{transform:pos(fixe),opacity:.8}]
-   :[{transform:pos(FOND),opacity:0},{transform:pos(FOND+(PRES-FOND)*.24),opacity:1,offset:.24},{transform:pos(PRES),opacity:1}],
-   {duration:TOUR,delay:-((i+(f*.37)%1)/PAR)*TOUR,iterations:Infinity}));
- }});
+})()}catch(e){console.warn('[chargement]',e)}</script><script type="text/plain" id="lg-forge-ouvrier">
+/* Dessine tout le chargement hors du fil de la page : rien ne saccade pendant qu'elle se prépare. */
+let gl,W,H,dpr,f=620,prog,loc,buf,t0=0,logoTex,cartes=[],pretes=0,attendues=0,revele=0,fin=0,finDemandee=false,avance=0,avant=0,finPostee=false;
+const TEX={},L=.156,FORGE=900,COUPE=1500,FINI=2150,FOND=-4200,PRES=470,TOUR=5200;
+const hasard=(a,b)=>a+Math.random()*(b-a),borne=v=>v<0?0:v>1?1:v,doux=v=>v*v*(3-2*v);
+const toile=(w,h)=>new OffscreenCanvas(w,h);
+function texture(c,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+ for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ if(mip)gl.generateMipmap(gl.TEXTURE_2D);return t}
+function halo(c1,c2){const c=toile(256,256),x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return texture(c)}
+function lame(){const c=toile(512,32),x=c.getContext('2d'),g=x.createLinearGradient(0,0,512,0);g.addColorStop(0,'rgba(95,180,255,0)');g.addColorStop(.4,'#8fd0ff');g.addColorStop(.62,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.shadowColor='#5fb4ff';x.shadowBlur=12;x.fillStyle=g;x.fillRect(0,13,512,6);return texture(c)}
+/* une carte = un seul dessin : illustration, cadre de sa rareté, nom */
+async function carte(c){try{
+ const img=await createImageBitmap(await(await fetch(c.art,{mode:'cors'})).blob());
+ const t=toile(256,512),x=t.getContext('2d');x.scale(256/200,512/286);
+ x.beginPath();x.roundRect(2,2,196,282,13);x.save();x.clip();
+ const k=Math.max(196/img.width,282/img.height);x.drawImage(img,100-img.width*k/2,2,img.width*k,img.height*k);
+ const g=x.createLinearGradient(0,170,0,286);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.92)');x.fillStyle=g;x.fillRect(0,170,200,116);x.restore();
+ x.lineWidth=5;x.strokeStyle=c.couleur;x.stroke();
+ if(c.nom){x.fillStyle='#fff';x.font='900 17px "Arial Black",Arial,sans-serif';x.fillText(c.nom.toUpperCase(),13,252,174);x.fillStyle=c.couleur;x.fillRect(13,260,34,3)}
+ cartes.push(texture(t,true));
+}catch(e){}finally{pretes++}}
+/* quatre coins (x,y,z) et leurs points d'image (u,v), dessinés d'un coup */
+const tri=new Float32Array(30);
+function dessiner(t,pts,n,alpha,clair){
+ gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(loc.a,alpha);gl.uniform1f(loc.c,clair||1);
+ gl.bufferData(gl.ARRAY_BUFFER,pts,gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,n);
 }
-
-/* ── le L forgé ── */
-const lw=Math.round(Math.min(460,W*.74)),lh=Math.round(lw/3.209),L=.156;
-scene.style.setProperty('--lw',lw+'px');scene.style.setProperty('--lh',lh+'px');
-const boite=el('lgf-logo',scene);boite.style.setProperty('--logo',logo);
-const hasard=(a,b)=>a+Math.random()*(b-a),FORGE=900,COUPE=1500,FINI=2150;
-const COL=2,LIG=5;
-for(let cx=0;cx<COL;cx++)for(let cy=0;cy<LIG;cy++){
- const x0=cx*L/COL*100,x1=(cx+1)*L/COL*100,y0=cy/LIG*100,y1=(cy+1)/LIG*100;
- /* chaque case se casse en deux éclats triangulaires */
- for(const pts of [[[x0,y0],[x1,y0],[x0,y1]],[[x1,y0],[x1,y1],[x0,y1]]]){
-  const e=el('',boite,'i');e.style.clipPath='polygon('+pts.map(p=>p[0]+'% '+p[1]+'%').join(',')+')';
-  e.style.transformOrigin=((x0+x1)/2)+'% '+((y0+y1)/2)+'%';
-  const a=hasard(0,6.28),d=hasard(.35,.8)*Math.max(W,H);
-  if(!doux)e.animate([{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) rotate('+hasard(-420,420)+'deg) scale('+hasard(.6,2.2)+')',opacity:0,filter:'brightness(3)'},
-   {opacity:1,offset:.35},{transform:'translate(0,0) rotate(0) scale(1)',opacity:1,filter:'brightness(1.7)'}],
-   {duration:hasard(560,FORGE),delay:hasard(0,220),easing:'cubic-bezier(.55,0,.2,1)',fill:'backwards'});
+function quad(t,a,b,c,d,alpha,clair,u0=0,u1=1){
+ const p=[a,u0,0,b,u1,0,c,u1,1,a,u0,0,c,u1,1,d,u0,1];
+ for(let i=0;i<6;i++){const q=p[i*3];tri.set([q[0],q[1],q[2],p[i*3+1],p[i*3+2]],i*5)}
+ dessiner(t,tri,6,alpha,clair);
+}
+/* rectangle face à nous, centré en (x,y), tourné de r */
+function plat(t,x,y,w,h,r,alpha,clair){const c=Math.cos(r),s=Math.sin(r),p=(u,v)=>[x+u*c-v*s,y+u*s+v*c,0];
+ quad(t,p(-w/2,-h/2),p(w/2,-h/2),p(w/2,h/2),p(-w/2,h/2),alpha,clair)}
+let files=[],sc=1,par=10,eclats=[],points=[],lw=0,lh=0,texte,texteTex,dit='';
+function preparer(){
+ sc=Math.max(.42,Math.min(1,Math.min(W/1700,H/880)));par=W<760?6:10;
+ const X=Math.max(W*.4,230),Y=Math.max(H*.47,300*sc),R=Math.PI/180;
+ /* sol, plafond, mur gauche, mur droit : [x, y, axe, angle] */
+ files=[[-X*.42,Y,0,88*R],[X*.42,Y,0,88*R],[-X*.42,-Y,0,-88*R],[X*.42,-Y,0,-88*R],
+  [-X,-150*sc,1,74*R],[-X,160*sc,1,74*R],[X,-150*sc,1,-74*R],[X,160*sc,1,-74*R]];
+ lw=Math.min(460,W*.74);lh=lw/3.2;
+ for(let cx=0;cx<2;cx++)for(let cy=0;cy<5;cy++){
+  const x0=cx*L/2,x1=(cx+1)*L/2,y0=cy/5,y1=(cy+1)/5;
+  for(const uv of [[[x0,y0],[x1,y0],[x0,y1]],[[x1,y0],[x1,y1],[x0,y1]]]){
+   const a=hasard(0,6.28),d=hasard(.35,.8)*Math.max(W,H);
+   eclats.push({uv,cx:(x0+x1)/2,cy:(y0+y1)/2,dx:Math.cos(a)*d,dy:Math.sin(a)*d,r:hasard(-7,7),s:hasard(.6,2.2),t:hasard(0,220),d:hasard(560,FORGE)});
+  }
+ }
+ for(let i=0;i<34;i++)points.push({a:hasard(0,6.28),d:hasard(160,520),t:hasard(0,500),v:hasard(480,780)});
+}
+function tunnel(t){
+ if(!revele&&attendues&&(pretes>=attendues||t>1600)&&cartes.length)revele=t;
+ if(!revele)return;
+ const entree=borne((t-revele)/500),liste=[];
+ for(let k=0;k<8;k++)for(let i=0;i<par;i++){
+  const u=((i+(k*.37)%1)/par+avance)%1,z=FOND+(PRES-FOND)*u;
+  liste.push({k,z,u,tex:cartes[(k*par+i)%cartes.length]});
+ }
+ liste.sort((a,b)=>a.z-b.z);/* les plus lointaines d'abord */
+ const hw=100*sc,hh=143*sc;
+ for(const c of liste){
+  const [x,y,axe,a]=files[c.k],ca=Math.cos(a),sa=Math.sin(a);
+  const p=(u,v)=>axe?[x+u*ca,y+v,c.z-u*sa]:[x+u,y+v*ca,c.z+v*sa];
+  const alpha=entree*borne(c.u/.24);
+  quad(c.tex,p(-hw,-hh),p(hw,-hh),p(hw,hh),p(-hw,hh),alpha,.42+.58*borne(c.u/.8));
  }
 }
-/* les étincelles aspirées vers la forge */
-const lx=-lw/2+lw*L/2;
-if(!doux)for(let i=0;i<34;i++){
- const p=el('lgf-point',scene),a=hasard(0,6.28),d=hasard(160,520);
- p.animate([{transform:'translate('+(lx+Math.cos(a)*d)+'px,'+Math.sin(a)*d+'px) scale(1.3)',opacity:0},{opacity:1,offset:.3},{transform:'translate('+lx+'px,0) scale(.2)',opacity:0}],
-  {duration:hasard(480,780),delay:hasard(0,500),easing:'ease-in'});
+function forge(t,sortie){
+ const lx=-lw/2+lw*L/2,grand=sortie<.3?1-.08*(sortie/.3):.92+2.5*Math.pow((sortie-.3)/.7,3),alpha=sortie<.3?1:1-(sortie-.3)/.7;
+ gl.blendFunc(gl.ONE,gl.ONE);
+ for(const p of points){const q=(t-p.t)/p.v;if(q<0||q>1)continue;const e=q*q,d=p.d*(1-e),taille=26*(1.2-q);
+  plat(TEX.point,lx+Math.cos(p.a)*d,Math.sin(p.a)*d,taille,taille,0,Math.sin(Math.PI*Math.min(1,q*.9+.1)))}
+ plat(TEX.bleu,0,0,lw*1.5*grand,lh*2.6*grand,0,.45*borne((t-FORGE)/500)*alpha);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ if(logoTex){
+  const coin=(u,v)=>[(u-.5)*lw*grand,(v-.5)*lh*grand,0];
+  if(t<FORGE+230)for(const s of eclats){
+   const q=borne((t-s.t)/s.d),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,reste=1-e,gx=(s.cx-.5)*lw,gy=(s.cy-.5)*lh,ech=1+(s.s-1)*reste,c=Math.cos(s.r*reste),n=Math.sin(s.r*reste);
+   for(let i=0;i<3;i++){const [u,v]=s.uv[i],px=((u-.5)*lw-gx)*ech,py=((v-.5)*lh-gy)*ech;
+    tri.set([gx+px*c-py*n+s.dx*reste,gy+px*n+py*c+s.dy*reste,0,u,v],i*5)}
+   dessiner(logoTex,tri,3,borne(q/.35),1+reste*1.6);
+  }
+  else quad(logoTex,coin(0,0),coin(L,0),coin(L,1),coin(0,1),alpha,1,0,L);
+  /* le coup de sabre : « egend » apparaît dans le sillage de la lame */
+  const p=doux(borne((t-COUPE)/330));
+  if(p>0){const u=L+(1-L)*p;quad(logoTex,coin(L,0),coin(u,0),coin(u,1),coin(L,1),alpha,1,L,u)}
+ }
+ gl.blendFunc(gl.ONE,gl.ONE);
+ const s=(t-COUPE+40)/460;
+ if(s>0&&s<1)plat(TEX.lame,lw*(-.9+1.7*doux(s)),lh*(.2-.42*doux(s)),lw*1.3,32,-.22,Math.min(1,Math.sin(Math.PI*s)*1.8));
+ const e=(t-FORGE-140)/420;
+ if(e>0&&e<1)plat(TEX.blanc,lx,0,lw*1.3,lw*1.3,0,.75*Math.sin(Math.PI*e));
+ if(sortie>.5)plat(TEX.blanc,0,0,W*1.6*(sortie-.3),W*1.6*(sortie-.3),0,.8*(sortie-.5)*2);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 }
-const eclair=el('lgf-eclair',scene);eclair.style.transform='translateX('+lx+'px)';
-eclair.animate([{opacity:0},{opacity:.75,offset:.25},{opacity:0}],{duration:420,delay:FORGE+140});
-/* le coup de sabre : « egend » apparaît dans le sillage de la lame */
-const suite=el('',boite,'i');
-suite.animate([{clipPath:'inset(-10% 100% -10% '+L*100+'%)'},{clipPath:'inset(-10% 0% -10% '+L*100+'%)'}],{duration:330,delay:COUPE,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'});
-const lame=el('',boite,'b');
-lame.animate([{transform:'rotate(-13deg) translateX(-75%)',opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{transform:'rotate(-13deg) translateX(65%)',opacity:0}],{duration:460,delay:COUPE-40,easing:'cubic-bezier(.3,0,.2,1)'});
-boite.animate([{filter:'drop-shadow(0 0 4px #3f8cff)'},{filter:'drop-shadow(0 0 26px #3f8cff)'},{filter:'drop-shadow(0 0 12px #3f8cff)'}],{duration:700,delay:COUPE+250,fill:'both'});
-
-const texte=el('lgf-texte',scene),pc=el('',texte,'strong'),mot=el('',texte,'span');
-const MOTS=['Forge de la légende','Invocation des cartes','Les héros arrivent','C’est parti'],t0=performance.now();
-let fini=false;
-const compter=()=>{if(fini||!z.isConnected)return;const p=Math.floor((1-Math.pow(1-Math.min(1,(performance.now()-t0)/4800),2))*94);pc.textContent=p+' %';mot.textContent=MOTS[p<30?0:p<70?1:2];requestAnimationFrame(compter)};compter();
-
+function mots(t,sortie){
+ const p=fin?100:Math.floor((1-Math.pow(1-borne(t/4800),2))*94),mot=['Forge de la légende','Invocation des cartes','Les héros arrivent','C’est parti'][fin?3:p<30?0:p<70?1:2];
+ if(p+mot!==dit){dit=p+mot;const x=texte.getContext('2d');x.clearRect(0,0,512,128);x.textAlign='center';x.shadowColor='#000';x.shadowBlur=8;
+  x.fillStyle='#fff';x.font='italic 900 44px "Arial Black",Arial,sans-serif';x.fillText(p+' %',256,52);x.fillStyle='#cfe0ff';x.font='600 19px Arial,sans-serif';x.fillText([...mot.toUpperCase()].join(' '),256,96,500);
+  gl.deleteTexture(texteTex);texteTex=texture(texte)}
+ plat(texteTex,0,lh/2+70,384,96,0,1-borne(sortie*3));
+}
+function image(){
+ (self.requestAnimationFrame||(c=>setTimeout(c,16)))(image);
+ const ms=performance.now(),t=ms-t0,dt=Math.min(50,ms-avant);avant=ms;
+ if(finDemandee&&!fin&&t>=FINI+150)fin=ms;
+ const sortie=fin?borne((ms-fin)/620):0;
+ avance+=dt/TOUR*(1+3.5*doux(sortie));
+ gl.clearColor(.043,.039,.071,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ plat(TEX.fond,0,0,W*1.25,H*1.5,0,1);
+ tunnel(t);
+ plat(TEX.ombre,0,0,Math.min(W*.9,760),Math.min(H*.7,520),0,1);
+ forge(t,sortie);mots(t,sortie);
+ if(fin&&!finPostee&&ms-fin>=600){finPostee=true;postMessage('ok')}
+}
+onmessage=async e=>{
+ const m=e.data;
+ if(m==='fin'){finDemandee=true;return}
+ ({W,H,dpr}=m);
+ gl=m.toile.getContext('webgl',{alpha:false,antialias:true});if(!gl){postMessage('non');return}
+ const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+ prog=gl.createProgram();
+ gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 u;uniform vec3 e;varying vec2 v;void main(){v=u;gl_Position=vec4(p.x*e.x,-p.y*e.y,0.,e.z-p.z);}'));
+ gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;uniform float a,c;void main(){vec4 t=texture2D(s,v);gl_FragColor=vec4(t.rgb*c,t.a)*a;}'));
+ gl.linkProgram(prog);gl.useProgram(prog);
+ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [nom,n,dec] of [['p',3,0],['u',2,12]]){const i=gl.getAttribLocation(prog,nom);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,20,dec)}
+ gl.uniform3f(gl.getUniformLocation(prog,'e'),f*2/W,f*2/H,f);
+ loc={a:gl.getUniformLocation(prog,'a'),c:gl.getUniformLocation(prog,'c')};
+ gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.enable(gl.BLEND);
+ TEX.fond=halo('rgba(52,86,190,.55)','rgba(28,30,80,.35)');TEX.ombre=halo('rgba(4,3,12,.94)','rgba(4,3,12,.6)');
+ TEX.bleu=halo('#3f8cff','rgba(63,80,255,.25)');TEX.blanc=halo('#fff','rgba(143,196,255,.4)');TEX.point=halo('#fff','rgba(95,180,255,.7)');TEX.lame=lame();
+ texte=toile(512,128);texteTex=texture(texte);
+ preparer();t0=avant=performance.now();image();
+ attendues=m.cartes.length;m.cartes.forEach(carte);
+ try{const i=await createImageBitmap(await(await fetch(m.logo)).blob()),c=toile(1024,512);c.getContext('2d').drawImage(i,0,0,1024,512);logoTex=texture(c,true)}catch(x){}
+};
+</script><script id="lg-forge">
+/* Chargement : on file droit dans un tunnel de cartes (sol, plafond, murs) pendant que le L de Legend se forge.
+   Le dessin est confié à un ouvrier séparé, pour rester fluide pendant que la page se prépare. */
+try{(()=>{
+const z=document.getElementById('yuroStartup'),mur=z?.querySelector('.lg-wall');
+if(!mur||typeof OffscreenCanvas!=='function'||!HTMLCanvasElement.prototype.transferControlToOffscreen)return;
+const vues=new Set(),cartes=[];
+for(const c of mur.querySelectorAll('.lg-c')){
+ const i=c.querySelector('img[data-card-art]'),art=i?.src;if(!art||vues.has(art))continue;vues.add(art);
+ cartes.push({art,nom:i.alt||c.querySelector('strong,h3,.card-name')?.textContent?.trim()||'',couleur:c.querySelector('.card-tile')?.style.getPropertyValue('--r').trim()||c.style.getPropertyValue('--g').trim()||'#8b7bff'});
+}
+const W=innerWidth,H=innerHeight,dpr=Math.min(1.25,devicePixelRatio||1);
+const toile=document.createElement('canvas');toile.className='lgw lg-garde';toile.width=W*dpr;toile.height=H*dpr;
+const ouvrier=new Worker(URL.createObjectURL(new Blob([document.getElementById('lg-forge-ouvrier').textContent],{type:'text/javascript'})));
+const hors=toile.transferControlToOffscreen();
+ouvrier.postMessage({toile:hors,W,H,dpr,cartes,logo:window.LEGEND_LOGO?.img?.src||''},[hors]);
+/* plus rien d'autre à peindre derrière : les anciens décors sont retirés */
+const P='html:not(#_z):not(#_z):not(#_z) body #yuroStartup';
+const st=document.createElement('style');
+st.textContent=P+'>:not(.lgw){display:none!important}'+P+'>canvas.lgw{position:absolute;inset:0;width:100%;height:100%;display:block}';
+document.head.append(st);z.append(toile);mur.replaceChildren();
+let finir=null;
+ouvrier.onmessage=e=>{if(e.data==='ok')finir?.();if(e.data==='non'){st.remove();toile.remove()}};
+ouvrier.onerror=()=>{st.remove();toile.remove();finir?.()};
 window.lgFinale=()=>{
- if(fini||!z.isConnected)return null;
- return new Promise(ok=>setTimeout(()=>{
-  fini=true;pc.textContent='100 %';mot.textContent=MOTS[3];
-  /* accélération : on jaillit hors du tunnel, le logo fonce vers nous */
-  for(const v of vols)v.updatePlaybackRate(4.5);
-  if(!doux)boite.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:1,offset:.3},{transform:'scale(3.4)',opacity:0}],{duration:620,easing:'cubic-bezier(.6,0,.8,.4)',fill:'forwards'});
-  texte.animate([{opacity:1},{opacity:0}],{duration:260,delay:120,fill:'forwards'});
-  eclair.style.transform='none';eclair.animate([{opacity:0},{opacity:.8}],{duration:320,delay:300,fill:'forwards'});
-  setTimeout(ok,600);
- },Math.max(0,FINI+150-(performance.now()-t0))));
+ if(finir||!z.isConnected||!toile.isConnected)return null;
+ return new Promise(ok=>{finir=()=>{ok();setTimeout(()=>ouvrier.terminate(),900)};ouvrier.postMessage('fin');setTimeout(finir,3200)});
 };
 })()}catch(e){console.warn('[chargement]',e)}
 </script>
