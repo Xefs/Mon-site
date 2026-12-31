@@ -43134,7 +43134,7 @@ function tauxEV(){
  const fr=(v,d)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
  li=document.createElement('li');li.className='lg-ev';li.dataset.lot=cle;
  li.style.setProperty('--r','linear-gradient(135deg,#f3e8ff 0%,#c084fc 45%,#9333ea 100%)');li.style.setProperty('--w',(Math.sqrt(b)*100).toFixed(1)+'%');
- li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Chance par booster</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
+ li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Boosters event uniquement</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
  const lignes=[...ul.children],nv=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='NV'),sc=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='SC');
  if(nv)nv.before(li);else if(sc)sc.after(li);else ul.prepend(li);
 }
@@ -60051,7 +60051,7 @@ function habiller(b,lot){
 }
 const visible=e=>!!e&&e.getClientRects().length>0;
 function poser(){
- descendre();outils();caler();
+ ligneEV();descendre();outils();caler();
  const nb=document.querySelector('#viewRoot #boosterShop .bv4-stage'),ev=boutique()?.querySelector('.nlsb-stage');
  const scene=visible(ev)?ev:visible(nb)?nb:null;
  if(!scene){if(bloc)bloc.style.display='none';return}
@@ -60114,9 +60114,9 @@ function outils(){
 let tableau=null;
 function caler(){
  const n=visible(document.querySelector('#viewRoot #boosterShop'))?document.querySelector('#viewRoot .legend-main-odds'):null;
- if(n&&visible(n)){const r=n.getBoundingClientRect();tableau={x:r.left+scrollX,y:r.top+scrollY};return}
+ if(n&&visible(n)){const r=(n.querySelector('.nlsb-oh')||n).getBoundingClientRect();tableau={x:r.left+scrollX,y:r.top+scrollY};return}
  const o=boutique()?.querySelector('.nlsb-odds');if(!o||!tableau||innerWidth<1051)return;
- const [px,py]=(o.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0),r=o.getBoundingClientRect();
+ const [px,py]=(o.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0),r=(o.querySelector('.nlsb-oh')||o).getBoundingClientRect();
  const dx=Math.round(tableau.x-(r.left+scrollX-px)),dy=Math.round(tableau.y-(r.top+scrollY-(py||0)));
  if(Math.abs(dx-px)>1||Math.abs(dy-(py||0))>1)o.style.setProperty('translate',dx+'px '+dy+'px','important');
 }
@@ -60136,6 +60136,17 @@ function descendre(){
  if(!o||ligne===null)return;
  const dy=ligne-naturel(o);pousser(o,dy);
  const sous=m.querySelector('.nlsb-sub');if(sous){const voulu=o.getBoundingClientRect().bottom+scrollY+10;pousser(sous,voulu-naturel(sous))}
+}
+/* la ligne EV est aussi affichée sur le booster normal : le tableau ne change plus de taille */
+function ligneEV(){
+ const ul=document.querySelector('#viewRoot #boosterShop .legend-main-odds ul');if(!ul||ul.querySelector(':scope>.lg-ev'))return;
+ const p=1-Math.pow(1-(window.legendTauxPlus?.eveil??.05)/100,1/5),b=1-Math.pow(1-p,5);if(!(b>0))return;
+ const fr=(v,d)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
+ const li=document.createElement('li');li.className='lg-ev';
+ li.style.setProperty('--r','linear-gradient(135deg,#f3e8ff 0%,#c084fc 45%,#9333ea 100%)');li.style.setProperty('--w',(Math.sqrt(b)*100).toFixed(1)+'%');
+ li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Boosters event uniquement</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
+ const nv=[...ul.children].find(x=>x.querySelector(':scope>b')?.textContent.trim()==='NV');
+ if(nv)nv.before(li);else ul.append(li);
 }
 function suivre(){
  const frame=document.getElementById('legendBetaBooster3D');
