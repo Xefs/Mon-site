@@ -59287,6 +59287,13 @@ const HABIT=[
  Q+'#tn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)>.da-top{height:56px!important;min-height:0!important;padding:0!important;margin:0!important}',
  Q+'#tn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .tn-nav{margin-top:0!important}',
  Q+'#themes:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)>button{padding:0 10px!important;height:40px!important;min-height:0!important;font-size:13px!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete{box-sizing:border-box!important;position:relative!important;flex:none!important;width:min(1216px,100%)!important;margin:0 auto 22px!important;padding:24px 30px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;border-radius:22px!important;border:1px solid #ffffff17!important;background:linear-gradient(110deg,#3b8bff38,#0d0d13e8 46%)!important;overflow:hidden!important;text-align:left!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete::before{content:""!important;position:absolute!important;left:0!important;top:18px!important;bottom:18px!important;width:4px!important;border-radius:0 4px 4px 0!important;background:#3b8bff!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete>div{display:flex!important;flex-direction:column!important;gap:6px!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete small{font:700 11px/1 Outfit,system-ui,sans-serif!important;letter-spacing:.34em!important;text-transform:uppercase!important;color:#8ec0ff!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete strong{font:400 46px/1 "Dela Gothic One","Arial Black",sans-serif!important;color:#fff!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete span{font:500 14px/1.5 Outfit,system-ui,sans-serif!important;color:#b9b7c8!important}',
+ Q+'#da-menu:not(#_a):not(#_b):not(#_c):not(#_d)>.lg-qtete>b{font:400 110px/.8 "Dela Gothic One",sans-serif!important;color:#ffffff0f!important;white-space:nowrap!important}',
  '*{scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}',
  /* plus de compte à gérer dans les jeux : ni bouton de profil ou de réglages, ni publication : le compte Legend sert partout */
  Q+'.da-moi,'+Q+'#pep .moi-chip,'+Q+'#pep .panneau,'+Q+'#pep [data-a="classement"],'+Q+'#tn [data-a="publier"],'+Q+'#tn form[data-f="com"],'+Q+'#tn .actions+p.petit,'+Q+'#bt #bt-nom,'+Q+'#bt h3:has(+#bt-nom),'+Q+'#bt .bloc:has(>#bt-nom:only-of-type):not(:has(#bt-code)){display:none!important}',
@@ -59338,6 +59345,8 @@ function habiller(){
   if(!sonActif()){this.muted=true;this.__lgMuet=1}else if(this.__lgMuet){this.muted=false;this.__lgMuet=0}return jouer.apply(this,arguments)}}
  if(!d.__lgTexte&&d.body){d.__lgTexte=1;new w.MutationObserver(()=>{for(const m of d.querySelectorAll('#bt p.msg'))if(m.textContent.startsWith('Pas besoin de compte'))m.textContent='Tu joues avec ton profil Legend : entre juste le code.'}).observe(d.body,{childList:true,subtree:true})}
  const menu=d.getElementById('da-menu');
+ /* encadré de tête : dit qu’on est sur le Quiz */
+ if(menu&&!menu.querySelector(':scope>.lg-qtete')){const t=d.createElement('div');t.className='lg-qtete';t.innerHTML='<div><small>Legend</small><strong>Quiz</strong><span>Tier list, musiques, blind test et tournois : choisis ton jeu.</span></div><b aria-hidden="true">クイズ</b>';const c=menu.querySelector('.choix-menu');c?c.before(t):menu.prepend(t)}
  if(menu&&!menu.__lg){menu.__lg=1;menu.addEventListener('cancel',e=>e.preventDefault())}
  return !!(menu&&d.querySelector('.da-top'));
 }
