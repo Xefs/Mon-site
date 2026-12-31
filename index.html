@@ -19485,7 +19485,7 @@ async function armLance(on){if(lanceBusy)return;lanceBusy=true;try{if(typeof clo
   if(go?.shop)ui.view='shop';else if(go?.id){const i=D.levels.findIndex(l=>l.id===go.id),L=D.levels[i];if(L?.boss){ui.view='boss';ui.bd=Math.max(0,bossIdxs().indexOf(i));}else if(L){ui.view='levels';ui.ch=L.ch||1;ui.sel=i;go.pick=i;}}
   try{if(typeof view!=='undefined'&&view!=='combat'&&typeof switchView==='function')await switchView('combat');}catch{}paint();scrollTo({top:0});
    
-  const sel=go?.pick!=null?'[data-nl-pick="'+go.pick+'"]':go?.shop?'.nlr [role=tab].is-shop':null;if(sel)for(let t=0;t<30;t++){const b=document.querySelector(sel);if(b){b.click();break;}await new Promise(r=>setTimeout(r,50));}};
+  const sel=go?.pick!=null?'[data-nl-pick="'+go.pick+'"]':null;if(sel)for(let t=0;t<30;t++){const b=document.querySelector(sel);if(b){b.click();break;}await new Promise(r=>setTimeout(r,50));}};
  
  const inFight=()=>state.story?.battle?.mode===MODE;
  if(typeof renderCombat==='function'){const prev=renderCombat;renderCombat=function(){if(storyMode===MODE&&!inFight()){paint();return;}return prev.apply(this,arguments);};}
