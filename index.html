@@ -59681,11 +59681,15 @@ function tracer(){const W=v.clientWidth,H=v.clientHeight,d=devicePixelRatio||1;i
   function point(s){const seg=[L,Q,T,Q,L,Q,T,Q];let i=0;while(i<7&&s>seg[i]){s-=seg[i];i++}
     const coin=(cx,cy,a0)=>{const a=a0+s/r;return [cx+r*Math.cos(a),cy+r*Math.sin(a),Math.cos(a),Math.sin(a)]};
     return [()=>[r+s,0,0,-1],()=>coin(w-r,r,-Math.PI/2),()=>[w,r+s,1,0],()=>coin(w-r,h-r,0),()=>[w-r-s,h,0,1],()=>coin(r,h-r,Math.PI/2),()=>[0,h-r-s,-1,0],()=>coin(r,r,Math.PI)][i]()}
-  const c=v.getContext('2d');c.scale(d,d);c.lineCap='round';c.strokeStyle='#fff';c.shadowColor='rgba(150,200,255,.9)';c.shadowBlur=5*d;
-  const ventres=Math.max(4,Math.round(P/460)),ondes=Math.max(8,Math.round(P/230));
-  for(const [dec,alpha,ep,am] of [[0,.7,1.2,1],[2.1,.4,.9,.75],[4.2,.25,.7,.55]]){c.globalAlpha=alpha;c.lineWidth=ep;c.beginPath();
-    for(let q=0;q<=P;q+=3){const [x,y,nx,ny]=point(Math.min(q,P-.01)),f=q/P*2*Math.PI,o=A*am*(.2+.8*Math.abs(Math.sin(f*ventres/2)))*Math.sin(f*ondes+dec);c[q?'lineTo':'moveTo'](M+x+nx*o,M+y+ny*o)}
-    c.closePath();c.stroke()}
+  const c=v.getContext('2d');c.scale(d,d);c.fillStyle='#fff';c.shadowColor='rgba(150,200,255,.9)';c.shadowBlur=5*d;
+  /* des vagues séparées : chacune a sa forme, et ses brins s'effilent aux deux bouts */
+  const n=Math.max(6,Math.round(P/400)),pas=P/n;
+  for(let k=0;k<n;k++){const long=pas*[.84,.74,.88,.78][k%4],debut=k*pas+(pas-long)/2,ondes=[1.5,2,2.5,1.5,3][k%5],phase=k*2.4;
+    for(const [dec,alpha,ep,am,de,a] of [[0,.85,1.7,1,0,1],[2,.5,1.3,.8,.12,.94],[4.1,.3,1,.65,.04,.8]]){const haut=[],bas=[];
+      for(let t=0;t<=1.0001;t+=.02){const u=Math.min(t,1),env=Math.sin(u*Math.PI),s=(debut+long*(de+(a-de)*u)+P)%P,[x,y,nx,ny]=point(Math.min(s,P-.01)),
+        o=A*am*(.35+.65*env)*Math.sin(u*ondes*2*Math.PI+phase+dec),e=ep/2*Math.pow(Math.max(0,env),.7);
+        haut.push([M+x+nx*(o+e),M+y+ny*(o+e)]);bas.push([M+x+nx*(o-e),M+y+ny*(o-e)])}
+      c.globalAlpha=alpha;c.beginPath();for(const [x,y] of haut.concat(bas.reverse()))c.lineTo(x,y);c.closePath();c.fill()}}
   /* les vagues passent derrière la barre du menu */
   const m=menu();cle=m.join();if(m.length){c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.shadowColor='transparent';c.beginPath();c.roundRect(...m);c.fill()}}
 let cle='';
