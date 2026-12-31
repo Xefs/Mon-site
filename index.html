@@ -60500,20 +60500,65 @@ globalThis.lgDechire={jouer,arreter:()=>{if(courant){courant.fini=true;nettoyer(
 </script>
 <script id="lg-eventail-js">
 (()=>{
-const LOTS=[['normal','Normal'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['prestige','Prestige']],CLE='lg-sachets-3d-v4';
-let images={};try{for(const v of [1,2,3])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+const LOTS=[['normal','Origin'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['prestige','Prestige']],CLE='lg-sachets-3d-v5';
+let images={};try{for(const v of [1,2,3,4])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
 const depart=Date.now(),echecs={};
 /* place de chaque sachet : position en largeurs de sachet, ligne, penché, descente */
 const PLACES={normal:[-.62,0,0,0],prestige:[.62,0,0,0],team:[-1.18,1,-6,8],waifu:[0,1,0,0],transfo:[1.18,1,6,8]};
 let enCours=false;
 /* la scène, avec l'illustration du booster demandé ; null tant que l'illustration se charge */
-function scene3d(lot){
+function scene3dNue(lot){
  let doc=window.LegendPackSource?.();if(!doc)return null;
  if(lot==='normal')return doc;
  const avant=globalThis.legendEventSelection;
  try{globalThis.legendEventSelection={lot,name:window.LEGEND_CATS?.[lot]?.[0]?.noms?.[0]};
   const d=window.legendSachetEvenement?.(doc,()=>{});return d&&d!==doc?d:null}
  finally{globalThis.legendEventSelection=avant}
+}
+/* le nom de chaque booster est imprimé dans l'illustration elle-même : il suit le sachet quand il tourne ou se déchire */
+const ETIQUETTES={
+ normal:{nom:'ORIGIN',kanji:'起源',c:['#fff1b0','#ffb020'],bord:'#ffcf5a',police:'"Dela Gothic One","Arial Black",sans-serif'},
+ team:{nom:'CLAN',kanji:'一族',c:['#ffd7c9','#ff3b30'],bord:'#ff5a45',police:'Impact,"Arial Black",sans-serif'},
+ waifu:{nom:'Waifu',kanji:'女神',c:['#ffffff','#7ee8a8'],bord:'#ffd79a',police:'"Segoe Script","Brush Script MT",cursive'},
+ transfo:{nom:'ÉVEIL',kanji:'覚醒',c:['#ffe0ec','#ff2a6d'],bord:'#ff6a9a',police:'"Yu Mincho","Hiragino Mincho ProN",Georgia,serif'}};
+const marques=new Map(),TEXTURE=/(key:"beta_edition"[^}]*?frontTextureUrl:")([^"]*)"/;
+async function imprimer(src,e){
+ const img=new Image();img.crossOrigin='anonymous';img.src=src;await img.decode();
+ const w=img.naturalWidth,h=img.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;
+ const x=o.getContext('2d');x.drawImage(img,0,0);
+ let s=Math.round(Math.min(h*.082,w*.15));const police=t=>'900 '+t+'px '+e.police;
+ try{await Promise.race([document.fonts.load(police(s),e.nom),new Promise(r=>setTimeout(r,800))])}catch{}
+ const cx=w/2,cy=h*.795;
+ /* un voile sombre fondu dans l'illustration, pour que le nom se lise sans cadre */
+ const v=x.createLinearGradient(0,cy-s*1.7,0,h);v.addColorStop(0,'rgba(8,4,14,0)');v.addColorStop(.34,'rgba(8,4,14,.72)');v.addColorStop(.72,'rgba(8,4,14,.6)');v.addColorStop(1,'rgba(8,4,14,0)');x.fillStyle=v;x.fillRect(0,cy-s*1.7,w,h-cy+s*1.7);
+ x.textAlign='center';x.textBaseline='middle';
+ const espace=v=>{if('letterSpacing' in x)x.letterSpacing=v+'px'};
+ /* au-dessus : la petite ligne d'édition entre deux filets */
+ const petit=Math.round(s*.27),ly=cy-s*.82,edition=e.kanji+' · LEGEND';
+ x.font='700 '+petit+'px "Yu Mincho",Georgia,serif';espace(petit*.22);x.fillStyle=e.bord;x.shadowColor='#000';x.shadowBlur=petit*.5;x.fillText(edition,cx,ly);
+ const demi=x.measureText(edition).width/2+petit;
+ for(const sens of[-1,1]){const g=x.createLinearGradient(cx+sens*demi,0,cx+sens*w*.4,0);g.addColorStop(0,e.bord);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(Math.min(cx+sens*demi,cx+sens*w*.4),ly-1,Math.abs(w*.4-demi),Math.max(2,h*.0022))}
+ /* le nom, en grandes lettres métallisées */
+ espace(s*.07);x.font=police(s);const large=x.measureText(e.nom).width;if(large>w*.82){s=Math.floor(s*w*.82/large);espace(s*.07);x.font=police(s)}
+ const d=x.createLinearGradient(0,cy-s/2,0,cy+s/2);d.addColorStop(0,e.c[0]);d.addColorStop(.55,e.c[0]);d.addColorStop(1,e.c[1]);
+ x.lineJoin='round';x.lineWidth=s*.13;x.strokeStyle='#140804';x.shadowColor='#000';x.shadowBlur=s*.45;x.strokeText(e.nom,cx,cy);x.shadowColor=e.bord;x.shadowBlur=s*.3;x.fillStyle=d;x.fillText(e.nom,cx,cy);
+ /* en dessous : la pastille du nombre de cartes */
+ const t=Math.round(Math.min(h*.028,w*.052)),py=cy+s*.98,texte='5 CARTES';
+ x.shadowBlur=0;x.font='800 '+t+'px "Arial Black",Arial,sans-serif';espace(t*.14);
+ const pw=x.measureText(texte).width+t*2,ph=t*1.9;
+ x.beginPath();x.roundRect(cx-pw/2,py-ph/2,pw,ph,ph/2);x.shadowColor='#000';x.shadowBlur=t*.7;x.fillStyle='rgba(10,6,18,.88)';x.fill();x.shadowBlur=0;x.lineWidth=Math.max(2,t*.11);x.strokeStyle=e.bord;x.stroke();
+ x.fillStyle='#fff';x.fillText(texte,cx,py+t*.06);
+ espace(0);
+ return o.toDataURL('image/webp',.92);
+}
+/* null tant que l'illustration marquée n'est pas prête, comme pour les illustrations qui se chargent */
+function scene3d(lot){
+ const doc=scene3dNue(lot),e=ETIQUETTES[lot];if(!doc||!e)return doc;
+ const m=doc.match(TEXTURE);if(!m)return doc;
+ const cle=lot+'|'+m[2].length+m[2].slice(-48),v=marques.get(cle);
+ if(v===undefined){marques.set(cle,null);imprimer(m[2],e).then(u=>marques.set(cle,u),x=>{console.warn('[booster]',x);marques.set(cle,'')});return null}
+ if(v===null)return null;
+ return v?doc.replace(TEXTURE,(t,a)=>a+v+'"'):doc;
 }
 /* rogne les bords transparents autour du sachet */
 function rogner(toile){
