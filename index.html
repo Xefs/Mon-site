@@ -60470,6 +60470,72 @@ window.LgCouleurs=couleurs; /* sert aussi au contour des cartes Nova */
 window.LgBrumeEvent={etat:()=>({ok:!!gl,cadres:cadres.size,teintes:[...teintes.values()].map(t=>t.v)})};
 })();
 </script>
+<script id="lg-fibres-lr">
+(()=>{
+/* Contour « Fibres de lumière » de toutes les cartes LR (rareté « Secret », hors event), teinté d'après l'illustration. */
+const L=400,H=520,cadres=new Set();let boucle=0,dernier=0,tourniquet=0,gl,src,U={};
+const fs="precision highp float;uniform float t,E;uniform int M;uniform vec3 ca,cb;\nfloat h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}\nfloat fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v*1.06;}\nfloat fil(float x,float k){return pow(max(1.-abs(2.*x-1.),0.),k);}\nvoid main(){\nvec2 s=vec2(gl_FragCoord.x/E,520.-gl_FragCoord.y/E);\nvec2 p=(s-vec2(200.,260.))*.75+vec2(150.,190.),v=p-vec2(150.,190.);\nvec2 q0=abs(v)-vec2(75.,111.)+10.;float d=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-10.,o=max(d,0.);\nif(d<-20.){gl_FragColor=vec4(0.);return;}\nvec2 w=vec2(fb(vec2(p.x*.03,p.y*.014+t*.6)),fb(vec2(p.x*.04+7.,p.y*.022+t*.9)));\nfloat a=atan(v.y/111.,v.x/75.);vec2 tr=vec2(cos(a),sin(a));\nfloat I=0.,mel=0.;vec3 lum=vec3(0.);\nif(M==0){ /* holographique : une feuille iris\u00e9e et froiss\u00e9e qui ondule */\n vec2 z=v*.017;vec2 q=vec2(fb(z+t*.07),fb(z+5.-t*.06));\n vec2 u=z+q*1.6;\n float ha=fb(u*1.4+t*.05),hx=fb((u+vec2(.04,0.))*1.4+t*.05),hy=fb((u+vec2(0.,.04))*1.4+t*.05);\n vec3 N=normalize(vec3(-(vec2(hx,hy)-ha)*55.,1.));\n float pli=1.-abs(N.z);\n float spec=pow(max(dot(N,normalize(vec3(-.5,-.6,.62))),0.),8.);\n float ou=smoothstep(.0,.16,ha+exp(-o/40.)*.6-.66);\n vec3 iris=.5+.5*cos(6.2832*(ha*2.6+N.x*.55+N.y*.35-t*.11+vec3(0.,.33,.67)));\n I=ou*(.08+spec*.5)+exp(-o/11.)*.45;\n lum+=iris*ou*(.16+pli*.75+spec*.7)*smoothstep(-2.,12.,d)+vec3(1.)*ou*pow(spec,4.)*.6;\n}else if(M==1){ /* magma : une roche noire fendue o\u00f9 coule la lave */\n vec2 z=v*.038+(vec2(fb(v*.03),fb(v*.03+9.))-.5)*1.3+vec2(0.,-t*.12);\n vec2 g=floor(z),f=fract(z);float d1=9.,d2=9.;\n for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=vec2(float(x),float(y));\n  vec2 r=c+vec2(h(g+c),h(g+c+17.))-f;float l=dot(r,r);if(l<d1){d2=d1;d1=l;}else if(l<d2)d2=l;}\n float fente=sqrt(d2)-sqrt(d1);\n float coule=fb(v*.022+vec2(0.,-t*.55)+fb(v*.05+t*.1));\n float chaud=smoothstep(.34,.66,coule+exp(-o/26.)*.3-.12);\n float bord=o-34.-(fb(tr*3.+t*.12)-.5)*70.;\n float roche=smoothstep(8.,-8.,bord);\n float lave=exp(-fente*fente/.012)*(.25+chaud*1.5)+exp(-fente/.22)*chaud*.45;\n I=roche*(lave+fb(z*3.)*.1+chaud*.12)+exp(-bord*bord/18.)*(.25+chaud*.8)+exp(-o/11.)*.55;\n mel=clamp(roche*chaud*exp(-fente*fente/.01)*1.3,0.,1.);\n}else if(M==2){ /* aquarelle : des taches de pigment qui s'\u00e9panouissent */\n float acc=0.,fr=0.;\n for(int k=0;k<9;k++){float fk=float(k);\n  float tt=t*.11+fk*.111;float e=floor(tt);float ph=fract(tt);\n  float an=fk*2.399+h(vec2(e,fk))*1.4;\n  vec2 c=vec2(cos(an),sin(an))*vec2(86.,124.)*(.92+.2*h(vec2(e,fk+2.)));\n  vec2 r=v-c;r+=(vec2(fb(v*.035+fk*3.+e),fb(v*.035+fk*5.+e+7.))-.5)*46.+(vec2(fb(v*.13+fk),fb(v*.13+fk+4.))-.5)*11.;\n  float R=10.+52.*(1.-pow(1.-ph,2.5));float l=length(r)-R;\n  float vie=smoothstep(0.,.12,ph)*smoothstep(1.,.62,ph);\n  float dedans=smoothstep(3.,-3.,l);\n  float lisere=exp(-pow(l+2.,2.)/10.);\n  float grain=.55+.9*fb(v*.06+fk*9.);\n  acc+=dedans*.24*grain*vie;fr+=lisere*.55*vie;\n  mel+=(dedans*.3+lisere)*vie*step(.5,h(vec2(e,fk+5.)));}\n I=acc+fr+exp(-o/11.)*.45;mel=clamp(mel,0.,1.);\n}else if(M==3){ /* fibres : de longs filaments soyeux qui s'enroulent autour de la carte */\n float L=length(v*vec2(1.3,.92));float an=atan(v.y*.92,v.x*1.3);\n for(int k=0;k<4;k++){float fk=float(k);\n  float onde=(n(v*.016+vec2(t*.18,fk*7.))-.5)*1.5+(n(v*.035-vec2(fk*3.,t*.22))-.5)*.45;\n  float b=an+onde+L*(.009+fk*.002)*(mod(fk,2.)<.5?1.:-1.)-t*.16*(mod(fk,2.)<.5?1.:-.7);\n  float N=34.+fk*13.;float u=b/6.28318*N;float id=mod(floor(u),N);\n  float x=(fract(u)-.5-(h(vec2(id,fk))-.5)*.6)*6.28318/N*L;\n  float R=62.+95.*h(vec2(id,fk+3.))*n(vec2(t*.3,id+fk*9.))+38.;\n  float fibre=(exp(-x*x/1.8)+exp(-x*x/14.)*.28)*smoothstep(R+28.,R-25.,L)*step(.22,h(vec2(id,fk+6.)));\n  float passe=pow(.5+.5*sin(L*.07-t*3.5+h(vec2(id,fk+1.))*30.),10.);\n  I+=fibre*(.85+passe*1.5);mel+=fibre*passe;}\n I+=exp(-o/11.)*.45;mel=clamp(mel,0.,1.);\n}else if(M==4){ /* organisme : un r\u00e9seau vivant de veines qui se reforme sans cesse */\n vec2 z=v*.03+(vec2(fb(v*.02+t*.08),fb(v*.02+6.-t*.07))-.5)*2.4;\n float m=n(z*1.6+vec2(sin(t*.21),cos(t*.17))*1.3)+n(z*1.6+7.-vec2(t*.13,t*.09));\n float raie=abs(sin(m*9.5));\n float veine=exp(-raie*raie/.05),creux=pow(raie,3.);\n float onde=pow(.5+.5*sin(length(v*vec2(1.3,.9))*.055-t*2.6),5.);\n float bord=o-40.-(fb(tr*4.+t*.15)-.5)*56.;\n float ou=smoothstep(10.,-12.,bord);\n I=ou*(veine*(.5+onde*1.3)+creux*.07)+exp(-bord*bord/14.)*.6+exp(-o/11.)*.5;\n mel=clamp(veine*onde*1.5,0.,1.);\n}else{ /* d\u00e9flagration : une puissance qui jaillit de la carte par vagues */\n float L=length(v*vec2(1.35,.95));float an=atan(v.y*.95,v.x*1.35);vec2 c=vec2(cos(an),sin(an));\n float jet=fb(c*7.+vec2(L*.018-t*1.6,0.));\n float jet2=fb(c*15.+vec2(0.,L*.03-t*2.8)+jet*2.);\n float portee=30.+95.*smoothstep(.3,.75,fb(c*4.+t*.35));\n float voile=smoothstep(.42,.75,jet)*smoothstep(portee,portee*.2,o);\n float traits=fil(jet2,9.)*exp(-o/(portee*.6));\n float vague=0.;for(int k=0;k<3;k++){float ph=fract(t*.45+float(k)*.333);\n  float m=o-ph*120.-(jet-.5)*34.;vague+=exp(-m*m/(6.+ph*60.))*(1.-ph)*(1.-ph);}\n I=voile*(.35+jet2*.6)+traits*1.1+vague*.9+exp(-o/11.)*.55;\n mel=clamp(traits*.9+vague*.5,0.,1.);\n}\nvec3 teinte=mix(ca,cb,mel*smoothstep(.05,.6,I));\nlum+=teinte*I+vec3(.92,.96,1.)*pow(min(I,1.5),3.)*.3;\n/* poussi\u00e8re de lumi\u00e8re */\nvec2 g=vec2(p.x/11.,(p.y+t*38.)/30.);float e=h(floor(g));\nlum+=mix(cb,vec3(1.),.5)*step(.93,e)*smoothstep(.26,0.,length((fract(g)-.5)*vec2(1.,.6)))*exp(-o/42.)*(.6+.4*sin(t*4.+e*90.));\nvec3 c=1.-exp(-lum*1.2);\nfloat ligne=d+(fb(p*.09+vec2(0.,t*1.2))-.5)*7.;\nc=max(c,mix(ca,vec3(1.),.35)*exp(-abs(ligne+1.)/3.4)*.95);\nc*=smoothstep(-13.,-2.,d);\nfloat bords=smoothstep(0.,30.,s.x)*smoothstep(400.,370.,s.x)*smoothstep(0.,30.,s.y)*smoothstep(520.,490.,s.y);\nc*=bords;\ngl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}",M=3;
+function init(){
+ if(gl!==undefined)return gl;
+ src=document.createElement('canvas');src.width=480;src.height=624;
+ gl=src.getContext('webgl',{premultipliedAlpha:true});
+ if(!gl)return gl=null;
+ const P=gl.createProgram();
+ for(const[type,code]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(type);gl.shaderSource(o,code);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn('fibres',gl.getShaderInfoLog(o));return gl=null}gl.attachShader(P,o)}
+ gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['t','E','M','ca','cb'])U[n]=gl.getUniformLocation(P,n);
+ src.addEventListener('webglcontextlost',()=>{for(const o of cadres)o.c.remove();cadres.clear();gl=undefined});
+ return gl;
+}
+/* la lecture des couleurs est partagée avec les cartes event */
+const couleurs=url=>window.LgCouleurs(url);
+const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r.width:0};
+function peindre(o,E,ms){
+ const t=o.teinte.v;if(!t)return;
+ const w=Math.round(L*E),ht=Math.round(H*E);
+ gl.viewport(0,0,w,ht);gl.uniform1f(U.E,E);gl.uniform1i(U.M,M);gl.uniform1f(U.t,ms/1000%600);gl.uniform3fv(U.ca,t[0]);gl.uniform3fv(U.cb,t[1]);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
+ o.x.clearRect(0,0,w,ht);o.x.drawImage(src,0,src.height-ht,w,ht,0,0,w,ht);
+}
+function tour(ms){
+ boucle=0;
+ for(const o of cadres)if(!o.c.isConnected)cadres.delete(o);
+ if(!cadres.size||!gl)return;
+ if(ms-dernier>32&&!document.hidden){
+  dernier=ms;
+  const grands=[],petits=[];
+  for(const o of cadres){const l=visible(o.carte);if(l)(l>240?grands:petits).push(o)}
+  for(const o of grands.slice(0,3))peindre(o,1.2,ms);
+  const n=Math.min(petits.length,grands.length?2:5);
+  for(let i=0;i<n;i++)peindre(petits[(tourniquet+i)%petits.length],.6,ms);
+  tourniquet+=n;
+ }
+ boucle=requestAnimationFrame(tour);
+}
+function poser(bord){
+ const carte=bord.parentElement;if(!carte)return;
+ const deja=carte.querySelector(':scope>canvas.lg-fibres');
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]'),url=img&&img.getAttribute('src');
+ if(bord.dataset.rarity!=='Secret'||bord.hasAttribute('data-ev')||!url||window.legendApercu?.(carte)){deja?.remove();return}
+ if(deja){const o=deja.lgFibres;if(o&&o.url!==url){o.url=url;o.teinte=couleurs(url)}return}
+ if(!window.LgCouleurs||!init())return;
+ /* la classe lg-halo reprend les réglages de cadre des auras */
+ const c=document.createElement('canvas');c.className='lg-halo lg-fibres';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
+ const o={c,x:c.getContext('2d'),carte,url,teinte:couleurs(url)};c.lgFibres=o;cadres.add(o);
+ if(!boucle)boucle=requestAnimationFrame(tour);
+}
+const SEL='.tcg-card-border';
+const scan=n=>{if(n.nodeType!==1)return;if(n.matches(SEL))poser(n);n.querySelectorAll(SEL).forEach(poser)};
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true});
+scan(document.documentElement);
+/* l'image d'une carte arrive ou change parfois après son cadre */
+setInterval(()=>scan(document.documentElement),1000);
+window.LgFibresLR={etat:()=>({ok:!!gl,cadres:cadres.size})};
+})();
+</script>
 <style id="lg-toast-da">
 /* notification de gain : panneau sombre, accent bleu, comme les compteurs du site */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #toast.toast{box-sizing:border-box!important;min-height:58px!important;height:auto!important;padding:11px 22px 11px 12px!important;gap:12px!important;align-items:center!important;overflow:hidden!important;border:1px solid #ffffff1f!important;border-radius:16px!important;background:linear-gradient(135deg,#3b8bff30,#121117f5 55%)!important;box-shadow:0 14px 34px #0009!important;color:#fff!important;font:800 15px/1.35 "Zen Kaku Gothic New",Outfit,system-ui,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important;text-shadow:none!important;clip-path:none!important}
