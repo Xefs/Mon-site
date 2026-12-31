@@ -39912,8 +39912,8 @@ const html3=lgHolo(html.replace(/(key:"beta_edition"[^}]*?frontTextureUrl:")[^"]
  function sync(){queued=false;if(document.documentElement.dataset.section==='boosters'&&!frame.hasAttribute('srcdoc'))frame.srcdoc=html3;const next=document.querySelector('#viewRoot .bv4-stage');if(stage!==next){if(stage)ro?.unobserve(stage);stage=next;if(stage)ro?.observe(stage)}
  const visible=document.documentElement.dataset.section==='boosters'&&stage&&!document.documentElement.classList.contains('legend-museum-active')&&document.getElementById('legend-evolution-import-shell')?.hidden!==false&&!document.getElementById('packDialog')?.open;
  if(!visible){frame.style.opacity='0';frame.style.pointerEvents='none';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;return}frame.removeAttribute('aria-hidden');frame.removeAttribute('tabindex');
- const r=stage.getBoundingClientRect(),w=Math.min(r.width,innerWidth<=700?470:680),h=innerWidth<=700?530:650;
- Object.assign(frame.style,{left:(r.left+(r.width-w)/2)+'px',top:(r.top+(r.height-h)/2)+'px',width:w+'px',height:h+'px',clipPath:'inset('+Math.max(0,(h-r.height)/2)+'px 0 '+Math.max(0,(h-r.height)/2)+'px 0)',visibility:'visible',opacity:'1',pointerEvents:'auto'});
+ const r=stage.getBoundingClientRect(),w=Math.min(r.width,innerWidth<=700?470:680),h=innerWidth<=700?530:650,k=innerWidth>=900?Math.min(1,r.height/560):1,coupe=Math.max(0,(h-r.height/k)/2);
+ Object.assign(frame.style,{left:(r.left+(r.width-w)/2)+'px',top:(r.top+(r.height-h)/2)+'px',width:w+'px',height:h+'px',clipPath:'inset('+coupe+'px 0 '+coupe+'px 0)',visibility:'visible',opacity:'1',pointerEvents:'auto'});frame.style.setProperty('transform',k<1?'scale('+k+')':'none','important');
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(sync)}}
  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-section','class']});new MutationObserver(schedule).observe(document.querySelector('#viewRoot')||document.body,{childList:true,subtree:true});const evo=document.getElementById('legend-evolution-import-shell');if(evo)new MutationObserver(schedule).observe(evo,{attributes:true,attributeFilter:['hidden']});
@@ -59728,6 +59728,23 @@ addEventListener('click',e=>{if(e.target.closest?.('a[href="#home"]'))sortie=0},
 addEventListener('click',()=>setTimeout(suivre,50),true);suivre(true);setInterval(suivre,300);})();
 </script>
 <style id="lg-lots">html body .bv4-seg,html body .lg-ouvre .lg-seg{flex-wrap:wrap!important;justify-content:center!important;height:auto!important;max-width:100%;border-radius:22px!important}html body .bv4-seg>button,html body .lg-ouvre .lg-seg>button{flex:0 0 auto!important;min-width:52px!important}html body .nlsb-buy{flex-wrap:wrap!important}</style>
+<style id="lg-tour-plein">/* La Tour (L’Ascension) occupe tout l’écran, sans bandes sur les côtés */
+html body:has(#infinity-entry) :is(main#main,#viewRoot,section.infinity-page):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p){width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html body:has(#infinity-entry) #infinity-entry:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p){width:100%!important;max-width:none!important;margin:-72px 0 0!important;height:100vh!important;height:100dvh!important;min-height:560px!important;border:0!important;border-radius:0!important}
+html body:has(#infinity-entry) section.infinity-page .infinity-layout:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p){display:none!important}
+</style>
+<style id="lg-boutique-ecran">/* Sur ordinateur, le booster et « Ouvrir » tiennent sur un seul écran */
+@media (min-width:900px){
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) .bv4-stage{height:clamp(230px,calc(100dvh - 425px),540px)!important;min-height:0!important;margin-top:4px!important;padding-top:8px!important;padding-bottom:4px!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) .bv4-below{gap:8px!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase{gap:8px!important;width:min(620px,100%)!important;max-width:620px!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase .bv4-seg{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:5px!important;width:100%!important;border-radius:18px!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase .bv4-seg>button{min-width:0!important;width:100%!important;height:34px!important;min-height:34px!important;padding:0!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase .bv4-gift{display:none!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase .bv4-open{min-height:56px!important;height:56px!important}
+html body #boosterShop:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p) #boosterPurchase .bv4-pay{margin:0!important}
+}
+</style>
 <style id="lg-anti-clignote">
 /* la barre de défilement garde toujours sa place : les onglets ne glissent plus de gauche à droite */
 html:not(.lr-sans-barre){scrollbar-gutter:stable!important}
