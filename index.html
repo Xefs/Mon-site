@@ -60061,17 +60061,17 @@ function animer(moi,s,info,carte,direct){
  /* le fond de la page prend la même couleur au même instant */
  const fond=document.getElementById('lgTeinte');
  const teindreFond=()=>{if(!fond)return;moi.fond={el:fond,t1:fond.style.getPropertyValue('--lg-t1'),t2:fond.style.getPropertyValue('--lg-t2')};
-  fond.style.transition='--lg-t1 .06s,--lg-t2 .06s,opacity .06s';fond.style.setProperty('--lg-t1',annonce[0]);fond.style.setProperty('--lg-t2',annonce[1])};
+  fond.style.transition='--lg-t1 .45s ease-out,--lg-t2 .45s ease-out,opacity .45s';fond.style.setProperty('--lg-t1',annonce[0]);fond.style.setProperty('--lg-t2',annonce[1])};
  const surgir=()=>{virer();teindreFond();sceau.classList.add('on');son('pack-chime',{tier:info.tier});
-  for(const t of toiles){t.style.transition='none';t.style.opacity='';t.animate([{scale:'1.08',filter:'brightness(3)'},{scale:'1.2',filter:'brightness(1.8)',offset:.25},{scale:'1',filter:'brightness(1)'}],{duration:460,easing:'ease-out'})}
+  for(const t of toiles){t.style.transition='none';t.style.opacity='';t.animate([{clipPath:'circle(9% at 50% 18%)',opacity:.55},{opacity:1,offset:.3},{clipPath:'circle(125% at 50% 18%)',opacity:1}],{duration:700,easing:'cubic-bezier(.3,.55,.35,1)'})}
  };
  const couleurs=[annonce[0],annonce[0],annonce[1],teintes[1]&&annonce[1]],grains=[],lueurs={};
  const lueur=c=>{if(!lueurs[c]){const o=lueurs[c]=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c);r.addColorStop(.4,c+'80');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,64,64)}return lueurs[c]};
  const jaillir=(xf,t,p)=>{
   const dt=Math.min(3,avant?(t-avant)/16.7:1);avant=t;
-  if(p>0){for(let n=(grains.length?5*dt:110)+Math.random();n>=1&&grains.length<260;n--){
+  if(p>0){for(let n=5*dt+Math.random();n>=1&&grains.length<260;n--){
    const e=Math.random()<.35,gx=tl+(Math.max(xf,tl+20)-tl)*Math.random(),bord=(gx-(tl+tr)/2)/((tr-tl)/2);
-   grains.push({e,x:gx,y:coupe+10,vx:bord*(e?1.8:.7)+(Math.random()-.5)*(e?1.6:.6),vy:-(e?1.6+Math.random()*3.4:.7+Math.random()*1.9),r:e?2+Math.random()*3.5:12+Math.random()*24,a:grains.length<110?Math.random()*.5:0,v:1/(e?35+Math.random()*40:30+Math.random()*35),c:couleurs[Math.random()*couleurs.length|0]});
+   grains.push({e,x:gx,y:coupe+10,vx:bord*(e?1.8:.7)+(Math.random()-.5)*(e?1.6:.6),vy:-(e?1.6+Math.random()*3.4:.7+Math.random()*1.9),r:e?2+Math.random()*3.5:12+Math.random()*24,a:0,v:1/(e?35+Math.random()*40:30+Math.random()*35),c:couleurs[Math.random()*couleurs.length|0]});
   }}
   x.save();x.globalCompositeOperation='destination-over';
   for(let i=grains.length-1;i>=0;i--){const g=grains[i];g.a+=g.v*dt;if(g.a>=1){grains.splice(i,1);continue}
