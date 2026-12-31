@@ -59697,11 +59697,17 @@ let cle='';
 function menu(){const t=document.querySelector('.topbar');if(!t)return [];const s=getComputedStyle(t,'::before'),b=t.getBoundingClientRect(),
   x=b.left+parseFloat(s.left),y=b.top+parseFloat(s.top),w=parseFloat(s.width),h=parseFloat(s.height);
   return s.content!=='none'&&w>0&&h>0?[x,y,w,h,parseFloat(s.borderTopLeftRadius)||0]:[]}
-let vu=null;
-function suivre(force){if(document.hidden)return;const l=document.querySelector('.gx-lobby'),ici=!!l&&l.checkVisibility();
+let vu=null,sortie=0;
+const ONGLETS='.topbar [data-legend-route],.lg-sbc-onglet,.lg-quiz-onglet,#lgPassBtn,.topbar [data-view]';
+/* au clic sur un autre onglet, on efface tout de suite, sans attendre que la page ait changé */
+function cacher(){sortie=Date.now()+700;vu=false;v.style.setProperty('display','none','important')}
+addEventListener('click',e=>{if(e.target.closest?.(ONGLETS))cacher()},true);
+addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#home')cacher()});
+function suivre(force){if(document.hidden||Date.now()<sortie)return;const l=document.querySelector('.gx-lobby'),ici=!!l&&l.checkVisibility()&&!document.body.classList.contains('lg-quiz-on'); /* le Quiz se pose par-dessus l'accueil */
   v.style.setProperty('display',ici?'block':'none','important');
   if(ici&&(force||!vu||menu().join()!==cle))tracer();vu=ici}
-addEventListener('resize',()=>suivre(true));addEventListener('hashchange',()=>setTimeout(suivre,50));
+addEventListener('resize',()=>suivre(true));addEventListener('hashchange',()=>{if(location.hash==='#home'){sortie=0;setTimeout(suivre,50)}});
+addEventListener('click',e=>{if(e.target.closest?.('a[href="#home"]'))sortie=0},true);
 addEventListener('click',()=>setTimeout(suivre,50),true);suivre(true);setInterval(suivre,300);})();
 </script>
 <script id="lg-sans-ulti">
