@@ -43117,6 +43117,8 @@ const GRAND=['position','left','top','width','height','translate','transform','m
 function placer(z,s){
  const main=document.querySelector('#viewRoot .nl .nlsb-main'),bords=main?[main,...main.querySelectorAll('button,canvas,.nlb-pack')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>20).map(r=>r.left):[],gauche=bords.length?Math.min(...bords):0,grand=gauche>=260&&innerWidth>=900;
  z.style.zoom='1';
+ /* page Booster compacte : le panneau est placé par la feuille de style, en bas à gauche */
+ if(document.body.classList.contains('lg-compact')){for(const k of GRAND)z.style.removeProperty(k);s.style.setProperty('--lg-h','104px');return}
  if(grand){
   const titre=[...document.querySelectorAll('#viewRoot .nl p,#viewRoot .nl span,#viewRoot .nl small')].find(e=>/avec tes cristaux/i.test(e.textContent)&&!e.children.length);
   const cale=innerWidth>=1200,haut=cale?188:Math.round(Math.max(120,(titre?titre.getBoundingClientRect().bottom:220)+14)),dispo=cale?Math.min(436,innerHeight-haut-10):innerHeight-haut-10,carte=Math.max(70,Math.min(132,Math.floor((dispo-(cale?128:104))/3))),haute=cale?dispo:carte*3+104;
@@ -60145,6 +60147,9 @@ function outils(){
   if(!copie){copie=document.createElement('div');copie.id='lgRaccCopie';document.body.append(copie)}
   const cle=cadre.map(c=>c.html).join('');
   if(copie.dataset.cle!==cle){copie.dataset.cle=cle;copie.textContent='';cadre.forEach((c,k)=>{const b=document.createElement('button');b.type='button';b.innerHTML=c.html;b.setAttribute('aria-label',c.nom);b.title=c.nom;Object.assign(b.style,{left:c.l+'px',top:c.t+'px',width:c.w+'px',height:c.h+'px',background:c.bg,border:c.bd,borderRadius:c.rad,color:c.col,boxShadow:c.om});b.onclick=()=>[...racc?.querySelectorAll('button')||[]].find(o=>(o.getAttribute('aria-label')||'')===c.nom)?.click();copie.append(b)})}
+  /* en mode compact, juste au-dessus des taux de drop, même après un changement de taille */
+  const taux=document.body.classList.contains('lg-compact')&&boutique()?.querySelector('.nlsb-odds');
+  if(taux&&visible(taux)){const r=taux.getBoundingClientRect(),e=Number(document.documentElement.style.getPropertyValue('--lg-s'))||1;repere={left:r.left+scrollX,top:r.top+scrollY-58*e,width:r.width,height:52*e}}
   Object.assign(copie.style,{display:'',left:repere.left+'px',top:repere.top+'px'});
  }
  const barre=document.getElementById('legendTopNav')?.getBoundingClientRect();
@@ -60156,6 +60161,7 @@ function outils(){
 /* dans un éveil, le tableau des taux reprend exactement la place de celui du booster normal */
 let tableau=null;
 function caler(){
+ if(document.body.classList.contains('lg-compact')){boutique()?.querySelector('.nlsb-odds')?.style.removeProperty('translate');return}
  const n=visible(document.querySelector('#viewRoot #boosterShop'))?document.querySelector('#viewRoot .legend-main-odds'):null;
  if(n&&visible(n)){const r=(n.querySelector('.nlsb-oh')||n).getBoundingClientRect();tableau={x:r.left+scrollX,y:r.top+scrollY};return}
  const o=boutique()?.querySelector('.nlsb-odds');if(!o||!tableau||innerWidth<1051)return;
@@ -60169,6 +60175,7 @@ function pousser(e,dy){if(Math.abs((parseFloat((e.style.translate||'').split(' '
 const naturel=e=>e.getBoundingClientRect().top+scrollY-(parseFloat((e.style.translate||'').split(' ')[1])||0);
 function descendre(){
  if(innerWidth<1051)return;
+ if(document.body.classList.contains('lg-compact')){for(const e of document.querySelectorAll('#viewRoot :is(.bv4-below,.lg-ouvre,.nlsb-sub)'))e.style.removeProperty('translate');return}
  const n=document.querySelector('#viewRoot #boosterShop .bv4-below');
  if(n&&visible(n)){
   const fin=n.querySelector('.bv4-pay')||n.querySelector('.bv4-meta')||n;
@@ -60236,7 +60243,7 @@ style.textContent='@keyframes lgBalance{0%,100%{transform:perspective(900px) rot
 +R+'>.fleche{position:absolute;top:calc(50% - 22px);width:44px;height:44px;margin:0;border-radius:50%;border:1px solid rgba(140,175,255,.3);background:rgba(13,17,32,.85);color:#fff;font:700 24px/1 system-ui;cursor:pointer;pointer-events:auto;z-index:9;display:flex;align-items:center;justify-content:center;padding:0 0 4px}'
 +R+'>.fleche:hover{background:#3b8bff;border-color:#3b8bff}'
 +R+'>.fleche.g{left:calc(50% - var(--w)*.64 - 22px)}'+R+'>.fleche.d{left:calc(50% + var(--w)*.64 - 22px)}'
-+R+'>.nom{position:absolute;left:50%;top:calc(50% + var(--h)/2 - 64px);transform:translateX(-50%);z-index:9;margin:0;padding:7px 18px;border:0;border-radius:99px;background:#3b8bff;color:#06101f;font:400 13px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap}'
++R+'>.nom{position:absolute;left:50%;top:calc(50% + var(--h)/2 + 2px);transform:translateX(-50%);z-index:9;margin:0;padding:7px 18px;border:0;border-radius:99px;background:#3b8bff;color:#06101f;font:400 13px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap}'
 +R+'>.voisin{position:absolute;top:calc(50% + var(--h)*.31 - 28px);transform:translateX(-50%);z-index:9;margin:0;padding:5px 11px;border-radius:99px;border:1px solid rgba(140,175,255,.28);background:rgba(13,17,32,.85);color:#c9d6f5;font:400 10px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto}'
 +R+'>.voisin.vg{left:calc(50% - var(--w)*.64)}'+R+'>.voisin.vd{left:calc(50% + var(--w)*.64)}'
 
@@ -60254,6 +60261,36 @@ style.textContent+=P+':is(.personal-best-panel,.big-pulls,.nlsb-chase){backgroun
 +P+':is(.bv4-page,.nl[data-view="shop"]){position:relative;z-index:30;pointer-events:none}'
 +P+':is(.bv4-page,.nl[data-view="shop"]) :is(button,a,input,label,summary,[role=button],.personal-best-panel,.big-pulls,.nlsb-chase,.legend-main-odds,.nlsb-odds,.batch-presets){pointer-events:auto}';
 document.head.append(style);
+/* ordinateur : tout ce qui entoure les sachets est réduit et rangé en bas, sans défilement */
+const C='html'+':not(#_z)'.repeat(46)+' body.lg-compact ';
+const bas=document.createElement('style');bas.id='lg-compact-css';
+const BOITE=C+':is(#boosterShop .bv4-below,.nlsb-main .lg-ouvre)';
+bas.textContent=
+ /* quantités et Ouvrir : transparents, sous le sachet */
+ BOITE+'{position:fixed!important;left:var(--lg-c)!important;right:auto!important;top:auto!important;bottom:6px!important;width:var(--lg-l,600px)!important;height:auto!important;margin:0!important;padding:0!important;transform:translateX(-50%)!important;translate:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;z-index:31;background:none!important;border:0!important;box-shadow:none!important}'
++C+'#boosterShop .bv4-act{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;width:var(--lg-l,600px)!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}'
++C+':is(.batch-presets,.lg-seg){display:grid!important;grid-template-columns:repeat(12,1fr)!important;gap:2px!important;width:var(--lg-l,600px)!important;margin:0!important;padding:2px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}'
++C+':is(.batch-presets,.lg-seg)>button{min-width:0!important;width:auto!important;height:26px!important;min-height:0!important;margin:0!important;padding:0!important;font-size:11px!important;text-shadow:0 1px 4px #000}'
++C+':is(#bv4Open,.lg-ouvre .lg-go){width:340px!important;height:36px!important;min-height:0!important;margin:0!important;background:rgba(59,139,255,.22)!important;border:1px solid rgba(120,170,255,.75)!important;box-shadow:none!important;color:#fff!important;font-size:15px!important}'
++C+':is(#bv4Open,.lg-ouvre .lg-go) *{color:#fff!important}'
++C+'#boosterShop .bv4-meta{display:none!important}'
++C+'#boosterShop .bv4-pay{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:8px!important;height:28px!important;min-height:0!important;margin:0!important}'
++C+'#boosterShop .bv4-pay>:not(button),'+C+'#boosterShop .bv4-pay::before{display:none!important}'
++'html:has(body.lg-compact){overflow:hidden!important}'
++C+'.nlsb-sub{position:fixed!important;left:var(--lg-c)!important;bottom:76px!important;top:auto!important;transform:translateX(-50%)!important;translate:none!important;margin:0!important;white-space:nowrap;z-index:31}'
++C+'.nlsb-main .lg-ouvre{bottom:8px!important}'
++C+'.nlsb-sub{bottom:-200px!important}'
+ /* panneaux : réduits d'un bloc et posés en bas, de part et d'autre */
++C+':is(.personal-best-panel,.big-pulls,.nlsb-chase){position:fixed!important;left:var(--lg-gx)!important;right:auto!important;top:auto!important;width:292px!important;margin:0!important;transform:scale(var(--lg-s))!important;transform-origin:0 100%!important;translate:none!important;zoom:1!important}'
++C+'.big-pulls{bottom:calc(50vh - 218px * var(--lg-s))!important}'
++C+'.personal-best-panel{bottom:calc(50vh + 4px * var(--lg-s))!important}'
++C+'.nlsb-chase{bottom:calc(50vh - 218px * var(--lg-s))!important}'
++C+'.nlsb-chase .lg-tete button{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;text-shadow:0 1px 4px #000,0 0 10px #000}'
++C+':is(.legend-main-odds-wrap,.nlsb-odds){position:fixed!important;left:var(--lg-dx)!important;right:auto!important;top:auto!important;bottom:calc(50vh - 263px * var(--lg-s))!important;width:292px!important;margin:0!important;transform:scale(var(--lg-s))!important;transform-origin:0 100%!important;translate:none!important;zoom:1!important}'
++C+'.legend-main-odds-wrap .nlsb-odds{position:static!important;transform:none!important}'
++C+'>#lgSolde{height:52px!important;transform:scale(var(--lg-s));transform-origin:100% 0}'
++C+'#legendTestOpen{left:12px!important;bottom:8px!important}';
+document.head.append(bas);
 let el=null,ouvert=false,cour=0,rot=0,roule=0,tic=0,dep=null,glisse=false,voulu=null,attente=0,dernier=0;
 const decalage=i=>((i-cour)%N+N)%N;
 function batir(){
@@ -60307,15 +60344,24 @@ function tourner(sens){
 }
 function mesurer(scene){
  const ev=!!scene.closest('.nl');
- const s=scene.getBoundingClientRect(),o=document.querySelector(ev?'#viewRoot .nlsb-main .lg-ouvre':'#viewRoot #boosterShop .bv4-act')?.getBoundingClientRect(),centre=o&&o.width?o.left+o.width/2:s.left+s.width/2;
+ const s=scene.getBoundingClientRect(),centre=s.left+s.width/2;
  const barre=document.getElementById('legendTopNav')?.getBoundingClientRect();
  const haut=Math.max(12,barre&&barre.height&&barre.top<innerHeight/2?Math.max(barre.bottom,66):0)+8;
  const w=Math.round(Math.max(120,Math.min((innerHeight-haut-160)/1.6,innerWidth*(innerWidth<700?.56:.24),420))),h=Math.round(w*1.6),large=w*2.4;
+ const compact=innerWidth>=1051,racine=document.documentElement.style;
+ document.body.classList.toggle('lg-compact',compact);
+ if(compact){
+  /* la place libre de chaque côté des sachets */
+  const bord=w*.97+18,libre=Math.min(centre-bord,innerWidth-centre-bord)-8,echelle=Math.max(.5,Math.min(.78,libre/292));
+  const poser=(n,v)=>{if(racine.getPropertyValue(n)!==v)racine.setProperty(n,v)};
+  poser('--lg-c',Math.round(centre)+'px');poser('--lg-l',Math.round(Math.min(600,2*bord-12))+'px');poser('--lg-s',echelle.toFixed(3));
+  poser('--lg-gx',Math.round(Math.max(8,centre-bord-292*echelle))+'px');poser('--lg-dx',Math.round(Math.min(centre+bord,innerWidth-292*echelle-8))+'px');
+ }
  el.style.setProperty('--w',w+'px');el.style.setProperty('--h',h+'px');
  el.style.left=(centre+scrollX-large/2)+'px';el.style.top=haut+'px';el.style.width=large+'px';el.style.height=(h+8)+'px';
 }
 function fermer(){
- if(!ouvert)return;ouvert=false;voulu=null;clearTimeout(attente);
+ if(!ouvert)return;ouvert=false;document.body.classList.remove('lg-compact');voulu=null;clearTimeout(attente);
  el.style.display='none';el.querySelectorAll('canvas.lg-flammes-toile').forEach(c=>c.remove());teinter(null);
 }
 carrousel={suivre(scene,lot){
