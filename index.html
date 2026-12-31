@@ -60269,8 +60269,8 @@ setInterval(peindre,60);
 </script>
 <script id="lg-evo-aizen">
 (()=>{
-/* Contour « Ascension », repris des anciennes cartes évoluées (retiré avec les contours animés), à l'essai sur la carte Nova d'Aizen.
-   ids : carte -> couleurs relevées sur son illustration (principale, accent). */
+/* Contour « Ascension », repris des anciennes cartes évoluées, sur toutes les cartes Nova.
+   La couleur est lue dans l'illustration de chaque carte ; AMB fixe à la main celles qu'on veut choisir (principale, accent). */
 const AMB={
  920005:{a:[.55,.25,1],b:[.93,.86,1]}    /* Aizen Nova : violet et lilas */
 };
@@ -60324,7 +60324,9 @@ function init(){
 }
 const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r.width:0};
 function peindre(o,E,ms){
- const w=Math.round(L*E),ht=Math.round(H*E),A=AMB[o.id];
+ const v=!AMB[o.id]&&window.LgCouleurs?.(o.url)?.v,A=AMB[o.id]||(v&&{a:v[0],b:v[1]});
+ if(!A)return;
+ const w=Math.round(L*E),ht=Math.round(H*E);
  gl.viewport(0,0,w,ht);gl.uniform1f(U.E,E);gl.uniform1f(U.t,ms/1000%600);gl.uniform3fv(U.ca,A.a);gl.uniform3fv(U.cb,A.b);
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(o.c.width!==w||o.c.height!==ht){o.c.width=w;o.c.height=ht}
@@ -60339,7 +60341,7 @@ function tour(ms){
   /* les grandes cartes à chaque image, les petites à tour de rôle */
   const grands=[],petits=[];
   for(const o of cadres){const l=visible(o.carte);if(l)(l>240?grands:petits).push(o)}
-  for(const o of grands)peindre(o,1.2,ms);
+  for(const o of grands.slice(0,3))peindre(o,1.2,ms);
   const n=Math.min(petits.length,grands.length?2:5);
   for(let i=0;i<n;i++)peindre(petits[(tourniquet+i)%petits.length],.6,ms);
   tourniquet+=n;
@@ -60349,17 +60351,22 @@ function tour(ms){
 let par=null,taille=-1;
 function carteDe(img){
  if(typeof cards==='undefined')return null;
- if(!par||taille!==cards.length){taille=cards.length;par=new Map(cards.filter(c=>AMB[c.id]).map(c=>[c.image,c.id]))}
+ if(!par||taille!==cards.length){taille=cards.length;par=new Map(cards.filter(c=>(c.rarity==='Nova'&&!c.legendEvent)||AMB[c.id]).map(c=>[c.image,c.id]))}
  return par.get(img.getAttribute('src'));
 }
 function poser(bord){
- const carte=bord.parentElement;if(!carte||window.legendApercu?.(carte)||carte.querySelector(':scope>canvas.lg-evo'))return;
- const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]');const id=img&&carteDe(img);
- if(!id||!init())return;
+ const carte=bord.parentElement;if(!carte)return;
+ const deja=carte.querySelector(':scope>canvas.lg-evo');
+ const img=carte.querySelector('.tcg-card-portrait img, img[data-card-art]'),url=img&&img.getAttribute('src');
+ const id=url&&!bord.hasAttribute('data-ev')&&!window.legendApercu?.(carte)?carteDe(img):null;
+ /* un cadre réutilisé pour une autre carte : le contour suit, ou s'en va */
+ if(!id){deja?.remove();return}
+ if(deja){const o=deja.lgEvo;if(o){o.id=id;o.url=url}return}
+ if(!init())return;
  carte.querySelector(':scope>canvas.lg-petale')?.remove();
  /* la classe lg-halo reprend les réglages de cadre des auras événement */
  const c=document.createElement('canvas');c.className='lg-halo lg-evo';c.width=c.height=0;c.setAttribute('aria-hidden','true');carte.append(c);
- cadres.add({c,x:c.getContext('2d'),carte,id});
+ const o={c,x:c.getContext('2d'),carte,id,url};c.lgEvo=o;cadres.add(o);
  if(!boucle)boucle=requestAnimationFrame(tour);
 }
 const SEL='.tcg-card-border';
@@ -60459,6 +60466,7 @@ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(scan))).observe(docume
 scan(document.documentElement);
 /* l'image d'une carte arrive ou change parfois après son cadre */
 setInterval(()=>scan(document.documentElement),1000);
+window.LgCouleurs=couleurs; /* sert aussi au contour des cartes Nova */
 window.LgBrumeEvent={etat:()=>({ok:!!gl,cadres:cadres.size,teintes:[...teintes.values()].map(t=>t.v)})};
 })();
 </script>
