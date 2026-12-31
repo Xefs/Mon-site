@@ -59899,42 +59899,55 @@ const html=document.documentElement,doux=false /* toujours animé, à la demande
 const P='html'+':not(#_z)'.repeat(48);
 const style=document.createElement('style');
 style.textContent=P+' body>#lgEntree{position:fixed;inset:0;z-index:2147483645;cursor:pointer;margin:0}'
-+'#lgEntree>.voile{position:absolute;inset:0;background:radial-gradient(60% 34% at 50% 50%,'+(c.rarity==='Nova'?'#12323f':'#2c1f47')+' 0,#0d0c10 72%)}'
++'#lgEntree{overflow:hidden}#lgEntree.lg-garde>.voile{position:absolute;inset:0;background:radial-gradient(60% 34% at 50% 50%,'+(c.rarity==='Nova'?'#12323f':'#2c1f47')+' 0,#0d0c10 72%)}'
++'#lgEntree.lg-garde>.haut{clip-path:polygon(0 0,100% 0,100% 36%,0 64%)}#lgEntree.lg-garde>.bas{clip-path:polygon(0 63.8%,100% 35.8%,100% 100%,0 100%)}'
++'#lgEntree.lg-garde>.kanji{position:absolute;inset:0;display:grid;place-items:center;font:900 min(52vh,30vw)/1 "Yu Mincho","Hiragino Mincho ProN",serif;color:#fff;white-space:nowrap;opacity:0}'
++'#lgEntree.lg-garde>.aura{position:absolute;left:50%;top:50%;width:90vmin;height:46vmin;margin:-23vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(closest-side,'+(c.rarity==='Nova'?'#4fd6ff88':'#b06bff99')+',transparent);opacity:0}'
++'#lgEntree.lg-garde>.onde{position:absolute;left:50%;top:50%;width:110vmin;height:110vmin;margin:-55vmin 0 0 -55vmin;border-radius:50%;border:5px solid '+(c.rarity==='Nova'?'#9ae8ff':'#cfa6ff')+';opacity:0}'
++'#lgEntree.lg-garde>.lame{position:absolute;left:-10%;width:120%;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 24px 6px '+(c.rarity==='Nova'?'#4fd6ff':'#b06bff')+';opacity:0}'
 +P+' body>#lgEntree .lg-pres{pointer-events:none}'
 +P+'.lg-entree-active body #lgPlein .lg-pres{visibility:hidden!important}';
 document.head.append(style);
 const zone=document.createElement('div');zone.id='lgEntree';zone.className='lg-garde';zone.setAttribute('aria-hidden','true');
-const voile=document.createElement('div');voile.className='voile';zone.append(voile);
+const el=(cl,t)=>{const n=document.createElement('div');n.className=cl;if(t)n.textContent=t;zone.append(n);return n};
+const haut=el('voile haut'),bas=el('voile bas');
 document.body.append(zone);html.classList.add('lg-entree-active');
 let fini=false;
 const fin=()=>{if(fini)return;fini=true;zone.remove();style.remove();html.classList.remove('lg-entree-active')};
 const attendre=ms=>new Promise(r=>setTimeout(r,ms));
 let passer;const saute=new Promise(r=>passer=r);zone.addEventListener('click',()=>passer());
+/* toute la scène tient en une demi-seconde : sabre (0 à 0,14 s), le nom claque, puis l'écran tranché s'ouvre (0,3 à 0,5 s) */
 async function jouer(vraie){
- /* le style du site verrouille la plaque : c'est son porteur, de la taille de l'écran, qui bouge */
- const porteur=document.createElement('div');porteur.style.cssText='position:absolute;inset:0;transform:translateZ(0)';
- const p=vraie.cloneNode(true);porteur.append(p);zone.append(porteur);
+ const porteur=document.createElement('div');porteur.style.cssText='position:absolute;inset:0;opacity:0';
+ const p=vraie.cloneNode(true);porteur.append(p);
  p.style.setProperty('background','none','important');
- await Promise.race([Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),attendre(300)]);
- try{await Promise.race([document.fonts.ready,attendre(400)])}catch{}
+ const nova=c.rarity==='Nova',teinte=nova?'#4fd6ff':'#b06bff';
+ const nom=String(c.nativeName||'').replace(/\s/g,'');
+ const kanji=el('kanji',nom&&nom.length<=4?nom:nova?'新星':'超越');
+ const aura=el('aura'),onde=el('onde'),lame=el('lame');
+ zone.append(porteur,lame);
+ await Promise.race([Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),attendre(200)]);
  const bloc=p.querySelector('div'),r=bloc.getBoundingClientRect(),dy=innerHeight/2-(r.top+r.height/2);
- const grand=Math.min(1.5,Math.max(1,innerWidth*.9/Math.max(1,p.querySelector('strong').getBoundingClientRect().width+420)));
+ const grand=Math.min(1.7,Math.max(1,innerWidth*.9/Math.max(1,p.querySelector('strong').getBoundingClientRect().width+420)));
  porteur.style.transformOrigin='50% '+(r.top+r.height/2)+'px';
- const centre='translateY('+dy+'px) scale('+grand+')';
- porteur.style.transform=centre;
- /* arrivée : les vagues s'ouvrent depuis le nom, le texte se resserre */
- p.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
- if(!doux){
-  p.querySelectorAll('img').forEach(i=>{const s=i.className==='d'?-1:1;i.animate([{translate:70*s+'px 0',scale:'.15 1',opacity:0},{translate:'0 0',scale:'1 1',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})});
-  [...bloc.children].forEach((n,k)=>n.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:420,delay:60+k*60,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));
- }
- await Promise.race([attendre(1100),saute]);
- /* départ : le voile s'efface sur la scène animée et la plaque glisse à sa place */
+ const a=(n,k,o)=>n.animate(k,{fill:'both',...o}),place=s=>'translateY('+dy+'px) scale('+s+')';
+ /* le coup de sabre, puis le nom qui claque */
+ a(lame,[{transform:'rotate(-12deg) translateX(-100%)',opacity:1},{transform:'rotate(-12deg) translateX(20%)',opacity:1,offset:.6},{transform:'rotate(-12deg) translateX(80%)',opacity:0}],{duration:190,easing:'cubic-bezier(.3,0,.2,1)'});
+ a(porteur,[{transform:place(grand*1.7),opacity:0},{transform:place(grand*.96),opacity:1,offset:.75},{transform:place(grand),opacity:1}],{duration:140,delay:40,easing:'cubic-bezier(.2,.7,.3,1)'});
+ a(kanji,[{opacity:0,transform:'scale(1.35)'},{opacity:.16,transform:'scale(1)'}],{duration:180,delay:60,easing:'ease-out'});
+ a(aura,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],{duration:200,delay:90,easing:'ease-out'});
+ a(onde,[{opacity:.95,transform:'scale(.15)'},{opacity:0,transform:'scale(1)'}],{duration:260,delay:150,easing:'ease-out'});
+ zone.animate([{translate:'0 0'},{translate:'-7px 4px'},{translate:'6px -3px'},{translate:'0 0'}],{duration:90,delay:160});
+ await Promise.race([attendre(300),saute]);
+ /* l'écran se fend le long de la lame pendant que la plaque descend à sa place */
  document.querySelector('#lgPlein>video.art')?.play().catch(()=>{});
- const duree=doux?350:850,courbe='cubic-bezier(.65,0,.25,1)';
- const a=porteur.animate([{transform:centre},{transform:'translateY(0) scale(1)'}],{duration:duree,easing:courbe,fill:'forwards'});
- voile.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.12)'}],{duration:duree,easing:'ease-in-out',fill:'forwards'});
- await Promise.race([a.finished,attendre(duree+200)]);
+ const duree=200,courbe='cubic-bezier(.6,0,.25,1)';
+ a(porteur,[{transform:place(grand),opacity:1},{transform:'translateY(0) scale(1)',opacity:1}],{duration:duree,easing:courbe});
+ a(haut,[{transform:'translate(0,0)'},{transform:'translate(6%,-105%)'}],{duration:duree,easing:courbe});
+ a(bas,[{transform:'translate(0,0)'},{transform:'translate(-6%,105%)'}],{duration:duree,easing:courbe});
+ for(const n of [kanji,aura])a(n,[{opacity:n===kanji?.16:1},{opacity:0}],{duration:130});
+ a(lame,[{transform:'rotate(-12deg) translateX(0)',opacity:1},{transform:'rotate(-12deg) translateX(0)',opacity:0}],{duration:duree});
+ await attendre(duree);
  fin();
 }
 /* on attend la fin du chargement, puis que la scène soit posée sur l'accueil */
