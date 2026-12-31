@@ -59232,6 +59232,8 @@ document.head.append(css);
 /* ce qui change à l'intérieur des jeux */
 const Q='html:not(#_a):not(#_b):not(#_c) ';
 const HABIT=[
+ /* Blind test : l'en-tête est plus bas qu'à l'origine, ses onglets ne doivent pas remonter hors de l'écran */
+ '@media (min-width:1101px){'+Q+'#bt>.bt-nav{margin-top:-50px!important;margin-bottom:26px!important}}',
  ':root{color-scheme:normal!important}select,input,textarea{color-scheme:dark}',
  Q+','+Q+'body{background:transparent!important}',
  Q+'dialog#da-menu,'+Q+'dialog#pep,'+Q+'dialog#bt,'+Q+'dialog#tn,'+Q+'dialog#da-menu::backdrop,'+Q+'dialog#pep::backdrop,'+Q+'dialog#bt::backdrop,'+Q+'dialog#tn::backdrop{background:transparent!important}',
