@@ -41122,7 +41122,7 @@ html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) body .trs2.is-locked::after,ht
 <script id="lg-da-js">
 /* Fond façon Light : de grandes lueurs de couleur et des points de lumière qui se déplacent tout seuls sur fond noir. */
 (()=>{
-const R=(a,b)=>a+Math.random()*(b-a),C=['#ffc83d','#ff4d8d','#4bd8ff','#2fe37a','#a77bff'];
+const R=(a,b)=>a+Math.random()*(b-a),C=['#3d8bff','#1f5fe0','#4bd8ff','#2743b8','#6aa8ff'];
 function poser(){
  if(document.getElementById('lg-da-fond'))return;
  const f=document.createElement('div');f.id='lg-da-fond';f.setAttribute('aria-hidden','true');
@@ -59503,10 +59503,14 @@ function presentation(c){if(!['Nova','Transcendant'].includes(c.rarity))return [
   ajouter(txt,'span','rang',c.rarity==='Nova'?'新星 · NOVA':'超越者 · SECRÈTE');ajouter(txt,'strong','',c.name);ajouter(txt,'span','serie',c.series||'');
   d.append(vague('g'),txt,vague('d'));return [d]}
 function poser(){
-  const lobby=document.querySelector('.gx-lobby'),c=e.actif?choisie():null;let z=document.getElementById('lgPlein');
-  if(!lobby||!c){z?.remove();lobby?.classList.remove('lg-plein-on');return}
+  const lobby=document.querySelector('.gx-lobby'),c=e.actif?choisie():null;let z=document.getElementById('lgPlein')||window.lgPleinGarde;
+  document.documentElement.classList.toggle('lg-plein-actif',!!c);
+  if(!c){z?.remove();window.lgPleinGarde=null;lobby?.classList.remove('lg-plein-on');return}
+  if(!lobby)return;
   const anime=e.anime&&animable(c),cle=c.id+':'+anime+':'+e.remplir;
-  if(!z||z.parentNode!==lobby){z?.remove();z=document.createElement('div');z.id='lgPlein';z.setAttribute('aria-hidden','true');lobby.prepend(z)}
+  if(!z){z=document.createElement('div');z.id='lgPlein';z.setAttribute('aria-hidden','true')}
+  if(z.parentNode!==lobby){lobby.prepend(z);z.querySelector('video')?.play().catch(()=>{})}
+  window.lgPleinGarde=z;
   lobby.classList.add('lg-plein-on');
   if(z.dataset.cle===cle)return;z.dataset.cle=cle;z.className=e.remplir?'remplir':'';
   const fond=new Image();fond.className='fond';fond.alt='';fond.src=vignette(c);
@@ -59519,6 +59523,7 @@ window.LegendPlein={etat:()=>e,menu,grille,regler(v){Object.assign(e,v);try{loca
 setInterval(()=>{if(!document.hidden)poser()},400);
 /* le menu est redessiné par le jeu : on repose l'image avant que l'ancien décor n'ait le temps d'apparaître */
 new MutationObserver(()=>poser()).observe(document.body,{childList:true,subtree:true});poser();
+addEventListener('hashchange',()=>{poser();requestAnimationFrame(poser)});addEventListener('click',()=>requestAnimationFrame(poser),true);
 })();
 </script>
 <style id="lg-drop-da">html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgDrop{display:flex;align-items:center;gap:16px;padding:14px 44px 14px 16px;border:2px solid transparent;border-radius:24px;background:linear-gradient(#141318f7,#141318f7) padding-box,linear-gradient(100deg,#ffc83d,var(--c) 45%,#a77bff 72%,#4bd8ff) border-box;box-shadow:0 14px 34px #0009,0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgDrop small{font:700 12px/1.3 'Zen Kaku Gothic New',system-ui,sans-serif;color:#cfc9da}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgDrop strong{font:400 17px/1.25 'Dela Gothic One','Arial Black',sans-serif;background:linear-gradient(100deg,#ffd45a,#ff8a3d,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgDrop em{align-self:flex-start;margin-top:3px;padding:5px 11px;border-radius:999px;background:var(--c);color:#121016;font:400 11px/1 'Dela Gothic One',sans-serif;letter-spacing:.04em}html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #lgDrop .x{top:8px;right:8px;width:30px;height:30px;border-radius:10px;border:2px solid #ffffff1f;background:#ffffff0d;color:#fff;font-size:17px;line-height:1}</style>
@@ -59713,6 +59718,30 @@ function suivre(force){if(document.hidden||Date.now()<sortie)return;const l=docu
 addEventListener('resize',()=>suivre(true));addEventListener('hashchange',()=>{if(location.hash==='#home'){sortie=0;setTimeout(suivre,50)}});
 addEventListener('click',e=>{if(e.target.closest?.('a[href="#home"]'))sortie=0},true);
 addEventListener('click',()=>setTimeout(suivre,50),true);suivre(true);setInterval(suivre,300);})();
+</script>
+<style id="lg-anti-clignote">
+/* la barre de défilement garde toujours sa place : les onglets ne glissent plus de gauche à droite */
+html:not(.lr-sans-barre){scrollbar-gutter:stable!important}
+/* sachet à déchirer : pas de dos de carte qui apparaît avant lui */
+html body #packDialog.psh-on:not(:has(#packSachet)) #packCards{opacity:0!important}
+/* menu avec ton image : l'ancien décor ne doit jamais repasser devant */
+html.lg-plein-actif body .gx-lobby :is(.gx-stage,.legend-second){display:none!important}
+/* fiche d'une carte : le panneau n'apparaît qu'une fois en place */
+html body #cardDialog.lg-ouvre .detail-info{opacity:0!important;transition:none!important}
+html body #cardDialog .detail-info{transition:opacity .18s}
+/* lueur de fond bleue : visible derrière le site, sans particules ni cartes */
+html body{background-color:transparent!important}
+html{background-color:#0e0d12}
+html body #lg-da-fond>:not(u){display:none!important}
+html body #lg-da-fond>u{opacity:.26}
+</style>
+<script id="lg-fiche-calme">
+/* posés directement sur la page : les autres styles du site ne peuvent pas les écraser */
+document.body.style.setProperty('background-color','transparent','important');
+(()=>{const h=document.documentElement,g=()=>h.style.setProperty('scrollbar-gutter',h.classList.contains('lr-sans-barre')?'auto':'stable','important');g();new MutationObserver(g).observe(h,{attributes:true,attributeFilter:['class']})})();
+(()=>{const d=document.getElementById('cardDialog');if(!d)return;let ouverte=false,t=0;
+new MutationObserver(()=>{if(d.open===ouverte)return;ouverte=d.open;clearTimeout(t);d.classList.toggle('lg-ouvre',ouverte);
+  if(ouverte)t=setTimeout(()=>d.classList.remove('lg-ouvre'),650)}).observe(d,{attributes:true,attributeFilter:['open']})})();
 </script>
 <script id="lg-sans-ulti">
 /* Ultimes, passifs et rôles retirés à la demande du joueur (30/12) : on se bat avec l'attaque et les stats.
