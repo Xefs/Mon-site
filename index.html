@@ -59240,11 +59240,13 @@ const HABIT=[
  Q+'.da-top .da-marque b>*,'+Q+'#pep div.top .grp button.marque>*{display:none!important}',
  Q+'.da-top .da-marque b::before,'+Q+'.da-top .da-marque b::after{content:none!important}',
  Q+'.da-top .da-marque b::after,'+Q+'#pep div.top .grp button.marque::after{content:"‹ Quiz"!important;display:inline-block!important;position:static!important;clip-path:none!important;transform:none!important;width:auto!important;height:auto!important;padding:13px 20px;border-radius:14px;background:#1b1922e6;border:1px solid #ffffff2e;color:#fff;-webkit-text-fill-color:#fff;font:400 13px/1 "Dela Gothic One",sans-serif;text-shadow:none;cursor:pointer}',
+ /* « ‹ Quiz » : juste sous le logo Legend, aligné sur son bord gauche */
+ Q+'body .da-top .da-marque,'+Q+'body #pep div.top .grp button.marque{position:fixed!important;left:var(--lg-g,27px)!important;top:2px!important;right:auto!important;bottom:auto!important;margin:0!important;width:auto!important;transform:none!important;display:flex!important;justify-content:flex-start!important;z-index:40!important}',
  '*{scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}',
- /* plus de compte propre aux jeux : ni bouton de profil ou de réglages, ni « entre amis », ni publication : le compte Legend sert partout */
- Q+'.da-moi,'+Q+'#pep .moi-chip,'+Q+'#pep .panneau,'+Q+'#pep [data-a="multi"],'+Q+'#pep [data-a="classement"],'+Q+'#tn [data-a="publier"],'+Q+'#tn form[data-f="com"],'+Q+'#tn .actions+p.petit,'+Q+'#bt #bt-nom,'+Q+'#bt h3:has(+#bt-nom),'+Q+'#bt .bloc:has(>#bt-nom:only-of-type):not(:has(#bt-code)){display:none!important}',
+ /* plus de compte à gérer dans les jeux : ni bouton de profil ou de réglages, ni publication : le compte Legend sert partout */
+ Q+'.da-moi,'+Q+'#pep .moi-chip,'+Q+'#pep .panneau,'+Q+'#pep [data-a="classement"],'+Q+'#tn [data-a="publier"],'+Q+'#tn form[data-f="com"],'+Q+'#tn .actions+p.petit,'+Q+'#bt #bt-nom,'+Q+'#bt h3:has(+#bt-nom),'+Q+'#bt .bloc:has(>#bt-nom:only-of-type):not(:has(#bt-code)){display:none!important}',
  Q+'#pep .raccourcis{grid-template-columns:repeat(2,minmax(0,1fr))!important}',
- Q+'#pep .raccourcis>.animes-b{grid-column:1/-1!important}'
+ Q+'#pep .raccourcis>.animes-b,'+Q+'#pep .raccourcis>.amis-b{grid-column:1/-1!important}'
 ].join('\n');
 
 const bouton=document.createElement('button');bouton.type='button';bouton.className='lg-quiz-onglet';bouton.textContent='Quiz';bouton.style.order='7';
@@ -59279,7 +59281,7 @@ async function partagerProfil(){
   const brut=vide.contentWindow.localStorage;
   const s=JSON.parse(brut.getItem('pepite2')||'{}');
   /* jamais de compte Light : son profil est remplacé par celui de Legend */
-  s.lie=false;delete s.salon;s.profil={nom:nom||'Joueur',avatar:'🦊',photo,banniere:'',bio:'',anime:''};brut.setItem('pepite2',JSON.stringify(s));
+  s.lie=false;s.profil={nom:nom||'Joueur',avatar:'🦊',photo,banniere:'',bio:'',anime:''};brut.setItem('pepite2',JSON.stringify(s));
   const b=JSON.parse(brut.getItem('light-bt')||'{}');b.nom=nom||'Joueur';brut.setItem('light-bt',JSON.stringify(b))
  }catch{}finally{vide.remove()}
 }
@@ -59300,6 +59302,8 @@ function place(){
  if(!page)return;
  const haut=document.querySelector('header.topbar')?.getBoundingClientRect().bottom||0;
  const barre=document.getElementById('lg-barre')?.getBoundingClientRect();
+ const logo=document.querySelector('header.topbar .brand')?.getBoundingClientRect();
+ if(logo?.width)try{cadre?.contentDocument?.documentElement.style.setProperty('--lg-g',Math.round(logo.left)+'px')}catch{}
  page.style.top=Math.max(0,Math.round(haut)+4)+'px';page.style.bottom=(barre&&barre.height?Math.round(innerHeight-barre.top):0)+'px';
 }
 function creer(){
