@@ -19483,7 +19483,7 @@ async function armLance(on){if(lanceBusy)return;lanceBusy=true;try{if(typeof clo
   
  globalThis.openNoel=async function(go){if(!go?.legendCharacter)globalThis.legendEventSelection=null;if(state.story.battle?.mode===MODE)dropEnded();storyMode=MODE;ui.view='lobby';closeSheet();try{sessionStorage.setItem('yuro-combat-mode',MODE);}catch{}
   if(go?.shop)ui.view='shop';else if(go?.id){const i=D.levels.findIndex(l=>l.id===go.id),L=D.levels[i];if(L?.boss){ui.view='boss';ui.bd=Math.max(0,bossIdxs().indexOf(i));}else if(L){ui.view='levels';ui.ch=L.ch||1;ui.sel=i;go.pick=i;}}
-  try{if(typeof view!=='undefined'&&view!=='combat'&&typeof switchView==='function')await switchView('combat');}catch{}paint();scrollTo({top:0});
+  try{if(go?.shop&&go?.legendCharacter&&typeof view!=='undefined'){view='combat';}else if(typeof view!=='undefined'&&view!=='combat'&&typeof switchView==='function')await switchView('combat');}catch{}paint();scrollTo({top:0});
    
   const sel=go?.pick!=null?'[data-nl-pick="'+go.pick+'"]':null;if(sel)for(let t=0;t<30;t++){const b=document.querySelector(sel);if(b){b.click();break;}await new Promise(r=>setTimeout(r,50));}};
  
@@ -59934,6 +59934,15 @@ html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .psh-float,html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #packDialog .psh-pile{animation:none!important}
 /* le fond de lumieres bleues du site reste derriere les boosters d'eveil */
 html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body:has(#viewRoot .nl[data-view="shop"])>#lg-da-fond{display:block!important}
+/* trois cristaux permanents + boutons du haut */
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgSolde{position:absolute;z-index:23;display:flex;align-items:center;gap:4px;padding:0 6px;box-sizing:border-box;border-radius:16px;border:1px solid #ffffff1f;background:#121117e8;box-shadow:0 8px 20px #0007;color:#fff;white-space:nowrap}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgSolde>span{display:flex;align-items:center;gap:7px;padding:0 10px;font:800 15px/1 "Zen html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) bodyaku Gothic New",Outfit,system-ui,sans-serif}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgSolde>span+span{border-left:1px solid #ffffff17}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgSolde i{width:20px;height:20px;background:center/contain no-repeat}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgRaccCopie{position:absolute;z-index:23;width:0;height:0}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgRaccCopie>button{position:absolute;display:grid;place-items:center;margin:0;padding:0;cursor:pointer;font-size:20px}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgRaccCopie svg{width:24px;height:24px}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body #viewRoot .nl[data-view="shop"] .nl-wallet{visibility:hidden!important}
 </style>
 <script id="lg-eventail-js">
 (()=>{
@@ -60030,6 +60039,7 @@ function habiller(b,lot){
 }
 const visible=e=>!!e&&e.getClientRects().length>0;
 function poser(){
+ outils();caler();
  const nb=document.querySelector('#viewRoot #boosterShop .bv4-stage'),ev=boutique()?.querySelector('.nlsb-stage');
  const scene=visible(ev)?ev:visible(nb)?nb:null;
  if(!scene){if(bloc)bloc.style.display='none';return}
@@ -60050,6 +60060,53 @@ function poser(){
  const w=Math.max(56,Math.min(place/3.62,(fond+scrollY-haut-92)/2/1.6,230)),h=w*1.6;
  bloc.style.setProperty('--w',w+'px');bloc.style.setProperty('--h',h+'px');
  bloc.style.left=(centre+scrollX)+'px';bloc.style.top=(haut+Math.max(0,(fond+scrollY-haut-(2*h+84))/2))+'px';
+}
+/* les trois cristaux, toujours affichés à côté du Night Market */
+const ROUGE=['#ff8a9a','#ff1f45','#8c001c','#ffd0d6','#ffe3e7'];
+const CRISTAUX=[['cr','rouges',ROUGE],['crb','bleus',['#9ad8ff','#1f8bff','#052a8c','#d0ecff','#e3f4ff']],['crv','verts',['#9dffbd','#16cf5c','#04602a','#d3ffe2','#e6ffef']]];
+/* le même dessin de cristal, dans la couleur de chacun */
+function dessin(teintes){
+ try{const [tete,corps]=String(window.legendCristal).split(',');let svg=atob(corps);ROUGE.forEach((c,k)=>{svg=svg.split(c).join(teintes[k])});return tete+','+btoa(svg)}catch{return window.legendCristal||''}
+}
+let solde=null,racc=null,copie=null,repere=null,cadre=null;
+function outils(){
+ const ev=visible(boutique()),nb=visible(document.querySelector('#viewRoot #boosterShop'));
+ if(!ev&&!nb){if(solde)solde.style.display='none';if(copie)copie.style.display='none';return}
+ if(!solde){
+  solde=document.createElement('div');solde.id='lgSolde';
+  for(const [cle,nom,teinte] of CRISTAUX){const c=document.createElement('span');c.title='Cristaux '+nom;c.innerHTML='<i aria-hidden="true"></i><b>0</b>';c.setAttribute('aria-label','Cristaux '+nom);c.firstChild.style.backgroundImage='url("'+dessin(teinte)+'")';solde.append(c)}
+  document.body.append(solde);
+ }
+ let n=null;try{n=noelState()}catch{}
+ CRISTAUX.forEach(([cle],k)=>{const b=solde.children[k].lastChild,v=Number(n?.[cle]||0).toLocaleString('fr-FR');if(b.textContent!==v)b.textContent=v});
+ /* les boutons Night Market et cadeau restent au même endroit dans les éveils */
+ const vrais=nb?document.querySelector('#viewRoot .lg-raccourcis'):null;
+ if(vrais&&visible(vrais)){
+  racc=vrais;const r=vrais.getBoundingClientRect();repere={left:r.left+scrollX,top:r.top+scrollY,width:r.width,height:r.height};
+  const boutons=[...vrais.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width>20);
+  cadre=boutons.map(b=>{const c=getComputedStyle(b),x=b.getBoundingClientRect();return {l:x.left-r.left,t:x.top-r.top,w:x.width,h:x.height,bg:c.background,bd:c.border,rad:c.borderRadius,col:c.color,om:c.boxShadow,html:b.innerHTML,nom:b.getAttribute('aria-label')||''}});
+  if(copie)copie.style.display='none';
+ }else if(ev&&repere&&cadre){
+  if(!copie){copie=document.createElement('div');copie.id='lgRaccCopie';document.body.append(copie)}
+  const cle=cadre.map(c=>c.html).join('');
+  if(copie.dataset.cle!==cle){copie.dataset.cle=cle;copie.textContent='';cadre.forEach((c,k)=>{const b=document.createElement('button');b.type='button';b.innerHTML=c.html;b.setAttribute('aria-label',c.nom);b.title=c.nom;Object.assign(b.style,{left:c.l+'px',top:c.t+'px',width:c.w+'px',height:c.h+'px',background:c.bg,border:c.bd,borderRadius:c.rad,color:c.col,boxShadow:c.om});b.onclick=()=>[...racc?.querySelectorAll('button')||[]].find(o=>(o.getAttribute('aria-label')||'')===c.nom)?.click();copie.append(b)})}
+  Object.assign(copie.style,{display:'',left:repere.left+'px',top:repere.top+'px'});
+ }
+ const barre=document.getElementById('legendTopNav')?.getBoundingClientRect();
+ const ancre=repere||{left:(barre?.right||innerWidth)+scrollX-120,top:(barre?.bottom||60)+scrollY+45,height:52};
+ solde.style.display='';solde.style.height=(ancre.height||52)+'px';
+ /* juste à gauche du premier bouton (la lune) */
+ solde.style.left=(ancre.left+(cadre?.[0]?.l||0)-solde.offsetWidth-10)+'px';solde.style.top=ancre.top+'px';
+}
+/* dans un éveil, le tableau des taux reprend exactement la place de celui du booster normal */
+let tableau=null;
+function caler(){
+ const n=visible(document.querySelector('#viewRoot #boosterShop'))?document.querySelector('#viewRoot .legend-main-odds'):null;
+ if(n&&visible(n)){const r=n.getBoundingClientRect();tableau={x:r.left+scrollX,y:r.top+scrollY};return}
+ const o=boutique()?.querySelector('.nlsb-odds');if(!o||!tableau||innerWidth<1051)return;
+ const [px,py]=(o.style.translate||'0px 0px').split(' ').map(v=>parseFloat(v)||0),r=o.getBoundingClientRect();
+ const dx=Math.round(tableau.x-(r.left+scrollX-px)),dy=Math.round(tableau.y-(r.top+scrollY-(py||0)));
+ if(Math.abs(dx-px)>1||Math.abs(dy-(py||0))>1)o.style.setProperty('translate',dx+'px '+dy+'px','important');
 }
 function suivre(){
  const frame=document.getElementById('legendBetaBooster3D');
