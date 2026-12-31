@@ -60225,7 +60225,7 @@ const R='html'+':not(#_z)'.repeat(44)+' body>#lgChoix';
 const style=document.createElement('style');style.id='lg-choix-css';
 style.textContent='@keyframes lgBalance{0%,100%{transform:perspective(900px) rotateY(0) rotateX(0) translateY(0)}25%{transform:perspective(900px) rotateY(17deg) rotateX(2deg) translateY(-5px)}75%{transform:perspective(900px) rotateY(-17deg) rotateX(-2deg) translateY(4px)}}'
 +R+'{position:absolute;z-index:23;margin:0;padding:0;perspective:1600px;pointer-events:none;user-select:none}'
-+R+'>.sachet{position:absolute;left:50%;top:calc(50% - 14px);width:var(--w);height:var(--h);margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;pointer-events:auto;touch-action:pan-y;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--w)),calc(var(--y)*var(--h))) rotateY(var(--ry)) scale(var(--s));filter:brightness(var(--b)) blur(var(--f));z-index:var(--z);transition:none;outline:0}'
++R+'>.sachet{position:absolute;left:50%;top:calc(50% - 14px);width:var(--w);height:var(--h);margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;pointer-events:auto;touch-action:pan-y;transform:translate(-50%,-50%) translate(calc(var(--x)*var(--w)),calc(var(--y)*var(--h))) rotateY(var(--ry)) scale(var(--s));filter:brightness(var(--b)) blur(var(--f));z-index:var(--z);opacity:var(--o);transition:none;outline:0}'
 +R+'>.sachet.devant{cursor:default}'
 +R+'>.sachet>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55))}'
 +R+'>.sachet>iframe{position:absolute;left:50%;top:50%;width:calc(var(--w)*2.1);height:calc(var(--h)*1.3);max-width:none;transform:translate(-50%,-50%);border:0;background:transparent;color-scheme:dark;pointer-events:none;opacity:0;display:none}'
@@ -60239,7 +60239,7 @@ style.textContent='@keyframes lgBalance{0%,100%{transform:perspective(900px) rot
 +R+'>.nom{position:absolute;left:50%;top:calc(50% - 14px + var(--h)/2 + 6px);transform:translateX(-50%);z-index:9;margin:0;padding:7px 18px;border:0;border-radius:99px;background:#3b8bff;color:#06101f;font:400 13px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap}'
 +R+'>.voisin{position:absolute;top:calc(50% - 14px + var(--h)*.31 + 8px);transform:translateX(-50%);z-index:9;margin:0;padding:5px 11px;border-radius:99px;border:1px solid rgba(140,175,255,.28);background:rgba(13,17,32,.85);color:#c9d6f5;font:400 10px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;white-space:nowrap;cursor:pointer;pointer-events:auto}'
 +R+'>.voisin.vg{left:calc(50% - var(--w)*.72)}'+R+'>.voisin.vd{left:calc(50% + var(--w)*.72)}'
-+R+'>.voisin.vb{left:50%;top:max(0px,calc(50% - 14px - var(--h)*.55 - 24px))}'
+
 +R+'::after{content:"";position:absolute;left:50%;top:calc(50% - 14px + var(--h)*.27);width:calc(var(--w)*1.8);height:calc(var(--h)*.3);transform:translateX(-50%);border-radius:50%;border:1px solid rgba(255,255,255,.1);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:0;pointer-events:none}'
 +R+'.veille{visibility:hidden!important;pointer-events:none!important}'
 +R+'.veille>.sachet{pointer-events:none!important}'
@@ -60251,8 +60251,8 @@ let el=null,ouvert=false,cour=0,rot=0,roule=0,tic=0,dep=null,glisse=false,voulu=
 const decalage=i=>((i-cour)%N+N)%N;
 function batir(){
  el=document.createElement('section');el.id='lgChoix';el.className='lg-garde';el.setAttribute('aria-label','Choisis ton booster');
- el.innerHTML=CHOIX.map(([l,t])=>'<button type="button" class="sachet" data-lot="'+l+'" aria-label="Booster '+t+'"><img alt="" draggable="false"></button>').join('')+'<button type="button" class="fleche g" aria-label="Booster précédent">‹</button><button type="button" class="fleche d" aria-label="Booster suivant">›</button><div class="nom"></div><button type="button" class="voisin vg"></button><button type="button" class="voisin vd"></button><button type="button" class="voisin vb"></button>';
- for(const [c,s] of [['.g',-1],['.d',1],['.vg',-1],['.vd',1],['.vb',2]])el.querySelector(c).onclick=()=>tourner(s);
+ el.innerHTML=CHOIX.map(([l,t])=>'<button type="button" class="sachet" data-lot="'+l+'" aria-label="Booster '+t+'"><img alt="" draggable="false"></button>').join('')+'<button type="button" class="fleche g" aria-label="Booster précédent">‹</button><button type="button" class="fleche d" aria-label="Booster suivant">›</button><div class="nom"></div><button type="button" class="voisin vg"></button><button type="button" class="voisin vd"></button>';
+ for(const [c,s] of [['.g',-1],['.d',1],['.vg',-1],['.vd',1]])el.querySelector(c).onclick=()=>tourner(s);
  el.querySelectorAll('.sachet').forEach((b,i)=>b.onclick=()=>{if(glisse)return;const d=decalage(i);if(d)tourner(d===N-1?-1:d)});
  el.onpointerdown=e=>{dep=e.clientX;glisse=false};
  el.onpointerup=e=>{if(dep!==null&&Math.abs(e.clientX-dep)>50){glisse=true;tourner(e.clientX<dep?1:-1)}dep=null};
@@ -60262,8 +60262,9 @@ function batir(){
 function disposer(){
  el.querySelectorAll('.sachet').forEach((b,i)=>{
   const a=(i-rot)*2*Math.PI/N,d=(1-Math.cos(a))/2,c=Math.sin(a);
-  const v={x:(c*.53).toFixed(4),y:(-.22*d).toFixed(4),ry:(-34*c).toFixed(2)+'deg',s:(1-.34*d).toFixed(4),b:Math.max(.3,1-.95*d).toFixed(3),f:(2.2*d).toFixed(2)+'px',z:String(2+Math.round((1-d)*6))};
+  const v={x:(c*.53).toFixed(4),y:(-.22*d).toFixed(4),ry:(-34*c).toFixed(2)+'deg',s:(1-.34*d).toFixed(4),b:Math.max(.3,1-.95*d).toFixed(3),f:(2.2*d).toFixed(2)+'px',z:String(2+Math.round((1-d)*6)),o:Math.max(0,Math.min(1,(1-d)*2.6-.15)).toFixed(3)};
   for(const k in v)b.style.setProperty('--'+k,v[k]);
+  b.style.pointerEvents=v.o>0?'':'none';b.tabIndex=v.o>0?0:-1;
  });
 }
 /* même vitesse de rotation quel que soit l'écran (60 ou 240 images par seconde) */
@@ -60280,7 +60281,7 @@ function dessiner(){
   if(devant!==b.classList.contains('devant')){b.classList.toggle('devant',devant);if(!devant)b.querySelector(':scope>canvas.lg-flammes-toile')?.remove()}
   if(devant){animer(b,lot);aura(b,lot)}});
  if(!roule)disposer();
- for(const [c,k] of [['.nom',0],['.vg',N-1],['.vd',1],['.vb',2]]){const v=el.querySelector(c),t=CHOIX[(cour+k)%N][1];if(v.textContent!==t)v.textContent=t}
+ for(const [c,k] of [['.nom',0],['.vg',N-1],['.vd',1]]){const v=el.querySelector(c),t=CHOIX[(cour+k)%N][1];if(v.textContent!==t)v.textContent=t}
  teinter(CHOIX[cour][0]);
 }
 /* la page suit le sachet de devant : taux, cartes, quantités et bouton Ouvrir */
