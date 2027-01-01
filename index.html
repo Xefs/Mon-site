@@ -116,11 +116,11 @@ P.setItem=function(k,v){
  if(this!==window.localStorage)return ecrire.call(this,k,v);k=String(k);v=String(v);
  const dehors=mem.has(k)||(()=>{try{return lire.call(onglet(),OV+k)!==null}catch(e){return false}})();
  try{ecrire.call(this,k,v);if(dehors){mem.delete(k);try{oter.call(onglet(),OV+k)}catch(e){}agir(s=>s.delete(k))}}
- catch(e){mem.set(k,v);try{ecrire.call(onglet(),OV+k,v)}catch(x){}agir(s=>s.put(v,k));window.legendReserveUtilisee=true}
+ catch(e){if(k==='legend-holos-v1')oter.call(this,k);mem.set(k,v);try{ecrire.call(onglet(),OV+k,v)}catch(x){}agir(s=>s.put(v,k));window.legendReserveUtilisee=true}
 };
 P.removeItem=function(k){if(this===window.localStorage){k=String(k);mem.delete(k);try{oter.call(onglet(),OV+k)}catch(e){}agir(s=>s.delete(k))}return oter.call(this,k)};
 /* Au démarrage, on remet à portée ce qui était dans la réserve (un seul rechargement par onglet). */
-(async()=>{const tout=[];await agir(s=>{const c=s.openCursor();c.onsuccess=()=>{const x=c.result;if(x){tout.push([String(x.key),x.value]);x.continue()}}});
+window.legendReservePrete=(async()=>{const tout=[];await agir(s=>{const c=s.openCursor();c.onsuccess=()=>{const x=c.result;if(x){tout.push([String(x.key),x.value]);x.continue()}}});
  let manquait=false;for(const [k,v] of tout){mem.set(k,v);try{if(lire.call(onglet(),OV+k)===null){ecrire.call(onglet(),OV+k,v);manquait=true}}catch(e){}}
  try{if(manquait&&!lire.call(onglet(),'reserve-rechargee')){ecrire.call(onglet(),'reserve-rechargee','1');location.reload()}}catch(e){}})();
 })();
@@ -48062,8 +48062,21 @@ async function installer(jeu){
  localStorage.removeItem(JEU);localStorage.setItem(JEU,texte);
  await window.legendReserveFinie?.();location.reload();
 }
+/* Une grosse collection Prism dépasserait la limite de la ligne en base (6 Mo) : elle part compressée dans holosz. */
+const flux=async(octets,t)=>new Uint8Array(await new Response(new Blob([octets]).stream().pipeThrough(t)).arrayBuffer());
+async function alleger(data){
+ if(!data.holos||data.holos.length<2e6||!window.CompressionStream)return data;
+ const z=await flux(data.holos,new CompressionStream('gzip'));let b='';
+ for(let i=0;i<z.length;i+=32768)b+=String.fromCharCode.apply(null,z.subarray(i,i+32768));
+ data.holosz=btoa(b);delete data.holos;return data;
+}
+async function regonfler(d){
+ if(!d.holosz)return d;
+ const z=Uint8Array.from(atob(d.holosz),c=>c.charCodeAt(0));
+ return{...d,holos:new TextDecoder().decode(await flux(z,new DecompressionStream('gzip')))};
+}
 async function appliquer(sb,uid,ligne){
- const d=ligne.data||{};
+ const d=await regonfler(ligne.data||{});
  arret=true;save=()=>{};
  for(const[n,k]of Object.entries(A_PART))poser(k,d[n]);
  if(d.tour)localStorage.setItem(TOUR,d.tour);else localStorage.removeItem(TOUR);
@@ -48072,7 +48085,7 @@ async function appliquer(sb,uid,ligne){
 }
 const lire=async(sb,uid)=>{const{data,error}=await sb.from(TABLE).select('data,revision').eq('user_id',uid).maybeSingle();if(error)throw error;return data};
 async function envoyer(sb,uid,rev){
- const t=instantane(),h=empreinte(t),data=JSON.parse(t);
+ const t=instantane(),h=empreinte(t),data=await alleger(JSON.parse(t));
  if(rev===0){const{error}=await sb.from(TABLE).insert({user_id:uid,data});if(error)throw error;noter(uid,1,h);return}
  const{data:l,error}=await sb.from(TABLE).update({data,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',uid).eq('revision',rev).select('revision');
  if(error)throw error;
@@ -48084,6 +48097,7 @@ async function tour(){
  const u=window.LegendAuth?.user;if(!u){window.legendNuagePret=null;return}
  if(occupe||arret)return;occupe=true;
  try{
+  await window.legendReservePrete;
   const sb=await window.LegendAuth.client();
   if(window.legendNuagePret!==u.id){              /* première synchronisation de ce compte */
    const distante=await lire(sb,u.id),proprio=localStorage.getItem(PROPRIO),rev=Number(localStorage.getItem(REV))||0;
@@ -62645,8 +62659,8 @@ window.legendPrism=paquet=>choisi()&&(!paquet||paquet==='multivers')?reserve():n
 window.legendPrismPayer=q=>{const r=reserve();ecrire(Math.max(0,r.count-q),r.anchor)};
 window.legendPrismTirer=pool=>godpack(pool)||tirerCartes(pool);
 /* ouverture en masse : range les holos d'un paquet ; faux si le stockage est plein (rien n'est gardé) */
-/* la sauvegarde en ligne refuse au-delà de 6 Mo : la collection Prism s'arrête avant */
-const PRISM_MAX=4e6;
+/* la sauvegarde en ligne la compresse (voir legend-nuage) ; ce plafond garde de la marge */
+const PRISM_MAX=12e6;
 window.legendPrismPlein=()=>(localStorage.getItem(CLE)||'').length>PRISM_MAX-2e5;
 window.legendPrismGarder=liste=>{const t=lire();for(const c of liste){const h=tirerHolo(0),k=cle(c),v=h.t?h.fx+'-'+h.t:h.fx;t[k]??={};t[k][v]=(t[k][v]||0)+1}const txt=JSON.stringify(t);if(txt.length>PRISM_MAX)return false;try{localStorage.setItem(CLE,txt);return true}catch(e){console.warn('[holo]',e);return false}};
 window.legendPrismSuite=(paquet,serveur)=>{const oui=!serveur&&!!window.legendPrism(paquet);dialog.classList.toggle('legend-holo-pack',oui);if(oui){distribuer(0,true);notify('Cartes Prism rangées dans Collection → Prism.')}};
