@@ -62599,6 +62599,17 @@ html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-prete::before{c
 #viewRoot .cxb-own[data-ownership="shiny"]{--o:255,196,64}
 body.lg-coll-shiny #viewRoot [data-action="load-more"],body.lg-coll-shiny #viewRoot #cardGrid>:not(.lg-shbox){display:none!important}
 body.lg-coll-shiny #viewRoot #resultCount{visibility:hidden}
+#lgShinyApercu .lg-sh-choix{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+#lgShinyApercu .lg-sh-choix>.lg-gal-tuile{flex:0 0 240px;max-width:100%}
+#lgShinyApercu[data-taille="s"] .lg-sh-choix>.lg-gal-tuile{flex-basis:180px}
+#lgShinyApercu[data-taille="g"] .lg-sh-choix>.lg-gal-tuile{flex-basis:320px}
+#lgShinyApercu .lg-sh-nuanciers{flex:1 1 320px;display:flex;flex-direction:column;gap:18px;min-width:0}
+#lgShinyApercu .lg-sh-nuanciers p{margin:0 0 9px;color:#9aa6bd;font:800 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+#lgShinyApercu .lg-sh-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-width:760px}
+#lgShinyApercu .lg-sh-pal button{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 10px;border:1px solid #ffffff22;border-radius:11px;background:#11131c;color:#fff;font-weight:800;font-size:12px;text-align:left}
+#lgShinyApercu .lg-sh-pal button i{flex:none;width:20px;height:20px;border-radius:50%;background-size:cover}
+#lgShinyApercu .lg-sh-pal button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 1px #fff}
+#lgShinyApercu .lg-sh-pal button:disabled{opacity:.25;cursor:default}
 html body #lgShinyApercu#lgShinyApercu{border-color:transparent;background:radial-gradient(120% 70% at 50% 0%,#221a40 0%,#0b0d14 55%,#08080c 100%) padding-box,var(--lg-arc) border-box;border-width:2px;background-size:cover}
 #lgShinyApercu .lg-gal-titre i{background-image:var(--lg-arc);background-size:cover;text-shadow:0 0 6px #fff}
 #lgShinyApercu h2 .lg-sh-arc{vertical-align:4px;font-size:13px}
@@ -62868,7 +62879,7 @@ function voir(suite,i){
  d.lgPas=sens=>{if(suite.length>1){i=(i+sens+suite.length)%suite.length;poser()}};
  poser();if(!d.open)d.showModal();
 }
-const GAL={filtre:0,cherche:'',taille:'m',carte:null};
+const GAL={filtre:0,cherche:'',taille:'m',carte:null,choix:{2:[0,8],3:[0]}};
 const hasardCarte=()=>{const miens=miennes().map(p=>p.c),l=miens.length>3?miens:cards.filter(c=>['Secret','Nova','Transcendant'].includes(c.rarity)&&c.image&&!c.videoUrl&&!c.enemyOnly);return hasard(l.length?l:cards.filter(c=>c.image))};
 function apercu(){
  GAL.carte??=miennes()[0]?.c||hasardCarte();
@@ -62894,16 +62905,36 @@ function apercu(){
    const liste=CODES[r].filter(code=>(!q||normalize(infos(code).nom).includes(q))&&(GAL.filtre!==9||eus.has(code)));if(!liste.length)continue;
    const sec=document.createElement('section'),zone=document.createElement('div');sec.style.setProperty('--lgc',col);zone.className='lg-gal-grille';
    sec.innerHTML='<h3><b data-lgr="'+r+'">'+nom+'</b><span>'+quoi+' · '+Math.round(part*100)+' % des shiny · '+fr(CHANCE*part*100)+' % par carte</span><em>'+CODES[r].filter(c=>eus.has(c)).length+' / '+CODES[r].length+' obtenues</em></h3>';
-   for(const code of liste){
-    const x=infos(code),p={c:GAL.carte,code,n:1},i=suite.push(p)-1,b=document.createElement('button'),scene=document.createElement('span'),bande=document.createElement('i'),legende=document.createElement('span');
-    b.type='button';b.className='lg-gal-tuile';b.style.setProperty('--i',Math.min(i,14));scene.className='lg-gal-scene';scene.append(carte(p));
+   const tuile=(code,i)=>{
+    const x=infos(code),b=document.createElement('button'),scene=document.createElement('span'),bande=document.createElement('i'),legende=document.createElement('span');
+    suite[i]={c:GAL.carte,code,n:1};
+    b.type='button';b.className='lg-gal-tuile';b.style.setProperty('--i',Math.min(i,14));scene.className='lg-gal-scene';scene.append(carte(suite[i]));
     bande.className='lg-sh-bande';bande.style.backgroundImage=bandeau(x);legende.className='lg-gal-nom';legende.textContent=x.nom;
     if(eus.has(code)){const m=document.createElement('small');m.textContent='✓ ×'+eus.get(code);legende.append(m)}
     b.append(scene,bande,legende);
     const face=scene.querySelector('.anime-card-frame');face.lgFige=true;
     const vif=oui=>()=>{face.lgVif=oui;if(oui){face.lgDebut=performance.now();face.lgB=0}animer()};
     b.addEventListener('pointerenter',vif(true));b.addEventListener('pointerleave',vif(false));b.addEventListener('focus',vif(true));b.addEventListener('blur',vif(false));
-    b.onclick=e=>{e.stopPropagation();voir(suite,i)};zone.append(b);
+    b.onclick=e=>{e.stopPropagation();voir(suite,i)};return b;
+   };
+   if(r===1||GAL.filtre===9)for(const code of liste)zone.append(tuile(code,suite.length));
+   else{
+    /* raretés 2 et 3 : une seule carte d'exemple, dont on choisit les couleurs */
+    const ch=GAL.choix[r],code=()=>r===3?'m'+ch[0]:'d'+Math.min(...ch)+'-'+Math.max(...ch);
+    if(!liste.includes(code())){const n=liste[0].slice(1).split('-').map(Number);ch.splice(0,ch.length,...n)}
+    const i=suite.length,nuanciers=document.createElement('div');let vue=tuile(code(),i);
+    zone.className='lg-sh-choix';nuanciers.className='lg-sh-nuanciers';zone.append(vue,nuanciers);
+    const peindre=()=>{
+     nuanciers.replaceChildren(...ch.map((pris,rang)=>{
+      const bloc=document.createElement('div'),titre=document.createElement('p'),pal=document.createElement('div');
+      titre.textContent=r===3?'Couleur':(rang?'Deuxième couleur':'Première couleur');pal.className='lg-sh-pal';
+      COUL.forEach(([n,h],k)=>{const c=document.createElement('button'),rond=document.createElement('i'),t=document.createElement('span');
+       c.type='button';rond.style.backgroundImage=svg([hsl(h),hsl(h)]);t.textContent=n;c.append(rond,t);
+       c.setAttribute('aria-pressed',k===pris);c.disabled=r===2&&k===ch[1-rang];
+       c.onclick=e=>{e.stopPropagation();ch[rang]=k;const neuve=tuile(code(),i);vue.replaceWith(neuve);vue=neuve;peindre();animer()};pal.append(c)});
+      bloc.append(titre,pal);return bloc}));
+    };
+    peindre();
    }
    sec.append(zone);sections.push(sec);
   }
