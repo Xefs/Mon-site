@@ -43356,7 +43356,7 @@ function liste(lot,reprise){
   const u=e.target.closest('[data-lg-univers]');if(u){ouvert=univers[+u.dataset.lgUnivers];PREF.cherche='';PREF.filtre='toutes';outils.querySelector('[data-lg-cherche]').value='';dessiner();mur.scrollTop=0;return;}
   if(!e.target.closest('[data-lg-carte]'))return;
   /* Si la fiche mène ailleurs dans le jeu, la liste se ferme avec elle. */
-  document.getElementById('cardDialog').addEventListener('close',()=>setTimeout(()=>{if(!document.querySelector('#viewRoot .lg-defile'))d.close();},60),{once:true});
+  document.getElementById('cardDialog').addEventListener('close',()=>setTimeout(()=>{if(!document.querySelector('#viewRoot .lg-obtenir'))d.close();},60),{once:true});
   fiche(e.target);
  });
  document.body.append(d);document.body.classList.add('lg-plein');d.showModal();dessiner();addEventListener('resize',taille);
@@ -43391,24 +43391,24 @@ function tauxEV(){
  const lignes=[...ul.children],nv=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='NV'),sc=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='SC');
  if(nv)nv.before(li);else if(sc)sc.after(li);else ul.prepend(li);
 }
+/* À gauche : mes tirages et les gros tirages, comme sur Origin. Les cartes à obtenir ne défilent plus à l'écran
+   (le défilé faisait saccader le changement de sachet) : un bouton ouvre leur liste. */
 function monter(){
  tauxEV();
  const lot=globalThis.legendEventSelection?.lot,z=document.querySelector('#viewRoot .nl .nlsb-chase');
- if(!lot||!z)return;
- let s=z.querySelector(':scope>.lg-defile');
- if(s&&s.dataset.lot===lot){placer(z,s);return;}
- s?.remove();
- if(!echantillon[lot]){const t=contenu(lot);for(let i=t.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[t[i],t[j]]=[t[j],t[i]];}echantillon[lot]=t.slice(0,42);}
- const e=echantillon[lot];if(!e.length)return;
- s=document.createElement('section');s.className='lg-defile';s.dataset.lot=lot;
- const par=Math.ceil(e.length/3);
- s.innerHTML='<div class="lg-tete"><h3>Cartes à obtenir</h3><button type="button" class="lg-tout">Voir les '+contenu(lot).length+' cartes</button></div><div class="lg-roles-n">'+(window.legendRolesHTML?.(contenu(lot))||'')+'</div>'+[0,1,2].map(i=>{const l=e.slice(i*par,(i+1)*par),v=l.map(c=>vignette(c)).join('');return '<div class="lg-piste"><div class="lg-rail" style="animation-duration:'+l.length*(i===1?4.6:4)+'s">'+v+v+'</div></div>';}).join('');
- s.querySelector('.lg-tout').addEventListener('click',()=>liste(lot));
- s.addEventListener('click',e=>fiche(e.target));
- z.append(s);placer(z,s);
+ let boite=document.querySelector('#viewRoot .lg-obtenir');
+ if(!lot||!z){boite?.remove();return;}
+ if(z.style.getPropertyValue('display')!=='none')z.style.setProperty('display','none','important');
+ if(!boite||boite.parentElement!==z.parentElement){
+  boite?.remove();boite=document.createElement('div');boite.className='lg-obtenir';
+  boite.innerHTML='<section class="personal-best-panel" aria-label="Tes meilleurs tirages"></section><section class="big-pulls" aria-label="Gros tirages"></section><button type="button" class="lg-voir"></button>';
+  boite.querySelector('.lg-voir').addEventListener('click',()=>liste(boite.dataset.lot));
+  z.parentElement.append(boite);
+ }
+ if(boite.dataset.lot!==lot||boite.dataset.n!==String(cards.length)){boite.dataset.lot=lot;boite.dataset.n=cards.length;boite.querySelector('.lg-voir').textContent='Cartes à obtenir · '+contenu(lot).length;}
 }
 (window.legendPose||(window.legendPose=[])).push(monter);setInterval(monter,400);
-new MutationObserver(()=>{const z=document.querySelector('#viewRoot .nl .nlsb-chase');if(z&&globalThis.legendEventSelection?.lot&&!z.querySelector(':scope>.lg-defile'))monter();}).observe(document.documentElement,{childList:true,subtree:true});}
+new MutationObserver(()=>{const z=document.querySelector('#viewRoot .nl .nlsb-chase');if(z&&globalThis.legendEventSelection?.lot&&!document.querySelector('#viewRoot .lg-obtenir'))monter();}).observe(document.documentElement,{childList:true,subtree:true});}
 (async()=>{try{const sb=await window.LegendAuth.client(),{data}=await sb.from('legend_event_cards_v1').select('card_id,drop_rate');for(const l of data||[])taux[l.card_id]=Number(l.drop_rate);}catch{}})();
 /* La carte est redessinée pendant le clic : on réagit au relâchement, pas à « click ». */
 let appui=null;
@@ -61512,6 +61512,13 @@ new MutationObserver(()=>{clearTimeout(cacher.t);cacher.t=setTimeout(cacher,120)
 })();
 </script>
 
+<style id="legend-obtenir-css">
+#viewRoot .lg-obtenir{display:flex;flex-direction:column;gap:8px;min-width:0}
+#viewRoot .lg-obtenir .lg-voir{align-self:center;padding:9px 18px;border:1px solid #ffffff55;border-radius:999px;background:#121117cc;color:#fff;font:900 12px/1 "Zen Kaku Gothic New",system-ui,sans-serif;text-transform:uppercase;cursor:pointer}
+#viewRoot .lg-obtenir .lg-voir:hover{border-color:#fff}
+body.lg-compact #viewRoot .lg-obtenir{display:contents}
+html body.lg-compact #viewRoot#viewRoot .lg-obtenir .lg-voir{position:fixed!important;left:calc(var(--lg-gx) + 146px * var(--lg-s))!important;bottom:calc(50vh - 262px * var(--lg-s))!important;transform:translateX(-50%) scale(var(--lg-s))!important;transform-origin:50% 100%!important;white-space:nowrap;pointer-events:auto;z-index:31}
+</style>
 <style id="legend-booster-holo-css">
 /* booster test : aucun des contours habituels, seulement le holo tiré */
 html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-card,.detail-card) canvas:not(.lg-holo){display:none!important}
