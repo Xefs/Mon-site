@@ -59380,6 +59380,21 @@ setInterval(async()=>{
 },2000);
 })();
 </script>
+<script id="lg-drop30k-js">
+/* Cadeau : 30 000 boosters Origin pour Poiviourtza, Chams2 et Snowfalls, une seule fois chacun. */
+(()=>{
+const COMPTES={'eaa7304a-cb98-48d4-a1a2-38d752c60f7e':'Poiviourtza','68f1fde6-a01a-4292-bd10-495f56fafe25':'Chams2','e03eaba9-5698-4f53-85a6-b72534edaf30':'Snowfalls'};
+setInterval(async()=>{
+ const u=window.LegendAuth?.user;
+ if(!u||!COMPTES[u.id]||window.legendNuagePret!==u.id||u.user_metadata?.legend_drop30k||localStorage.getItem('legend-drop30k-'+u.id)||typeof state==='undefined')return;
+ localStorage.setItem('legend-drop30k-'+u.id,'1');
+ state.freeBoosters=Math.min(999999,(Number(state.freeBoosters)||0)+30000);
+ save();try{updateStats();renderView()}catch{}try{updateFreeBoosterNav()}catch{}
+ try{notify('Cadeau reçu : 30 000 boosters Origin !')}catch{}
+ try{const sb=await window.LegendAuth.client();const {error}=await sb.auth.updateUser({data:{legend_drop30k:true}});if(error)throw error}catch(x){console.warn('[cadeau 30k]',x)}
+},2000);
+})();
+</script>
 <script id="lg-vip-js">
 /* Cadeau spécial : 5 000 boosters par menu, une seule fois, pour ces quatre comptes seulement. */
 (()=>{
