@@ -6548,7 +6548,7 @@ if(!globalThis.__yuroSkip)try{(function releaseStaleScrollLock(){
 function finishDialogClose(dialog){if(dialog.id==='cardDialog'&&typeof stopCardVideo==='function')stopCardVideo();clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);if(dialog.open)dialog.close();$fx(dialog).classList.remove('closing');if(dialog.id==='cardDialog')detailId=null;syncDialogScroll();}
 function showDialog(id){const dialog=$(id);if(!dialog)return;for(const other of document.querySelectorAll('dialog[open]'))if(other!==dialog&&!(id==='cardDialog'&&(other.id==='packDialog'||other.classList.contains('lg-liste'))))finishDialogClose(other);clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);$fx(dialog).classList.remove('closing');if(!dialog.open)dialog.showModal();syncDialogScroll();}
 function closeDialog(id){const dialog=$(id);if(!dialog?.open)return;if(id==='packDialog'&&typeof cancelPackScene==='function')cancelPackScene();clearTimeout(dialogCloseTimers.get(dialog));$fx(dialog).classList.add('closing');dialogCloseTimers.set(dialog,setTimeout(()=>finishDialogClose(dialog),reducedMotion()?0:170));}
-function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&(window.legendPrism?.(packId)?.count??state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendPrism?.(packId)?window.legendPrismTirer(pool):window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const prism=!serverPull&&!!window.legendPrism?.(packId);const fresh=currentPull.map(id=>{const isNew=(prism?!window.legendPrismAPas(id):!before[id])&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'&&window.legendPrism?.(packId))window.legendPrismPayer(quantity);else if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);if(!prism)currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();window.legendPrismSuite?.(packId,serverPull);if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
+function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&(window.legendPrism?.(packId)?.count??state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendPrism?.(packId)?window.legendPrismTirer(pool):window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const prism=!serverPull&&!!window.legendPrism?.(packId);const fresh=currentPull.map(id=>{const isNew=(prism?!window.legendPrismAPas(id):!before[id])&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'&&window.legendPrism?.(packId))window.legendPrismPayer(quantity);else if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);if(!prism)currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();window.legendPrismSuite?.(packId,serverPull);window.legendShinyTirer?.(currentPull,!!serverPull);if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
 function reveal(index){const b=document.querySelector(`[data-reveal="${index}"]`);if(!b||$fx(b).classList.contains('revealed'))return;$fx(b).classList.add('revealed');if(typeof cardRevealEffect==='function')cardRevealEffect(b,index);$fx(b).setAttribute('aria-pressed','true');$fx(b).setAttribute('aria-label',`${cardById(currentPull[index]).name}, ${cardById(currentPull[index]).rarity}`);$fx(b.querySelector('.reveal-back')).setAttribute('aria-hidden','true');$fx(b.querySelector('.reveal-front')).setAttribute('aria-hidden','false');if([...document.querySelectorAll('[data-reveal]')].every(n=>$fx(n).classList.contains('revealed'))){$fx($('revealAll')).disabled=true;$fx($('revealAll')).textContent='Toutes révélées ✓';$fx($('revealHint')).textContent=`${currentPull.length} cartes de plus dans ton histoire.`;}}
 function resetFilters(){query='';rarity='Toutes';ownership='all';sort=view==='album'?'rarity':'number';cardPageLimit=24;if(view!=='album')selectedSeries='';renderHeading();renderCollection();}
 if(!globalThis.__yuroSkip)try{document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled)return;if($fx(b).classList.contains('brand')){e.preventDefault();switchView('boosters');return}if($fx(b).dataset.view||$fx(b).dataset.go){const target=$fx(b).dataset.view||$fx(b).dataset.go;if($fx(b).dataset.view)document.querySelectorAll('.primary-nav [data-view]').forEach(n=>$fx(n).classList.toggle('active',n===b));$fx($('main'))?.setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>switchView(target),0));}else if($fx(b).dataset.card!==undefined)openDetail(Number($fx(b).dataset.card));else if($fx(b).dataset.favorite!==undefined)favorite(Number($fx(b).dataset.favorite));else if($fx(b).dataset.detailAlbum){closeDialog('cardDialog');switchView('album',{series:$fx(b).dataset.detailAlbum});}else if($fx(b).dataset.album)switchView('album',{series:$fx(b).dataset.album});else if(b.hasAttribute('data-free-booster'))openPack('free',boosterStockQuantity(window.legendPrism?.()?.count??state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);else if(b.hasAttribute('data-buy-booster'))openPack('ki',boosterQuantity,selectedBoosterId);else if(b.hasAttribute('data-sell-duplicates'))sellDuplicates();else if($fx(b).dataset.densityChoice)setCollectionDensity($fx(b).dataset.densityChoice);else if($fx(b).dataset.sellCard!==undefined)sellCard(Number($fx(b).dataset.sellCard));else if(b.hasAttribute('data-claim-ki'))claimDailyKi();else if($fx(b).dataset.close)closeDialog($fx(b).dataset.close);else if($fx(b).dataset.reveal!==undefined)reveal(Number($fx(b).dataset.reveal));else if($fx(b).dataset.rarity&&!b.closest('.admin-shell,.admin-card-scroll,[data-admin-card]')&&$('cardGrid')){cardPageLimit=24;rarity=$fx(b).dataset.rarity; document.querySelectorAll('.rarity-stat[data-rarity],.cx-chip[data-rarity]').forEach(n=>{const on=$fx(n).dataset.rarity===rarity;if($fx(n).classList.contains('active')!==on)$fx(n).classList.toggle('active',on);$fx(n).setAttribute('aria-pressed',String(on));}); requestAnimationFrame(()=>setTimeout(renderCardResults,0));}else if($fx(b).dataset.ownership){ownership=$fx(b).dataset.ownership;renderCollection();}else if($fx(b).dataset.animeFilter){animeFilter=$fx(b).dataset.animeFilter;renderIndex();}else if($fx(b).dataset.action==='load-more'){$fx(b).disabled=true;$fx(b).setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>{cardPageLimit+=24;appendCardResults();},0));}else if($fx(b).dataset.action==='reset-filters')resetFilters();else if($fx(b).dataset.action==='reset-index'){query='';animeFilter='all';renderIndex();}else if($fx(b).dataset.action==='flip'){if(typeof toggleDetailFlip==='function')toggleDetailFlip();}else if($fx(b).dataset.action==='zoom'){if(typeof openCardZoom==='function')openCardZoom();}});
@@ -40705,7 +40705,7 @@ html body .lg-liste .lg-mur.groupes .lg-clan .lg-carte b{left:4px;right:4px;bott
 html body :is(#viewRoot .collection-layout, .lg-liste, #legendPlus, .lgx-pick) .lg-sign:not(#_a):not(#_b) *{animation:none!important;transition:none!important}
 html body :is(#viewRoot .collection-layout, .lg-liste, #legendPlus, .lgx-pick) .lg-sign:not(#_a):not(#_b)>span{filter:drop-shadow(0 1px 2px #000)!important}
 </style>
-<script id="legend-apercus">window.legendApercu=c=>!!c.closest('#viewRoot .collection-layout, .lg-liste, #legendPlus, .lgx-pick');</script>
+<script id="legend-apercus">window.legendApercu=c=>!!c.closest('#viewRoot .collection-layout, .lg-liste, #legendPlus, .lgx-pick, #lgTirages');</script>
 <style id="legend-css-fenetre">
 /* Même cadre pour toutes les cartes de la liste. */
 html body .lg-liste .lg-vue .tcg-card-portrait:not(#_a):not(#_b):not(#_c){inset:2.26% 3.3%!important;width:auto!important;height:auto!important}
@@ -47886,7 +47886,7 @@ const effacer=async()=>{
   globalThis.yuroTabInactive=true;            /* la partie en mémoire ne doit plus se réécrire */
   localStorage.removeItem('legend-partie-v2');
   localStorage.setItem('legend-partie-v2',texte);
-  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-holos-v1');localStorage.removeItem('legend-prism-v1');localStorage.removeItem('legend-etoiles-v1');
+  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-holos-v1');localStorage.removeItem('legend-prism-v1');localStorage.removeItem('legend-shiny-v1');localStorage.removeItem('legend-etoiles-v1');
   await window.legendReserveFinie?.();
   localStorage.setItem('legend-recommencer-le',String(Date.now()));
   await window.legendReserveFinie?.();
@@ -48032,7 +48032,7 @@ for(const t of ['story','booster','tower']){const rang=questOneTime.filter(o=>o.
 (()=>{
 const TABLE='legend_saves_v1',JEU='legend-partie-v2',TOUR='legend-tour-v2',PROPRIO='legend-nuage-compte',REV='legend-nuage-rev',EMPREINTE='legend-nuage-empreinte';
 /* Rangés à part de la partie : cartes d’événement et notes de cartes. */
-const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1',holos:'legend-holos-v1',prism:'legend-prism-v1'};
+const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1',holos:'legend-holos-v1',prism:'legend-prism-v1',shiny:'legend-shiny-v1'};
 const poser=(k,v)=>{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)};
 /* Au démarrage, sans partie dans le navigateur, c’est la version en ligne qui fait foi. */
 let absente=localStorage.getItem(JEU)===null;
@@ -61540,85 +61540,85 @@ html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte>canvas.lg
 html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
 #viewRoot .cxb-own[data-ownership="prism"]{--o:30,200,170}
 body.lg-coll-prism #viewRoot [data-action="load-more"],body.lg-coll-prism #viewRoot #cardGrid>:not(.lg-prism){display:none!important}
-#viewRoot #cardGrid>.lg-prism{grid-column:1/-1;width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
+#viewRoot #cardGrid>:is(.lg-prism,.lg-shbox){grid-column:1/-1;width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
 .lg-prism-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:34px 30px;width:100%;padding:22px 18px 6px;box-sizing:border-box}
-.lg-prism-grille .card-tile .card-face,#lgPrismVue .card-tile .card-face,.lg-prism-grille .card-face>.card-open,#lgPrismVue .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+.lg-prism-grille .card-tile .card-face,:is(#lgPrismVue,#lgShinyVue) .card-tile .card-face,.lg-prism-grille .card-face>.card-open,:is(#lgPrismVue,#lgShinyVue) .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
 body.lg-coll-prism #viewRoot #resultCount{visibility:hidden}
 .lg-prism-tuile{position:relative;min-width:0;padding:0;border:0;background:none;cursor:pointer}
-.lg-prism-tuile .card-tile,#lgPrismVue .card-tile{display:block;width:100%}
+.lg-prism-tuile .card-tile,:is(#lgPrismVue,#lgShinyVue) .card-tile{display:block;width:100%}
 .lg-prism-tuile small{display:block;margin-top:16px;color:var(--c,#b9b6c6);font:800 11px/1.3 system-ui,sans-serif;text-align:center}
 .lg-prism-plus{padding:11px 26px;border:1px solid #35e0ff88;border-radius:99px;background:#0b1226;color:#fff;font:800 13px/1 system-ui,sans-serif;cursor:pointer}
 .lg-prism-vide{margin:40px 16px;color:#b9b2cc;text-align:center;font:600 14px/1.6 system-ui,sans-serif}
 #viewRoot .nlsb-odds .lg-case-holo{cursor:pointer;pointer-events:auto}
-html body #lgPrismApercu{box-sizing:border-box;width:min(1240px,96vw);height:92vh;max-width:none;max-height:none;padding:0;border:1px solid #3d8bff55;border-radius:22px;background:radial-gradient(120% 70% at 50% 0%,#0f2140 0%,#0b0d14 55%,#08080c 100%);color:#fff;overflow:hidden;box-shadow:0 30px 90px #000c,0 0 60px #3d8bff22}
-html body #lgPrismApercu[open]{display:flex;flex-direction:column;animation:lgGalOuvre .35s cubic-bezier(.2,.9,.3,1) both}
-#lgPrismApercu::backdrop{background:#04050acc;backdrop-filter:blur(8px)}
+html body :is(#lgPrismApercu,#lgShinyApercu){box-sizing:border-box;width:min(1240px,96vw);height:92vh;max-width:none;max-height:none;padding:0;border:1px solid #3d8bff55;border-radius:22px;background:radial-gradient(120% 70% at 50% 0%,#0f2140 0%,#0b0d14 55%,#08080c 100%);color:#fff;overflow:hidden;box-shadow:0 30px 90px #000c,0 0 60px #3d8bff22}
+html body :is(#lgPrismApercu,#lgShinyApercu)[open]{display:flex;flex-direction:column;animation:lgGalOuvre .35s cubic-bezier(.2,.9,.3,1) both}
+:is(#lgPrismApercu,#lgShinyApercu)::backdrop{background:#04050acc;backdrop-filter:blur(8px)}
 @keyframes lgGalOuvre{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}
 @keyframes lgGalEntre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#lgPrismApercu button{margin:0;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;cursor:pointer}
-#lgPrismApercu .lg-gal-haut{flex:none;padding:18px 24px 14px;border-bottom:1px solid #ffffff14}
-#lgPrismApercu .lg-gal-titre{display:flex;align-items:center;gap:14px}
-#lgPrismApercu .lg-gal-titre i{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#3d8bff,#35e0ff);color:#04101f;font:900 24px/1 "Yu Mincho",serif;font-style:normal}
-#lgPrismApercu h2{margin:0;font:italic 900 24px/1.1 Archivo,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em}
-#lgPrismApercu .lg-gal-titre p{margin:4px 0 0;color:#9aa6bd;font:600 12.5px/1.3 system-ui,sans-serif}
-#lgPrismApercu .lg-gal-fermer{margin-left:auto;width:40px;height:40px;border:1px solid #ffffff2e;border-radius:12px;background:#ffffff0d;color:#fff;font-size:15px}
-#lgPrismApercu .lg-gal-outils{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
-#lgPrismApercu .lg-gal-onglets,#lgPrismApercu .lg-gal-tailles{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #ffffff1a;border-radius:999px;background:#ffffff08}
-#lgPrismApercu .lg-gal-onglets button,#lgPrismApercu .lg-gal-tailles button{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:none;color:#c6cee0;font-size:12px;font-weight:900;text-transform:uppercase}
-#lgPrismApercu .lg-gal-onglets small{padding:2px 6px;border-radius:99px;background:#ffffff17;font-size:10px}
-#lgPrismApercu [aria-pressed="true"]{background:linear-gradient(120deg,#3d8bff,#35e0ff)!important;color:#04101f!important}
-#lgPrismApercu input{flex:1;min-width:170px;height:40px;margin:0;padding:0 16px;border:1px solid #ffffff1f;border-radius:999px;background:#05070d;color:#fff;font:600 13px system-ui,sans-serif;outline:0}
-#lgPrismApercu input:focus{border-color:#3d8bff}
-#lgPrismApercu .lg-gal-carte{height:40px;padding:0 16px;border:1px solid #3d8bff66;border-radius:999px;background:#3d8bff22;color:#fff;font-size:12px;font-weight:900;text-transform:uppercase}
-#lgPrismApercu .lg-gal-couleurs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;color:#9aa6bd;font:800 11px/1 system-ui,sans-serif;text-transform:uppercase}
-#lgPrismApercu .lg-gal-couleurs button{display:grid;place-items:center;min-width:30px;height:30px;padding:0;border:2px solid #ffffff1f;border-radius:99px;background:#ffffff08;color:#c6cee0;font-size:11px;font-weight:900;text-transform:uppercase}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="0"]{padding:0 12px}
-#lgPrismApercu .lg-gal-couleurs button i{width:18px;height:18px;border-radius:50%;background-size:cover}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="4"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff9a1f'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="51"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff3348'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="52"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%233d7bff'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="53"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%232fd27a'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="54"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff5fa8'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="55"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23a44bff'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="56"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff6a00'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="57"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%2314c4c8'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="58"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23c9d6ff'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[data-couleur="59"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect x='0.0' width='1.6' height='8' fill='%23ff3d5a'/><rect x='1.6' width='1.6' height='8' fill='%23ffd21f'/><rect x='3.2' width='1.6' height='8' fill='%233ddc6a'/><rect x='4.8' width='1.6' height='8' fill='%233d8bff'/><rect x='6.4' width='1.6' height='8' fill='%23b44dff'/></svg>")}
-#lgPrismApercu .lg-gal-couleurs button[aria-pressed="true"]{border-color:#fff}
-#lgPrismApercu .lg-gal-couleurs button[aria-pressed="true"]:not([data-couleur="0"]){background:#ffffff1c!important}
-#lgPrismApercu .lg-gal-couleurs em{margin-left:6px;font-style:normal;font-weight:600;text-transform:none}
-#lgPrismApercu .lg-gal-corps{flex:1;min-height:0;overflow:hidden auto;padding:6px 24px 28px;scrollbar-width:thin;scrollbar-color:#3d8bff66 transparent}
-#lgPrismApercu h3{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:22px 0 14px;font:600 12px/1.2 system-ui,sans-serif;color:#9aa6bd}
-#lgPrismApercu h3 b{padding:7px 14px;border:1px solid var(--lgc);border-radius:999px;color:var(--lgc);font:italic 900 14px/1 Archivo,"Arial Black",sans-serif;text-transform:uppercase}
-#lgPrismApercu h3 em{margin-left:auto;font-style:normal}
-#lgPrismApercu h3::after{content:"";order:1;flex-basis:100%;height:1px;background:linear-gradient(90deg,var(--lgc),transparent 60%);opacity:.45}
-#lgPrismApercu .lg-gal-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-#lgPrismApercu[data-taille="s"] .lg-gal-grille{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
-#lgPrismApercu[data-taille="g"] .lg-gal-grille{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px}
-#lgPrismApercu .lg-gal-tuile{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;border:1px solid #ffffff14;border-radius:18px;background:linear-gradient(180deg,#121725,#0b0d14);overflow:hidden;animation:lgGalEntre .4s ease both;animation-delay:calc(var(--i)*28ms);transition:transform .22s,border-color .22s,box-shadow .22s}
-#lgPrismApercu .lg-gal-tuile:is(:hover,:focus-visible){transform:translateY(-4px);border-color:var(--lgc);box-shadow:0 14px 34px #000a,0 0 22px color-mix(in srgb,var(--lgc) 35%,transparent);outline:0}
+:is(#lgPrismApercu,#lgShinyApercu) button{margin:0;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;cursor:pointer}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-haut{flex:none;padding:18px 24px 14px;border-bottom:1px solid #ffffff14}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-titre{display:flex;align-items:center;gap:14px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-titre i{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#3d8bff,#35e0ff);color:#04101f;font:900 24px/1 "Yu Mincho",serif;font-style:normal}
+:is(#lgPrismApercu,#lgShinyApercu) h2{margin:0;font:italic 900 24px/1.1 Archivo,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-titre p{margin:4px 0 0;color:#9aa6bd;font:600 12.5px/1.3 system-ui,sans-serif}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-fermer{margin-left:auto;width:40px;height:40px;border:1px solid #ffffff2e;border-radius:12px;background:#ffffff0d;color:#fff;font-size:15px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-outils{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-onglets,:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-tailles{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #ffffff1a;border-radius:999px;background:#ffffff08}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-onglets button,:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-tailles button{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:none;color:#c6cee0;font-size:12px;font-weight:900;text-transform:uppercase}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-onglets small{padding:2px 6px;border-radius:99px;background:#ffffff17;font-size:10px}
+:is(#lgPrismApercu,#lgShinyApercu) [aria-pressed="true"]{background:linear-gradient(120deg,#3d8bff,#35e0ff)!important;color:#04101f!important}
+:is(#lgPrismApercu,#lgShinyApercu) input{flex:1;min-width:170px;height:40px;margin:0;padding:0 16px;border:1px solid #ffffff1f;border-radius:999px;background:#05070d;color:#fff;font:600 13px system-ui,sans-serif;outline:0}
+:is(#lgPrismApercu,#lgShinyApercu) input:focus{border-color:#3d8bff}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-carte{height:40px;padding:0 16px;border:1px solid #3d8bff66;border-radius:999px;background:#3d8bff22;color:#fff;font-size:12px;font-weight:900;text-transform:uppercase}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;color:#9aa6bd;font:800 11px/1 system-ui,sans-serif;text-transform:uppercase}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button{display:grid;place-items:center;min-width:30px;height:30px;padding:0;border:2px solid #ffffff1f;border-radius:99px;background:#ffffff08;color:#c6cee0;font-size:11px;font-weight:900;text-transform:uppercase}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="0"]{padding:0 12px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button i{width:18px;height:18px;border-radius:50%;background-size:cover}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="4"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff9a1f'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="51"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff3348'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="52"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%233d7bff'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="53"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%232fd27a'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="54"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff5fa8'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="55"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23a44bff'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="56"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23ff6a00'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="57"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%2314c4c8'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="58"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect width='8' height='8' fill='%23c9d6ff'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[data-couleur="59"] i{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' preserveAspectRatio='none'><rect x='0.0' width='1.6' height='8' fill='%23ff3d5a'/><rect x='1.6' width='1.6' height='8' fill='%23ffd21f'/><rect x='3.2' width='1.6' height='8' fill='%233ddc6a'/><rect x='4.8' width='1.6' height='8' fill='%233d8bff'/><rect x='6.4' width='1.6' height='8' fill='%23b44dff'/></svg>")}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[aria-pressed="true"]{border-color:#fff}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs button[aria-pressed="true"]:not([data-couleur="0"]){background:#ffffff1c!important}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-couleurs em{margin-left:6px;font-style:normal;font-weight:600;text-transform:none}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-corps{flex:1;min-height:0;overflow:hidden auto;padding:6px 24px 28px;scrollbar-width:thin;scrollbar-color:#3d8bff66 transparent}
+:is(#lgPrismApercu,#lgShinyApercu) h3{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:22px 0 14px;font:600 12px/1.2 system-ui,sans-serif;color:#9aa6bd}
+:is(#lgPrismApercu,#lgShinyApercu) h3 b{padding:7px 14px;border:1px solid var(--lgc);border-radius:999px;color:var(--lgc);font:italic 900 14px/1 Archivo,"Arial Black",sans-serif;text-transform:uppercase}
+:is(#lgPrismApercu,#lgShinyApercu) h3 em{margin-left:auto;font-style:normal}
+:is(#lgPrismApercu,#lgShinyApercu) h3::after{content:"";order:1;flex-basis:100%;height:1px;background:linear-gradient(90deg,var(--lgc),transparent 60%);opacity:.45}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+:is(#lgPrismApercu,#lgShinyApercu)[data-taille="s"] .lg-gal-grille{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+:is(#lgPrismApercu,#lgShinyApercu)[data-taille="g"] .lg-gal-grille{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-tuile{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;border:1px solid #ffffff14;border-radius:18px;background:linear-gradient(180deg,#121725,#0b0d14);overflow:hidden;animation:lgGalEntre .4s ease both;animation-delay:calc(var(--i)*28ms);transition:transform .22s,border-color .22s,box-shadow .22s}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-tuile:is(:hover,:focus-visible){transform:translateY(-4px);border-color:var(--lgc);box-shadow:0 14px 34px #000a,0 0 22px color-mix(in srgb,var(--lgc) 35%,transparent);outline:0}
 /* la carte occupe les deux tiers de la case : son contour déborde sans toucher la voisine */
-#lgPrismApercu .lg-gal-scene{display:block;width:66%;margin:18% auto 19%;pointer-events:none}
-#lgPrismApercu .lg-gal-nom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-top:1px solid #ffffff12;background:#080a11;color:#fff;font:800 12.5px/1.2 system-ui,sans-serif;text-align:left}
-#lgPrismApercu .lg-gal-nom small{flex:none;padding:3px 7px;border-radius:99px;background:#2fe37a22;color:#7dffb4;font:800 10px/1 system-ui,sans-serif}
-#lgPrismApercu .card-tile{display:block;width:100%}
-#lgPrismApercu .card-tile .card-face,#lgPrismApercu .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
-html body #lgPrismVue#lgPrismVue{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 20px;width:auto!important;max-width:96vw;max-height:98vh;background:transparent!important;overflow:hidden;text-align:center;color:#fff}
-#lgPrismVue[open]{animation:lgGalOuvre .3s cubic-bezier(.2,.9,.3,1) both}
-#lgPrismVue::backdrop{background:#04050af2}
-#lgPrismVue .lg-vue-scene{display:flex;align-items:center;justify-content:center;gap:clamp(40px,9vw,130px);padding:max(60px,8vh) 30px}
-#lgPrismVue .lg-prism-grand{width:min(320px,52vw,36vh)}
-#lgPrismVue .card-tile{display:block;width:100%}
-#lgPrismVue .card-tile .card-face,#lgPrismVue .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
-#lgPrismVue strong{display:block;font:italic 900 22px/1.2 Archivo,"Arial Black",sans-serif;text-transform:uppercase}
-#lgPrismVue small{display:block;margin-top:5px;font:800 13px/1.4 system-ui,sans-serif}
-#lgPrismVue button{margin:0;border:1px solid #ffffff3a;background:#121520;color:#fff;cursor:pointer;font:900 12px/1 "Zen Kaku Gothic New",system-ui,sans-serif}
-#lgPrismVue .lg-vue-fermer{margin-top:16px;padding:11px 28px;border-radius:99px;text-transform:uppercase}
-#lgPrismVue .lg-vue-fleche{flex:none;z-index:30;width:46px;height:46px;border-radius:50%;font-size:24px}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-scene{display:block;width:66%;margin:18% auto 19%;pointer-events:none}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-nom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-top:1px solid #ffffff12;background:#080a11;color:#fff;font:800 12.5px/1.2 system-ui,sans-serif;text-align:left}
+:is(#lgPrismApercu,#lgShinyApercu) .lg-gal-nom small{flex:none;padding:3px 7px;border-radius:99px;background:#2fe37a22;color:#7dffb4;font:800 10px/1 system-ui,sans-serif}
+:is(#lgPrismApercu,#lgShinyApercu) .card-tile{display:block;width:100%}
+:is(#lgPrismApercu,#lgShinyApercu) .card-tile .card-face,:is(#lgPrismApercu,#lgShinyApercu) .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+html body :is(#lgPrismVue,#lgShinyVue):is(#lgPrismVue,#lgShinyVue){border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 20px;width:auto!important;max-width:96vw;max-height:98vh;background:transparent!important;overflow:hidden;text-align:center;color:#fff}
+:is(#lgPrismVue,#lgShinyVue)[open]{animation:lgGalOuvre .3s cubic-bezier(.2,.9,.3,1) both}
+:is(#lgPrismVue,#lgShinyVue)::backdrop{background:#04050af2}
+:is(#lgPrismVue,#lgShinyVue) .lg-vue-scene{display:flex;align-items:center;justify-content:center;gap:clamp(40px,9vw,130px);padding:max(60px,8vh) 30px}
+:is(#lgPrismVue,#lgShinyVue) .lg-prism-grand{width:min(320px,52vw,36vh)}
+:is(#lgPrismVue,#lgShinyVue) .card-tile{display:block;width:100%}
+:is(#lgPrismVue,#lgShinyVue) .card-tile .card-face,:is(#lgPrismVue,#lgShinyVue) .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+:is(#lgPrismVue,#lgShinyVue) strong{display:block;font:italic 900 22px/1.2 Archivo,"Arial Black",sans-serif;text-transform:uppercase}
+:is(#lgPrismVue,#lgShinyVue) small{display:block;margin-top:5px;font:800 13px/1.4 system-ui,sans-serif}
+:is(#lgPrismVue,#lgShinyVue) button{margin:0;border:1px solid #ffffff3a;background:#121520;color:#fff;cursor:pointer;font:900 12px/1 "Zen Kaku Gothic New",system-ui,sans-serif}
+:is(#lgPrismVue,#lgShinyVue) .lg-vue-fermer{margin-top:16px;padding:11px 28px;border-radius:99px;text-transform:uppercase}
+:is(#lgPrismVue,#lgShinyVue) .lg-vue-fleche{flex:none;z-index:30;width:46px;height:46px;border-radius:50%;font-size:24px}
 /* page Booster, sachet Prism : la case des holos en plus */
 #viewRoot .nlsb-odds .lg-case-holo{margin-top:8px;padding:8px 10px;border:1px solid #2fe37a88;border-radius:14px;background:linear-gradient(135deg,#0a2a1ee6,#0b1638e6)}
 #viewRoot .nlsb-odds .lg-case-holo p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;color:#fff;font-size:11px}
-#viewRoot .nlsb-odds .lg-case-holo ul{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;padding:0;list-style:none}
+#viewRoot .nlsb-odds .lg-case-holo ul{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;margin:0;padding:0;list-style:none}
 #viewRoot .nlsb-odds .lg-case-holo li{display:flex!important;flex-direction:column;align-items:center;gap:2px;margin:0;padding:5px 2px;border:1px solid var(--c);border-radius:9px;color:var(--c)}
 #viewRoot .nlsb-odds .lg-case-holo li span{font:700 9px/1.1 system-ui,sans-serif;white-space:nowrap}
 #viewRoot .nlsb-odds .lg-case-holo li strong{color:#fff;font-size:13px}
@@ -61631,8 +61631,8 @@ html body #lgPrismVue#lgPrismVue{border:0!important;outline:0!important;box-shad
 /* Booster Prism : il s'ouvre comme Origin (mêmes taux, même godpack, même prix, sa propre réserve de boosters gratuits : un toutes les 3 min), avec en plus les cartes Éveil et event, et un holo tiré à part pour chaque carte. */
 (()=>{
 const dialog=document.getElementById('packDialog'),menu=document.getElementById('legendTestMenu'),ouvrirMenu=document.getElementById('legendTestOpen');
-/* rareté du holo, tirée à part pour chaque carte ; le reste (10 %) sort sans holo */
-const HOLOS=[[1,'Rareté 1','#5aa8ff',.15],[2,'Rareté 2','#f5ce65',.25],[3,'Rareté 3','#ff5a6e',.5]];
+/* rareté du holo, tirée à part pour chaque carte : chaque carte Prism en a un */
+const HOLOS=[[1,'Rareté 1','#5aa8ff',.15],[2,'Rareté 2','#f5ce65',.3],[3,'Rareté 3','#ff5a6e',.55]];
 const TIRABLES={1:[11,13,65,81,83,85,90,76,100,98,97,93,118,121,125,130,138,220,256,247,204,213,211,273],2:[5,4,71,207,222,243,245,246,210,258,236,124,214,75,254,232,262,223],3:[117,9,10,1,12,234,219,3,2,221,6,8,122,251,228,280,250]};
 /* les cartes Prism sont des cartes à part, rangées hors de la collection normale : {carte:{holo:exemplaires}}, holo 0 = sans holo.
    Elles suivent le compte (voir legend-nuage). */
@@ -61666,7 +61666,7 @@ const version=(fx,t)=>t?100000+fx*100+t:fx;
 const nomHolo=(fx,t)=>NOMS[fx]+(COULEURS[t]?' · '+COULEURS[t][0]:'');
 function tirerHolo(force){
  let r=force||0;
- if(!r){let x=Math.random();for(const [n,,,p] of HOLOS){x-=p;if(x<0){r=n;break}}}
+ if(!r){let x=Math.random();for(const [n,,,p] of HOLOS){x-=p;if(x<0){r=n;break}}r=r||3}
  const fx=r?hasard(TIRABLES[r]):0;return {r,fx,t:tirerCouleur(fx)};
 }
 
@@ -62322,6 +62322,7 @@ function boucle(ms){
  if(enHolo()){
   const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='Prism';
   for(const face of dialog.querySelectorAll('.reveal-front')){
+   if(window.legendShinyFace?.(face))continue;
    faces.push([face,duBooster(face),true]);
    /* l'illustration des cartes suivantes se charge d'avance, pour que leur holo soit là avec elles */
    const i=face.closest('[data-reveal]')?.dataset.reveal;
@@ -62410,7 +62411,7 @@ function suivre(){
  if(!a.querySelector(':scope>.lg-case-holo')){
   const d=document.createElement('div');d.className='lg-case-holo';
   d.setAttribute('role','button');d.tabIndex=0;d.onclick=()=>apercu();d.onkeydown=e=>{if(e.key==='Enter')apercu()};
-  d.innerHTML='<p><b>Holo</b><small>couleur au hasard · voir ›</small></p><ul>'+[...HOLOS,[0,'Sans','#8b8799',.1]].map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span>'+(n?nom:'Sans holo')+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
+  d.innerHTML='<p><b>Holo</b><small>couleur au hasard · voir ›</small></p><ul>'+HOLOS.map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span data-lgr="'+n+'">'+nom+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
   a.append(d);
  }
 }
@@ -62461,7 +62462,7 @@ function voir(p,suite=[p],i=0){
  const poser=()=>{
   const q=suite[i],col=couleurHolo(q.r),scene=document.createElement('div'),grand=document.createElement('div'),nom=document.createElement('strong'),rarete=document.createElement('small'),fermer=document.createElement('button');
   scene.className='lg-vue-scene';grand.className='lg-prism-grand';grand.append(carte(q,''));
-  nom.textContent=q.r?NOMS[q.fx]:'Sans holo';rarete.textContent=q.r?'Rareté '+q.r+(COULEURS[q.t]?' · '+COULEURS[q.t][0]:'')+(q.n>1&&suite.length<2?' · ×'+q.n:''):'';rarete.style.setProperty('color',col,'important');
+  nom.textContent=q.r?NOMS[q.fx]:'Sans holo';rarete.textContent=q.r?'Rareté '+q.r+(COULEURS[q.t]?' · '+COULEURS[q.t][0]:'')+(q.n>1&&suite.length<2?' · ×'+q.n:''):'';if(q.r)rarete.dataset.lgr=q.r;
   fermer.type='button';fermer.className='lg-vue-fermer';fermer.textContent='Fermer';
   if(suite.length>1)for(const [sens,signe] of [[-1,'‹'],[1,'›']]){const b=document.createElement('button');b.type='button';b.className='lg-vue-fleche';b.dataset.pas=sens;b.textContent=signe;b.setAttribute('aria-label',sens<0?'Précédente':'Suivante');b.onclick=()=>d.lgPas(sens);scene.append(b)}
   scene.insertBefore(grand,scene.lastElementChild);
@@ -62499,7 +62500,7 @@ function apercu(){
    if(GAL.filtre&&GAL.filtre!==9&&GAL.filtre!==r)continue;
    const liste=TIRABLES[r].filter(fx=>(!q||normalize(NOMS[fx]).includes(q))&&(GAL.filtre!==9||eus.has(fx)));if(!liste.length)continue;
    const sec=document.createElement('section'),zone=document.createElement('div');sec.style.setProperty('--lgc',col);zone.className='lg-gal-grille';
-   sec.innerHTML='<h3><b>'+nom+'</b><span>'+Math.round(chance*100)+' % par carte</span><em>'+liste.filter(fx=>eus.has(fx)).length+' / '+liste.length+' obtenues</em></h3>';
+   sec.innerHTML='<h3><b data-lgr="'+r+'">'+nom+'</b><span>'+Math.round(chance*100)+' % par carte</span><em>'+liste.filter(fx=>eus.has(fx)).length+' / '+liste.length+' obtenues</em></h3>';
    for(const fx of liste){
     const p={c:GAL.carte,fx,r,t:teintable(fx)?GAL.couleur:0,n:1},i=suite.push(p)-1,b=document.createElement('button'),scene=document.createElement('span'),legende=document.createElement('span');
     b.type='button';b.className='lg-gal-tuile';b.style.setProperty('--i',Math.min(i,14));scene.className='lg-gal-scene';scene.append(carte(p,''));
@@ -62538,7 +62539,7 @@ function grille(){
  else{
   const zone=document.createElement('div');zone.className='lg-prism-grille';
   for(const p of l.slice(0,montre)){const b=document.createElement('button'),nom=document.createElement('small');b.type='button';b.className='lg-prism-tuile';b.title=p.c.name;
-   nom.textContent=etiquette(p);nom.style.setProperty('color',couleurHolo(p.r),'important');b.append(carte(p,'',false),nom);b.onclick=e=>{e.stopPropagation();voir(p)};zone.append(b)}
+   nom.textContent=etiquette(p);if(p.r)nom.dataset.lgr=p.r;b.append(carte(p,'',false),nom);b.onclick=e=>{e.stopPropagation();voir(p)};zone.append(b)}
   boite.append(zone);
   if(l.length>montre){const plus=document.createElement('button');plus.type='button';plus.className='lg-prism-plus';plus.textContent='Voir plus ('+(l.length-montre)+')';plus.onclick=e=>{e.stopPropagation();montre+=PAGE;grille()};boite.append(plus)}
  }
@@ -62558,5 +62559,411 @@ function onglet(){
 if(typeof renderCollection==='function'){const avant=renderCollection;renderCollection=function(){const r=avant.apply(this,arguments);try{onglet()}catch(e){console.warn('[prism]',e)}return r}}
 if(typeof renderCardResults==='function'){const avant=renderCardResults;renderCardResults=function(){if(view==='collection'&&ownership==='prism'){cardRenderToken++;return grille()}return avant.apply(this,arguments)}}
 setInterval(()=>{if(!document.hidden)try{onglet()}catch(e){console.warn('[prism]',e)}},400);
+})();
+</script>
+<style id="lg-tirages-calmes">
+/* Gros tirages et Mes meilleurs tirages : les contours normaux, sans aucune animation */
+html body #lgTirages#lgTirages#lgTirages .anime-card-frame>canvas{display:none!important}
+html body #lgTirages#lgTirages#lgTirages .card-tile *,html body #lgTirages#lgTirages#lgTirages .card-tile *::before,html body #lgTirages#lgTirages#lgTirages .card-tile *::after{animation:none!important}
+</style>
+<style id="legend-shiny-css">
+html body [data-lgr="1"][data-lgr]:not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){color:#5aa8ff!important}
+html body [data-lgr="1"][data-lgr]:is(b):not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){border-color:#5aa8ff!important}
+html body [data-lgr="2"][data-lgr]:not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){color:#f5ce65!important}
+html body [data-lgr="2"][data-lgr]:is(b):not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){border-color:#f5ce65!important}
+html body [data-lgr="3"][data-lgr]:not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){color:#ff5a6e!important}
+html body [data-lgr="3"][data-lgr]:is(b):not(#_z):not(#_y):not(#_x):not(#_w):not(.lg-garde){border-color:#ff5a6e!important}
+html body #packDialog#packDialog .reveal-front.lg-sh-face{overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
+html body #packDialog#packDialog .reveal-front.lg-sh-face canvas:not(.lg-shiny),html body #packDialog#packDialog .reveal-front.lg-sh-face>:is(.tcg-card-border,.yuro-card-material),html body #packDialog#packDialog .reveal-front.lg-sh-face::after{display:none!important}
+html body #packDialog#packDialog .reveal-front.lg-sh-face>canvas.lg-shiny{display:block!important;position:absolute!important;left:-13.043%!important;top:-8.696%!important;width:126.087%!important;height:117.391%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
+html body #packDialog#packDialog .reveal-front.lg-sh-face.lg-sh-prete::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
+html body #packDialog#packDialog .reveal-front.lg-sh-face>.lg-sh-nom{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid #fff8;background:#0e0d12ee;color:#fff;font:800 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+html body #packDialog#packDialog .reveal-front.lg-sh-face>.lg-sh-nom i{font-style:normal}
+.lg-sh-arc,.lg-sh-nom b{display:inline-block;padding:3px 7px;border-radius:99px;background-image:var(--lg-arc);background-size:cover;color:#0a0a12!important;font:italic 900 11px/1 Archivo,"Arial Black",sans-serif;text-shadow:0 0 4px #fff}
+html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte{overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
+html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte canvas:not(.lg-shiny),html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte>:is(.tcg-card-border,.yuro-card-material),html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte::after{display:none!important}
+html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte>canvas.lg-shiny{display:block!important;position:absolute!important;left:-13.043%!important;top:-8.696%!important;width:126.087%!important;height:117.391%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
+html body .lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-carte.lg-sh-prete::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
+.lg-case-shiny{position:relative;margin-top:8px;padding:9px 10px;border:2px solid transparent;border-radius:14px;cursor:pointer;pointer-events:auto;background:linear-gradient(#0d1020,#0d1020) padding-box,var(--lg-arc) border-box;background-size:cover;transition:transform .15s}
+.lg-case-shiny:hover{transform:translateY(-2px)}
+.lg-case-shiny p{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:#fff;font-size:12px}
+.lg-case-shiny p>.lg-sh-arc{font-size:14px;padding:6px 10px}
+.lg-case-shiny p b{display:flex;flex-direction:column;font:italic 900 13px/1.2 Archivo,"Arial Black",sans-serif;text-transform:uppercase}
+.lg-case-shiny p b small{font:700 10px/1.3 system-ui,sans-serif;font-style:normal;text-transform:none;color:#aeb8cd}
+.lg-case-shiny p em{margin-left:auto;font:800 10px system-ui,sans-serif;font-style:normal;color:#aeb8cd}
+.lg-case-shiny .lg-sh-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lg-case-shiny .lg-sh-cases>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border:1px solid #ffffff24;border-radius:9px}
+.lg-case-shiny .lg-sh-cases span{font:800 9px/1.1 system-ui,sans-serif}
+.lg-case-shiny .lg-sh-cases strong{color:#fff;font-size:13px}
+.lg-case-shiny .lg-sh-cases small{font:600 8.5px/1.1 system-ui,sans-serif;color:#aeb8cd}
+#viewRoot .cxb-own[data-ownership="shiny"]{--o:255,196,64}
+body.lg-coll-shiny #viewRoot [data-action="load-more"],body.lg-coll-shiny #viewRoot #cardGrid>:not(.lg-shbox){display:none!important}
+body.lg-coll-shiny #viewRoot #resultCount{visibility:hidden}
+html body #lgShinyApercu#lgShinyApercu{border-color:transparent;background:radial-gradient(120% 70% at 50% 0%,#221a40 0%,#0b0d14 55%,#08080c 100%) padding-box,var(--lg-arc) border-box;border-width:2px;background-size:cover}
+#lgShinyApercu .lg-gal-titre i{background-image:var(--lg-arc);background-size:cover;text-shadow:0 0 6px #fff}
+#lgShinyApercu h2 .lg-sh-arc{vertical-align:4px;font-size:13px}
+#lgShinyApercu .lg-sh-bande{display:block;height:5px;background-size:cover}
+#lgShinyVue .lg-prism-grand{touch-action:none;pointer-events:auto}
+</style>
+<script id="legend-shiny">
+/* Shiny 色違い : sur n'importe quelle carte de n'importe quel booster, 0,05 % de chance, puis un second tirage pour la couleur.
+   La carte a deux visages : on l'incline (souris, doigt) et elle bascule de normale à shiny. */
+(()=>{
+const dialog=document.getElementById('packDialog'),menu=document.getElementById('legendTestMenu');
+const CHANCE=.0005,CLE='legend-shiny-v1';
+const COUL=[['Rubis',.985],['Braise',.05],['Or',.115],['Citron',.165],['Anis',.25],['Émeraude',.39],['Lagon',.49],['Azur',.555],['Saphir',.62],['Améthyste',.75],['Orchidée',.84],['Sakura',.93]];
+const SPEC=[['Arc-en-ciel',0,[0,.13,.3,.5,.62,.8],.86],['Or massif',1,[],.12],['Argent',2,[],.6],['Obsidienne',3,[],.76],['Albinos',4,[],.9],['Négatif',5,[],.45]];
+/* [rareté, nom, couleur de l'étiquette, part des shiny, ce que c'est] */
+const RAR=[[1,'Rareté 1','#5aa8ff',.15,'Spéciales'],[2,'Rareté 2','#f5ce65',.3,'Deux couleurs'],[3,'Rareté 3','#ff5a6e',.55,'Une couleur']];
+const CODES={1:SPEC.map((_,i)=>'s'+i),2:[],3:COUL.map((_,i)=>'m'+i)};
+for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)CODES[2].push('d'+i+'-'+j);
+const infos=code=>{
+ const n=code.slice(1).split('-').map(Number);
+ if(code[0]==='s'){const x=SPEC[n[0]];return x&&{code,r:1,nom:x[0],sorte:x[1],teintes:x[2],halo:x[3]}}
+ if(!n.every(i=>COUL[i]))return null;
+ return {code,r:code[0]==='d'?2:3,nom:n.map(i=>COUL[i][0]).join(' · '),sorte:0,teintes:n.map(i=>COUL[i][1]),halo:COUL[n[0]][1]};
+};
+const hasard=l=>l[Math.floor(Math.random()*l.length)];
+const tirerCode=force=>{let r=force||0;if(!r){let x=Math.random();for(const [n,,,p] of RAR){x-=p;if(x<0){r=n;break}}r=r||3}return hasard(CODES[r])};
+const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch{return {}}};
+const cle=c=>c.catalogKey||c.name+'|'+c.series;
+const fr=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:5});
+/* des dégradés en image : la direction artistique bleue du site ne les recolore pas */
+const svg=cols=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 8" preserveAspectRatio="none"><linearGradient id="a">'+cols.map((c,i)=>'<stop offset="'+(cols.length>1?i/(cols.length-1):0)+'" stop-color="'+c+'"/>').join('')+'</linearGradient><rect width="60" height="8" fill="url(#a)"/></svg>')+'")';
+const ARC=svg(['#ff4d6d','#ffb02e','#ffe75c','#3ddc6a','#35c8ff','#8b6bff','#ff5fd2']);
+const hsl=h=>'hsl('+Math.round(h*360)+',85%,56%)';
+const METAUX={1:['#5a3c06','#ffd76a','#fff3c4','#b8860b'],2:['#4a505c','#eef2f8','#8a93a3'],3:['#05030a','#5a24a8','#05030a'],4:['#ffffff','#dfe6f5','#ffd9e4'],5:['#ffffff','#000000','#ffffff']};
+const bandeau=x=>x.sorte?svg(METAUX[x.sorte]):x.teintes.length>2?ARC:svg(x.teintes.map(hsl).concat(x.teintes.length<2?[hsl(x.teintes[0])]:[]));
+const style=document.createElement('style');style.textContent=':root{--lg-arc:'+ARC+'}';document.head.append(style);
+
+/* ---- le rendu ---- */
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D tx;uniform float t,ratio,bascule,nb,teintes[6],halo;uniform int sorte;
+const vec2 TOILE=vec2(580.,810.),CARTE=vec2(460.,690.),BORD=vec2(60.);
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 h2(vec2 p){return vec2(h(p),h(p+19.19));}
+vec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.),p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)),q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}
+vec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
+vec3 lire(vec2 u){vec2 k=u;float z=(2./3.)/ratio;if(z<1.)k.x=(k.x-.5)*z+.5;else k.y=(k.y-.5)/z+.5;return texture2D(tx,clamp(k,.002,.998)).rgb;}
+vec3 rampe(float l,vec3 a,vec3 b,vec3 c){return l<.5?mix(a,b,l*2.):mix(b,c,l*2.-1.);}
+vec3 visage(vec2 u){
+ vec3 c=lire(u);vec2 e=vec2(2.5/460.,2.5/690.);
+ vec3 doux=(c*2.+lire(u+e)+lire(u-e)+lire(u+vec2(e.x,-e.y))+lire(u+vec2(-e.x,e.y)))/6.;
+ vec3 k=hsv(c),d=hsv(doux);
+ float peau=clamp((1.-smoothstep(.09,.13,d.x)+smoothstep(.94,.99,d.x))*smoothstep(.04,.18,d.y)*(1.-smoothstep(.55,.78,d.y))*smoothstep(.52,.76,d.z),0.,1.);
+ float l=dot(c,vec3(.299,.587,.114));
+ float diag=clamp((u.x*.6+u.y*.75)/1.35*1.25-.125,0.,1.);
+ vec3 n=c;
+ if(sorte==0){
+  float pos=diag*max(nb-1.,0.),i0=min(floor(pos),max(nb-2.,0.)),f=smoothstep(.12,.88,pos-i0);
+  float a=teintes[0],b=teintes[0];
+  for(int i=0;i<6;i++){if(float(i)==i0)a=teintes[i];if(float(i)==min(i0+1.,nb-1.))b=teintes[i];}
+  float q=a+(fract(b-a+.5)-.5)*f;
+  n=rgb(vec3(fract(q),clamp(k.y*1.18,0.,1.),k.z));
+  float gris=1.-smoothstep(.05,.4,d.y);
+  n=mix(n,n*.62+rgb(vec3(fract(q+.04),.75,1.))*.42*(1.-abs(k.z-.35)),gris*(1.-smoothstep(.7,.92,k.z)));
+  n=mix(n,c,peau);
+ }else if(sorte==1){n=rampe(l,vec3(.14,.07,0.),vec3(.78,.53,.1),vec3(1.,.96,.76));n+=pow(max(0.,1.-abs(fract(diag*2.2-t*.25)-.5)*6.),2.)*.22;}
+ else if(sorte==2){n=rampe(l,vec3(.06,.07,.1),vec3(.52,.57,.66),vec3(.98,.99,1.));n+=pow(max(0.,1.-abs(fract(diag*2.2-t*.25)-.5)*6.),2.)*.22;}
+ else if(sorte==3){
+  float bord=length(vec2(dot(lire(u+vec2(e.x,0.))-lire(u-vec2(e.x,0.)),vec3(.33)),dot(lire(u+vec2(0.,e.y))-lire(u-vec2(0.,e.y)),vec3(.33))));
+  n=c*vec3(.2,.17,.3)+rgb(vec3(.76+diag*.1,.8,1.))*smoothstep(.06,.3,bord)*(.85+.25*sin(t*2.+u.y*9.))+pow(l,5.)*vec3(.35,.2,.6);
+ }else if(sorte==4){n=mix(vec3(l),vec3(1.),.42);n=mix(n,n*vec3(.92,.95,1.08),.6);n=mix(n,c*.5+.5,peau*.6);}
+ else n=1.-c;
+ return clamp(n,0.,1.);
+}
+float boite(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){
+ vec2 px=v*TOILE,u=(px-BORD)/CARTE;
+ float d=boite(px-TOILE*.5,CARTE*.5,24.);
+ /* la frontière entre les deux visages : une vague en biais qui traverse la carte */
+ float axe=u.x*.72+u.y*.28;
+ float vague=sin(u.y*11.-t*2.2)*.018+sin(u.y*29.+t*3.1)*.007;
+ float front=mix(-.12,1.12,bascule);
+ float x=front-axe+vague;
+ float cote=smoothstep(-.008,.008,x);
+ float passe=sin(clamp(bascule,0.,1.)*3.14159);
+ float teinte=sorte==0&&nb>2.?fract(halo+t*.12):halo;
+ float sat=sorte==2||sorte==4?.15:.65;
+ vec4 sortie=vec4(0.);
+ if(d<1.){
+  float pres=exp(-abs(x)*14.)*passe;
+  float s=mix(cote,step(.5,fract(px.x/7.)),pres*.75);
+  vec3 c=mix(lire(u),visage(u),s);
+  vec3 arc=rgb(vec3(fract(axe*1.6+t*.25),.55,1.));
+  c+=arc*pres*.5+vec3(1.)*exp(-abs(x)*150.)*passe*.9;
+  float bande=fract((u.x*.6+u.y*.4)-t*.22);
+  c+=vec3(1.,.95,.8)*pow(max(0.,1.-abs(bande-.5)*9.),2.)*.28*cote;
+  c*=1.-.62*smoothstep(.72,1.,u.y);
+  /* liseré aux couleurs du shiny */
+  c=mix(c,rgb(vec3(teinte,sat,1.)),smoothstep(-7.,-3.,d)*cote);
+  sortie=vec4(c,1.)*clamp(1.-d,0.,1.);
+ }else{
+  vec2 q=px-TOILE*.5;float a=atan(q.y,q.x);
+  float al=exp(-d/15.)*(.55+.2*sin(a*3.-t*2.))*cote;
+  sortie=vec4(rgb(vec3(teinte,sat,1.))*al,al);
+ }
+ for(int i=0;i<10;i++){
+  float fi=float(i),cyc=t*.55+h(vec2(fi,1.));float n=floor(cyc),f=fract(cyc);
+  vec2 r0=h2(vec2(fi,n))*1.08-.04,c0=BORD+r0*CARTE;
+  float la=step(r0.x*.72+r0.y*.28,front);
+  vec2 q=abs(px-c0);float s=sin(f*3.1416);
+  float etoile=(exp(-q.x*.55)*exp(-q.y*.07)+exp(-q.y*.55)*exp(-q.x*.07)+exp(-length(q)*.22))*s*s*la;
+  sortie+=vec4(vec3(1.,.96,.82)*etoile,etoile);
+ }
+ gl_FragColor=min(sortie,1.);
+}`;
+let M=null,mort=false;
+function moteur(){
+ if(M||mort)return M;
+ const glc=document.createElement('canvas');glc.width=580;glc.height=810;
+ const gl=glc.getContext('webgl',{premultipliedAlpha:true,preserveDrawingBuffer:true});
+ if(!gl){mort=true;return null}
+ const pr=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.warn('[shiny]',gl.getShaderInfoLog(sh));gl.attachShader(pr,sh)}
+ gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){mort=true;console.warn('[shiny]',gl.getProgramInfoLog(pr));return null}
+ gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ const U={};for(const n of ['t','ratio','bascule','nb','halo','sorte'])U[n]=gl.getUniformLocation(pr,n);U.teintes=gl.getUniformLocation(pr,'teintes[0]');
+ return M={gl,glc,U};
+}
+const textures=new Map();
+function texture(url){
+ let h=textures.get(url);if(h)return h;
+ if(textures.size>60){const [u0,h0]=textures.entries().next().value;if(h0.tex)M.gl.deleteTexture(h0.tex);textures.delete(u0)}
+ textures.set(url,h={});
+ const img=new Image();img.crossOrigin='anonymous';
+ img.onload=()=>{if(textures.get(url)!==h)return;
+  const k=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));let src=img;
+  if(k<1){src=document.createElement('canvas');src.width=Math.round(img.naturalWidth*k);src.height=Math.round(img.naturalHeight*k);src.getContext('2d').drawImage(img,0,0,src.width,src.height)}
+  try{const gl=M.gl,tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
+   for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+   h.tex=tx;h.ratio=img.naturalWidth/img.naturalHeight}catch(e){console.warn('[shiny]',e)}};
+ img.src=url;return h;
+}
+function dessiner(cv,x,h,t,bascule,largeur){
+ const {gl,glc,U}=M,E=Math.min(1,Math.max(.25,largeur/460*Math.min(2,devicePixelRatio||1))),W=Math.round(580*E),H=Math.round(810*E);
+ gl.viewport(0,0,W,H);gl.bindTexture(gl.TEXTURE_2D,h.tex);
+ const te=new Float32Array(6);te.set(x.teintes);
+ gl.uniform1f(U.t,t);gl.uniform1f(U.ratio,h.ratio);gl.uniform1f(U.bascule,bascule);gl.uniform1f(U.nb,Math.max(1,x.teintes.length));gl.uniform1f(U.halo,x.halo);gl.uniform1i(U.sorte,x.sorte);gl.uniform1fv(U.teintes,te);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(glc,0,glc.height-H,W,H,0,0,W,H);
+}
+
+/* ---- quelles faces sont shiny ---- */
+const tirage=new Map(); // position dans le booster -> {url, code, nom de la carte}
+function duBooster(face){
+ if(!dialog.open||!tirage.size)return null;
+ const i=face.closest('[data-reveal]')?.dataset.reveal;
+ if(i!==undefined)return tirage.get(Number(i))||null;
+ const url=face.querySelector('.tcg-card-portrait img, img[data-card-art]')?.getAttribute('src');
+ for(const h of tirage.values())if(h.url===url)return h;
+ return null;
+}
+window.legendShinyFace=face=>!!duBooster(face);
+function habiller(face,h,nom){
+ const x=infos(h.code);if(!x)return null;
+ face.classList.add('lg-sh-face');
+ face.querySelectorAll(':scope>canvas.lg-holo,:scope>.lg-holo-nom').forEach(e=>e.remove());face.classList.remove('lg-holo-pret');
+ let cv=face.querySelector(':scope>canvas.lg-shiny');
+ if(!cv){cv=document.createElement('canvas');cv.className='lg-shiny';cv.setAttribute('aria-hidden','true');face.append(cv);
+  face.addEventListener('pointermove',e=>{const r=face.getBoundingClientRect();face.lgVise=Math.min(1,Math.max(0,((e.clientX-r.left)/r.width-.18)/.64))});
+  face.addEventListener('pointerleave',()=>{face.lgVise=null})}
+ if(nom&&!face.querySelector(':scope>.lg-sh-nom')){const n=document.createElement('span'),b=document.createElement('b'),i=document.createElement('i');n.className='lg-sh-nom';b.textContent='SH';i.textContent=x.nom;n.append(b,i);face.append(n)}
+ return [cv,x,face,texture(h.url)];
+}
+const visible=face=>{const r=face.getBoundingClientRect();return r.width>=20&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
+const fenetre=()=>document.querySelector('#lgShinyVue[open]')||document.querySelector('#lgShinyApercu[open]');
+let enCours=0;
+const depart=performance.now();
+const animer=()=>{if(!enCours)enCours=requestAnimationFrame(boucle)};
+function boucle(ms){
+ enCours=0;
+ const pack=dialog.open&&tirage.size,f=fenetre();
+ if(!pack&&!f)return;
+ enCours=requestAnimationFrame(boucle);
+ if(!moteur())return;
+ const t=(ms-depart)/1000+4,faces=[];
+ if(f)for(const face of f.querySelectorAll('.lg-sh-carte'))faces.push([face,face.lgShiny,false]);
+ else for(const face of dialog.querySelectorAll('.reveal-front')){const h=duBooster(face);if(h)faces.push([face,h,true])}
+ let budget=performance.now()+14;
+ for(const [face,h,nom] of faces){
+  if(!visible(face))continue;
+  const v=habiller(face,h,nom);if(!v||!v[3].tex)continue;
+  const [cv,x,,tex]=v,fige=face.lgFige&&!face.lgVif,l=face.offsetWidth;
+  if(fige&&cv.dataset.l===String(l)&&face.lgPose)continue;
+  if(fige&&performance.now()>budget)continue;
+  /* sans souris, la carte bascule toute seule, et reste surtout du côté shiny */
+  face.lgDebut??=ms;
+  const auto=Math.min(1,Math.max(0,.9+1.3*Math.sin((ms-face.lgDebut)/1000*.9-1.9)));
+  face.lgB??=face.lgFige?1:0;
+  face.lgB=fige?1:face.lgB+((face.lgVise??auto)-face.lgB)*.12;
+  dessiner(cv,x,tex,fige?6:t,face.lgB,l);
+  face.lgPose=fige;cv.dataset.l=l;face.classList.add('lg-sh-prete');
+ }
+}
+
+/* ---- le tirage, à l'ouverture d'un booster ---- */
+function tirerPour(ids,serveur){
+ tirage.clear();if(serveur)return;
+ let tout=null;const noms=[];
+ ids.forEach((id,i)=>{
+  if(Math.random()>=CHANCE)return;
+  const c=cardById(id);if(!c?.image)return;
+  const code=tirerCode();tout??=lire();const k=cle(c);tout[k]??={};tout[k][code]=(tout[k][code]||0)+1;
+  tirage.set(i,{url:c.image,code});noms.push(c.name+' ('+infos(code).nom+')');
+ });
+ if(!tout)return;
+ try{localStorage.setItem(CLE,JSON.stringify(tout));save()}catch(e){console.warn('[shiny]',e);notify('Stockage plein : le shiny n’a pas pu être gardé.')}
+ moteur();for(const h of tirage.values())if(M)texture(h.url);
+ notify('✦ SHINY ! '+noms.slice(0,3).join(', ')+(noms.length>3?' et '+(noms.length-3)+' autres':''));
+ animer();
+}
+window.legendShinyTirer=tirerPour;
+dialog.addEventListener('close',()=>{if(dialog.open)return;tirage.clear();dialog.querySelectorAll('canvas.lg-shiny,.lg-sh-nom').forEach(e=>e.remove());dialog.querySelectorAll('.lg-sh-face').forEach(e=>e.classList.remove('lg-sh-face','lg-sh-prete'))});
+
+/* booster test : cinq shiny d'un coup, rien n'est gardé */
+function tester(){
+ if(dialog.open||!window.legendHoloTest)return;
+ window.legendHoloTest(0);if(!dialog.open)return;
+ tirage.clear();
+ currentPull.forEach((id,i)=>{const c=cardById(id);if(c?.image)tirage.set(i,{url:c.image,code:tirerCode([1,2,2,3,3][i%5])})});
+ moteur();for(const h of tirage.values())if(M)texture(h.url);
+ $('packTitle').textContent='5 shiny (test).';animer();
+}
+window.legendShinyTest=tester;
+if(menu){const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#ffe08a');b.innerHTML='<span>Shiny</span><small>5 shiny d’un coup</small>';b.onclick=tester;menu.append(b)}
+
+/* ---- les cartes gardées, la carte en grand, la fenêtre de tous les shiny ---- */
+function miennes(){
+ const parCle=new Map(cards.map(c=>[cle(c),c])),l=[];
+ for(const [k,codes] of Object.entries(lire())){const c=parCle.get(k);if(!c)continue;
+  for(const [code,n] of Object.entries(codes)){const x=infos(code);if(x&&n>0)l.push({c,code,n,x})}}
+ return l;
+}
+function carte(p,effet=true){
+ const t=document.createElement('span');t.className='card-tile';t.style.cssText='--r:'+p.c.color+';--i:0';
+ t.innerHTML='<span class="card-face"><span class="card-open collectible-card portrait-card anime-card-frame shiny-v">'+cardFrontHTML(p.c,{collection:true,qty:p.n})+'</span></span>';
+ const face=t.querySelector('.anime-card-frame');
+ if(effet){face.classList.add('lg-sh-carte');face.lgShiny={url:p.c.image,code:p.code}}
+ return t;
+}
+function voir(suite,i){
+ let d=document.getElementById('lgShinyVue');
+ if(!d){d=document.createElement('dialog');d.id='lgShinyVue';document.body.append(d);
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')d.lgPas?.(-1);if(e.key==='ArrowRight')d.lgPas?.(1)});
+  d.addEventListener('click',e=>{if(!e.target.closest('[data-pas],.lg-prism-grand'))d.close()})}
+ const poser=()=>{
+  const p=suite[i],x=infos(p.code),r=RAR[x.r-1],scene=document.createElement('div'),grand=document.createElement('div'),nom=document.createElement('strong'),rarete=document.createElement('small'),fermer=document.createElement('button');
+  scene.className='lg-vue-scene';grand.className='lg-prism-grand';grand.append(carte(p));
+  nom.textContent=x.nom;rarete.textContent='Shiny · '+r[1]+' · bouge la souris sur la carte'+(p.n>1&&suite.length<2?' · ×'+p.n:'');rarete.dataset.lgr=x.r;
+  fermer.type='button';fermer.className='lg-vue-fermer';fermer.textContent='Fermer';
+  if(suite.length>1)for(const [sens,signe] of [[-1,'‹'],[1,'›']]){const b=document.createElement('button');b.type='button';b.className='lg-vue-fleche';b.dataset.pas=sens;b.textContent=signe;b.setAttribute('aria-label',sens<0?'Précédente':'Suivante');b.onclick=()=>d.lgPas(sens);scene.append(b)}
+  scene.insertBefore(grand,scene.lastElementChild);
+  d.replaceChildren(scene,nom,rarete,fermer);animer();
+ };
+ d.lgPas=sens=>{if(suite.length>1){i=(i+sens+suite.length)%suite.length;poser()}};
+ poser();if(!d.open)d.showModal();
+}
+const GAL={filtre:0,cherche:'',taille:'m',carte:null};
+const hasardCarte=()=>{const miens=miennes().map(p=>p.c),l=miens.length>3?miens:cards.filter(c=>['Secret','Nova','Transcendant'].includes(c.rarity)&&c.image&&!c.videoUrl&&!c.enemyOnly);return hasard(l.length?l:cards.filter(c=>c.image))};
+function apercu(){
+ GAL.carte??=miennes()[0]?.c||hasardCarte();
+ if(!GAL.carte){notify('Les cartes ne sont pas encore chargées.');return}
+ moteur();
+ let d=document.getElementById('lgShinyApercu');
+ if(!d){d=document.createElement('dialog');d.id='lgShinyApercu';document.body.append(d)}
+ const total=CODES[1].length+CODES[2].length+CODES[3].length,onglets=[[0,'Toutes',total],...RAR.map(r=>[r[0],r[1],CODES[r[0]].length]),[9,'Obtenues',new Set(miennes().map(p=>p.code)).size]];
+ d.innerHTML='<div class="lg-gal-haut"><div class="lg-gal-titre"><i lang="ja" aria-hidden="true">色</i><div><h2>Cartes Shiny <span class="lg-sh-arc">SH</span></h2><p>色違い · 0,05 % sur chaque carte de chaque booster · survole pour voir la carte basculer, clique pour l’agrandir</p></div><button type="button" class="lg-gal-fermer" aria-label="Fermer">✕</button></div>'
+  +'<div class="lg-gal-outils"><div class="lg-gal-onglets" role="group" aria-label="Rareté">'+onglets.map(([v,n,k])=>'<button type="button" data-filtre="'+v+'">'+n+'<small>'+k+'</small></button>').join('')+'</div>'
+  +'<input type="search" placeholder="Chercher une couleur…" aria-label="Chercher une couleur">'
+  +'<div class="lg-gal-tailles" role="group" aria-label="Taille des cartes">'+[['s','Petites'],['m','Moyennes'],['g','Grandes']].map(([v,n])=>'<button type="button" data-taille="'+v+'">'+n+'</button>').join('')+'</div>'
+  +'<button type="button" class="lg-gal-carte">↻ Autre carte</button></div></div><div class="lg-gal-corps"></div>';
+ const corps=d.querySelector('.lg-gal-corps'),champ=d.querySelector('input');champ.value=GAL.cherche;
+ const remplir=()=>{
+  for(const b of d.querySelectorAll('[data-filtre]'))b.setAttribute('aria-pressed',Number(b.dataset.filtre)===GAL.filtre);
+  for(const b of d.querySelectorAll('[data-taille]'))b.setAttribute('aria-pressed',b.dataset.taille===GAL.taille);
+  d.dataset.taille=GAL.taille;
+  const eus=new Map();for(const p of miennes())eus.set(p.code,(eus.get(p.code)||0)+p.n);
+  const q=normalize(GAL.cherche),sections=[],suite=[];
+  for(const [r,nom,col,part,quoi] of RAR){
+   if(GAL.filtre&&GAL.filtre!==9&&GAL.filtre!==r)continue;
+   const liste=CODES[r].filter(code=>(!q||normalize(infos(code).nom).includes(q))&&(GAL.filtre!==9||eus.has(code)));if(!liste.length)continue;
+   const sec=document.createElement('section'),zone=document.createElement('div');sec.style.setProperty('--lgc',col);zone.className='lg-gal-grille';
+   sec.innerHTML='<h3><b data-lgr="'+r+'">'+nom+'</b><span>'+quoi+' · '+Math.round(part*100)+' % des shiny · '+fr(CHANCE*part*100)+' % par carte</span><em>'+CODES[r].filter(c=>eus.has(c)).length+' / '+CODES[r].length+' obtenues</em></h3>';
+   for(const code of liste){
+    const x=infos(code),p={c:GAL.carte,code,n:1},i=suite.push(p)-1,b=document.createElement('button'),scene=document.createElement('span'),bande=document.createElement('i'),legende=document.createElement('span');
+    b.type='button';b.className='lg-gal-tuile';b.style.setProperty('--i',Math.min(i,14));scene.className='lg-gal-scene';scene.append(carte(p));
+    bande.className='lg-sh-bande';bande.style.backgroundImage=bandeau(x);legende.className='lg-gal-nom';legende.textContent=x.nom;
+    if(eus.has(code)){const m=document.createElement('small');m.textContent='✓ ×'+eus.get(code);legende.append(m)}
+    b.append(scene,bande,legende);
+    const face=scene.querySelector('.anime-card-frame');face.lgFige=true;
+    const vif=oui=>()=>{face.lgVif=oui;if(oui){face.lgDebut=performance.now();face.lgB=0}animer()};
+    b.addEventListener('pointerenter',vif(true));b.addEventListener('pointerleave',vif(false));b.addEventListener('focus',vif(true));b.addEventListener('blur',vif(false));
+    b.onclick=e=>{e.stopPropagation();voir(suite,i)};zone.append(b);
+   }
+   sec.append(zone);sections.push(sec);
+  }
+  if(!sections.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent=GAL.filtre===9?'Tu n’as pas encore de shiny. Chaque carte de chaque booster a sa chance.':'Aucune couleur ne porte ce nom.';sections.push(v)}
+  corps.replaceChildren(...sections);animer();
+ };
+ d.querySelector('.lg-gal-fermer').onclick=()=>d.close();
+ for(const b of d.querySelectorAll('[data-filtre]'))b.onclick=()=>{GAL.filtre=Number(b.dataset.filtre);corps.scrollTop=0;remplir()};
+ for(const b of d.querySelectorAll('[data-taille]'))b.onclick=()=>{GAL.taille=b.dataset.taille;remplir()};
+ d.querySelector('.lg-gal-carte').onclick=()=>{GAL.carte=hasardCarte();remplir()};
+ champ.oninput=()=>{GAL.cherche=champ.value;remplir()};
+ corps.onscroll=animer;
+ d.showModal();remplir();corps.scrollTop=0;
+}
+window.legendShinyApercu=apercu;
+
+/* ---- Collection → Shiny : contour normal dans la grille, les deux visages quand on ouvre la carte ---- */
+const PAGE=18;let montre=PAGE,signature='';
+function grille(){
+ const g=$('cardGrid');if(!g)return;
+ const q=normalize(query||''),l=miennes().filter(p=>(!q||normalize(p.c.name+' '+p.c.series).includes(q))&&(!selectedSeries||p.c.series===selectedSeries)&&(rarity==='Toutes'||globalThis.LEGEND_RAR(p.c)===rarity));
+ l.sort(sort==='name'?(a,b)=>a.c.name.localeCompare(b.c.name,'fr'):sort==='quantity'?(a,b)=>b.n-a.n:(a,b)=>a.x.r-b.x.r||a.c.id-b.c.id);
+ const cleVue=q+'|'+rarity+'|'+sort+'|'+selectedSeries;if(cleVue!==signature){signature=cleVue;montre=PAGE}
+ const boite=document.createElement('div');boite.className='lg-shbox';
+ const tout=document.createElement('button');tout.type='button';tout.className='lg-prism-plus';tout.textContent='✦ Voir tous les shiny';tout.onclick=e=>{e.stopPropagation();apercu()};
+ boite.append(tout);
+ if(!l.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent='Aucune carte shiny ici pour le moment. Chaque carte de chaque booster a 0,05 % de chance de l’être.';boite.append(v)}
+ else{
+  const zone=document.createElement('div');zone.className='lg-prism-grille';
+  l.slice(0,montre).forEach((p,i)=>{const b=document.createElement('button'),nom=document.createElement('small');b.type='button';b.className='lg-prism-tuile';b.title=p.c.name;
+   nom.textContent='R'+p.x.r+' · '+p.x.nom+(p.n>1?' ×'+p.n:'');nom.dataset.lgr=p.x.r;b.append(carte(p,false),nom);b.onclick=e=>{e.stopPropagation();voir(l,i)};zone.append(b)});
+  boite.append(zone);
+  if(l.length>montre){const plus=document.createElement('button');plus.type='button';plus.className='lg-prism-plus';plus.textContent='Voir plus ('+(l.length-montre)+')';plus.onclick=e=>{e.stopPropagation();montre+=PAGE;grille()};boite.append(plus)}
+ }
+ g.replaceChildren(boite);
+}
+function onglet(){
+ const barre=document.querySelector('#viewRoot .cxb-seg');
+ const oui=view==='collection'&&ownership==='shiny';document.body.classList.toggle('lg-coll-shiny',oui);
+ if(!barre)return;
+ let b=barre.querySelector('[data-ownership="shiny"]');
+ if(!b){b=document.createElement('button');b.type='button';b.className='cxb-own';b.dataset.ownership='shiny';b.innerHTML='Shiny<small></small>';
+  const apres=barre.querySelector('[data-ownership="prism"]')||barre.querySelector('[data-ownership="evolution"]');apres?apres.after(b):barre.append(b)}
+ const n=String(miennes().length);if(b.lastChild.textContent!==n)b.lastChild.textContent=n;
+ if(b.classList.contains('active')!==oui){b.classList.toggle('active',oui);b.setAttribute('aria-pressed',oui)}
+ if(oui&&$('cardGrid')&&!$('cardGrid').querySelector(':scope>.lg-shbox'))grille();
+}
+if(typeof renderCollection==='function'){const avant=renderCollection;renderCollection=function(){const r=avant.apply(this,arguments);try{onglet()}catch(e){console.warn('[shiny]',e)}return r}}
+if(typeof renderCardResults==='function'){const avant=renderCardResults;renderCardResults=function(){if(view==='collection'&&ownership==='shiny'){cardRenderToken++;return grille()}return avant.apply(this,arguments)}}
+
+/* ---- les taux, sur la page de chaque booster ---- */
+function taux(){
+ if(typeof view==='undefined'||view!=='boosters')return;
+ const a=document.querySelector('#viewRoot .legend-main-odds');
+ if(!a||a.querySelector(':scope>.lg-case-shiny'))return;
+ const d=document.createElement('div');d.className='lg-case-shiny';d.setAttribute('role','button');d.tabIndex=0;
+ d.onclick=()=>apercu();d.onkeydown=e=>{if(e.key==='Enter')apercu()};
+ d.innerHTML='<p><span class="lg-sh-arc">SH</span><b>Shiny<small>'+fr(CHANCE*100)+' % par carte · 1 sur '+fr(1/CHANCE)+'</small></b><em>voir les shiny ›</em></p><div class="lg-sh-cases">'+RAR.map(([n,nom,col,part,quoi])=>'<div><span data-lgr="'+n+'">'+nom+'</span><strong>'+Math.round(part*100)+' %</strong><small>'+quoi+'</small></div>').join('')+'</div>';
+ a.append(d);
+}
+setInterval(()=>{if(!document.hidden)try{taux();onglet()}catch(e){console.warn('[shiny]',e)}},300);
 })();
 </script>
