@@ -49309,7 +49309,7 @@ const PRISM='legend-holos-v1',clePrism=c=>c.catalogKey||c.name+'|'+c.series;
 let prisms={},nbPrisms=new Map();
 function lirePrisms(){try{prisms=JSON.parse(localStorage.getItem(PRISM))||{}}catch{prisms={}}nbPrisms=new Map(Object.entries(prisms).map(([k,v])=>[k,Object.values(v).reduce((t,n)=>t+(Number(n)||0),0)]))}
 const normales=c=>Number(state.qty[c.id])||0,enPrism=c=>nbPrisms.get(clePrism(c))||0,possede=c=>normales(c)+enPrism(c);
-const dispo=c=>Math.max(0,possede(c)-(doublons?1:normales(c)>0?protegee(c):0));
+const dispo=c=>Math.max(0,possede(c)-(doublons?1:0));
 /* le remplissage automatique ne prend que des doublons normaux : jamais un dernier exemplaire ni un holo */
 const auto=c=>Math.max(0,normales(c)-1);
 /* ordre de départ : doublons normaux, puis Prism (sans holo d’abord), puis la dernière normale */
@@ -49383,8 +49383,9 @@ function confirmer(){
  lirePrisms();const prism=[...choix].reduce((t,[id,k])=>t+Math.max(0,Math.min(enPrism(cardById(id)),k-auto(cardById(id)))),0);
  const lignes={};let n=0;for(const[id,k]of choix){const r=ETIQ[cardById(id).rarity];lignes[r]=(lignes[r]||0)+k;n+=k}
  const derniere=[...choix].filter(([id,k])=>k>=possede(cardById(id))).length;
+ const equipe=[...choix].filter(([id,k])=>protegee(cardById(id))&&k>=possede(cardById(id))).map(([id])=>h(cardById(id).name));
  const d=document.createElement('dialog');d.id='legendSbcConfirme';
- d.innerHTML='<form method="dialog"><h3>Envoyer '+n+' carte'+(n>1?'s':'')+' ?</h3><p>'+Object.entries(lignes).map(([r,k])=>k+' × '+r).join(' · ')+(defi.n?'':'<br>Valeur '+prix(total()))+'</p>'+(prism?'<p><b>Dont '+prism+' carte'+(prism>1?'s':'')+' de ta collection Prism.</b></p>':'')+(derniere?'<p><b>'+derniere+' carte'+(derniere>1?'s':'')+' en dernier exemplaire : elle'+(derniere>1?'s':'')+' quittera'+(derniere>1?'ont':'')+' ta collection.</b></p>':'')+'<p>Les cartes envoyées sont perdues définitivement.</p><div><button value="non">Annuler</button><button value="oui">Envoyer</button></div></form>';
+ d.innerHTML='<form method="dialog"><h3>Envoyer '+n+' carte'+(n>1?'s':'')+' ?</h3><p>'+Object.entries(lignes).map(([r,k])=>k+' × '+r).join(' · ')+(defi.n?'':'<br>Valeur '+prix(total()))+'</p>'+(prism?'<p><b>Dont '+prism+' carte'+(prism>1?'s':'')+' de ta collection Prism.</b></p>':'')+(equipe.length?'<p><b>Dans ton équipe, elle'+(equipe.length>1?'s en sortiront':' en sortira')+' : '+equipe.join(', ')+'.</b></p>':'')+(derniere?'<p><b>'+derniere+' carte'+(derniere>1?'s':'')+' en dernier exemplaire : elle'+(derniere>1?'s':'')+' quitter'+(derniere>1?'ont':'a')+' ta collection.</b></p>':'')+'<p>Les cartes envoyées sont perdues définitivement.</p><div><button value="non">Annuler</button><button value="oui">Envoyer</button></div></form>';
  d.addEventListener('close',()=>{const oui=d.returnValue==='oui';d.remove();if(oui)envoyer()});
  document.body.append(d);d.showModal();
 }
@@ -49409,6 +49410,7 @@ function envoyer(){
  if(defi.semaine)e.v=(e.v||0)+1;else if(!defi.n)e.n[defi.id]=(e.n[defi.id]||0)+1;
  ecrire(e);
  for(const[id,n]of choix)donner(cardById(id),n);
+ if(state.story?.team)state.story.team=state.story.team.filter(id=>!choix.has(id)||normales(cardById(id))>0);
  choix.clear();save();verrou=-1;
  if(defi.semaine)return offrirVedette();
  ouvrirChoix();
@@ -61083,17 +61085,17 @@ let sortie=false;
 function quitter(){const b=document.querySelector('#viewRoot .nl[data-view="shop"] :is(.nl-back,.nly-back)');if(!b)return;
  /* sans le rideau de transition : le retour est immediat, rien ne se redessine apres coup */
  const rideau=globalThis.yuroWipe;sortie=true;try{globalThis.yuroWipe=null;b.click()}finally{globalThis.yuroWipe=rideau;sortie=false}}
-/* la scène 3D d'origine, animation comprise, seulement pour le booster de devant */
-function animer(b,lot){
- if(b.querySelector('iframe'))return;
- let doc=null;try{doc=scene3d(lot)}catch{}
- if(!doc)return;
- for(const [a,c] of [['function P(e,t){return Math.max(70,Math.min(e>=768?390:e>=640?315:255,(t-36)*.70))}','function P(e,t){return Math.max(12,Math.min(e*.46,t*.44))}'],['s=a>=640?24:40','s=0']])doc=doc.replace(a,c);
- const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.setAttribute('sandbox','allow-scripts allow-same-origin');f.srcdoc=doc.replace(/<head[^>]*>|^/i,m=>m+'<script>(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return g.call(this,t,/webgl/.test(t)?Object.assign({},o,{preserveDrawingBuffer:true}):o)}})()<\/script>');
- let essais=0,vu=0;const voir=setInterval(()=>{let t=null;try{t=f.contentDocument?.querySelector('canvas')}catch{}
-  if(t&&++vu>5){clearInterval(voir);b.classList.add('anime')}else if(++essais>60||!f.isConnected&&essais>2)clearInterval(voir)},150);
- b.append(f);
-}
+/* la scène 3D d'origine, animation comprise, seulement pour le booster de devant */
+function animer(b,lot){
+ if(b.querySelector('iframe'))return;
+ let doc=null;try{doc=scene3d(lot)}catch{}
+ if(!doc)return;
+ for(const [a,c] of [['function P(e,t){return Math.max(70,Math.min(e>=768?390:e>=640?315:255,(t-36)*.70))}','function P(e,t){return Math.max(12,Math.min(e*.46,t*.44))}'],['s=a>=640?24:40','s=0']])doc=doc.replace(a,c);
+ const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.setAttribute('sandbox','allow-scripts allow-same-origin');f.srcdoc=doc.replace(/<head[^>]*>|^/i,m=>m+'<script>(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return g.call(this,t,/webgl/.test(t)?Object.assign({},o,{preserveDrawingBuffer:true}):o)}})()<\/script>');
+ let essais=0,vu=0;const voir=setInterval(()=>{let t=null;try{t=f.contentDocument?.querySelector('canvas')}catch{}
+  if(t&&++vu>5){clearInterval(voir);b.classList.add('anime')}else if(++essais>60||!f.isConnected&&essais>2)clearInterval(voir)},150);
+ b.append(f);
+}
 /* le fond et l'aura prennent les couleurs de l'illustration du booster choisi */
 const TEINTES={normal:['#ff8a14','#ffd454'],team:['#d8172b','#ff6a3d'],waifu:['#3fbf74','#ffd79a'],transfo:['#ff2a6d','#ff7a48'],mystere:['#2fe37a','#2f8bff']};
 const fx=document.createElement('style');fx.id='lg-fx-css';
