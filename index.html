@@ -42423,6 +42423,11 @@ function run(target){
  showDialog('packDialog');
 }
 for(const [label,rarity,color,detail] of choices){const b=document.createElement('button');b.type='button';b.style.setProperty('--c',color);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=label;b.lastChild.textContent=detail;b.onclick=()=>run(rarity);menu.append(b);}
+{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#b184ff');b.innerHTML='<span>Pack secret</span><small>cinématique des SBC</small>';
+ b.onclick=()=>{const l=cards.filter(c=>c.legendSecret&&c.videoUrl&&c.image&&!c.retired);if(!l.length||!window.legendCineSecrete){notify('Les cartes ne sont pas encore chargées.');return;}
+  const c=l[Math.floor(Math.random()*l.length)];menu.hidden=true;open.setAttribute('aria-expanded','false');if(typeof preloadCardArt==='function')preloadCardArt([c]);
+  window.legendCineSecrete(c,'<span class="sbc-mini lg-cf collectible-card portrait-card anime-card-frame shiny-v">'+cardFrontHTML(c)+'</span>',null,true);};
+ menu.append(b);}
 open.onclick=()=>{menu.hidden=!menu.hidden;open.setAttribute('aria-expanded',String(!menu.hidden));};
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.classList.remove('legend-test-pack','legend-test-bleach');});
 if(typeof updatePackReviewLabels==='function'){const base=updatePackReviewLabels;updatePackReviewLabels=function(...a){const r=base.apply(this,a);if(dialog.classList.contains('legend-test-pack')&&packFlow.phase==='summary')$('revealHint').textContent='Booster test : rien n’est ajouté à ta collection.';return r;};}
@@ -49258,11 +49263,11 @@ function sons(){
   };
  }catch{return null}
 }
-window.legendCineSecrete=(c,carteHTML,fini)=>{
+window.legendCineSecrete=(c,carteHTML,fini,test)=>{
  document.getElementById('lgCineSecrete')?.remove();
  const d=document.createElement('dialog');d.id='lgCineSecrete';d.setAttribute('aria-label','Révélation secrète');
  d.innerHTML='<div class="cs-scene"><div class="cs-fond"></div><div class="cs-rayons"></div><div class="cs-kanji" lang="ja">秘</div>'+[['92vmin',0],['70vmin',.5],['48vmin',1],['26vmin',1.5]].map(([t,r])=>'<i class="cs-sceau" style="--d:'+t+';--r:'+r+'s"></i>').join('')+'</div><canvas></canvas><p class="cs-texte"></p><i class="cs-point"></i><div class="cs-carte"></div><div class="cs-nom"><strong></strong><small></small></div><div class="cs-flash"></div><button type="button" class="cs-passer">Passer</button><button type="button" class="cs-ok">Continuer</button>';
- d.querySelector('.cs-nom strong').textContent=c.name;d.querySelector('.cs-nom small').textContent=c.series+' · carte secrète · ajoutée à ta collection';
+ d.querySelector('.cs-nom strong').textContent=c.name;d.querySelector('.cs-nom small').textContent=c.series+(test?' · booster test : rien n’est ajouté à ta collection':' · carte secrète · ajoutée à ta collection');
  document.body.append(d);d.showModal();
  const toile=d.querySelector('canvas'),x=toile.getContext('2d'),texte=d.querySelector('.cs-texte'),flash=d.querySelector('.cs-flash'),son=sons(),grains=[],eclairs=[],minuteurs=[];
  let acte=0,raf=0,lance=false;
