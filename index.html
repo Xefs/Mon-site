@@ -59381,9 +59381,9 @@ setInterval(async()=>{
 })();
 </script>
 <script id="lg-drop30k-js">
-/* Cadeau : 30 000 boosters Origin pour Poiviourtza, Chams2 et Snowfalls, une seule fois chacun. */
+/* Cadeau : 30 000 boosters Origin pour Poiviourtza, Chams2, Snowfalls et BadBym, une seule fois chacun. */
 (()=>{
-const COMPTES={'eaa7304a-cb98-48d4-a1a2-38d752c60f7e':'Poiviourtza','68f1fde6-a01a-4292-bd10-495f56fafe25':'Chams2','e03eaba9-5698-4f53-85a6-b72534edaf30':'Snowfalls'};
+const COMPTES={'eaa7304a-cb98-48d4-a1a2-38d752c60f7e':'Poiviourtza','68f1fde6-a01a-4292-bd10-495f56fafe25':'Chams2','e03eaba9-5698-4f53-85a6-b72534edaf30':'Snowfalls','7e88c8be-6772-49a8-9c80-745646f83db6':'BadBym'};
 setInterval(async()=>{
  const u=window.LegendAuth?.user;
  if(!u||!COMPTES[u.id]||window.legendNuagePret!==u.id||u.user_metadata?.legend_drop30k||localStorage.getItem('legend-drop30k-'+u.id)||typeof state==='undefined')return;
