@@ -17684,7 +17684,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  
  const PRESTIGE=Object.freeze({id:'prestige',name:'Prestige',symbol:'極',color:'#d8b25e',soon:true});
  const kindOf=p=>p?.id==='prestige'?'prestige':p?.devOnly?'cosmic':p?.id==='eclipse'?'eclipse':p?.id==='multivers'?'multivers':p?.category&&['shonen','shojo','isekai'].includes(p.id)?p.id:'event';
- const promiseOf=p=>p?.devOnly?'1 Transcendant garanti · test local':p?.minRarity>=2?'SR ou mieux garantie':p?.category?'100 % '+p.label+' · toutes les raretés':p?.free?'Gratuit toutes les 10 min':'Tous les personnages';
+ const promiseOf=p=>p?.devOnly?'1 Transcendant garanti · test local':p?.minRarity>=2?'SR ou mieux garantie':p?.category?'100 % '+p.label+' · toutes les raretés':p?.free?'Gratuit toutes les 2 min 30':'Tous les personnages';
  function coverOf(p){try{if(typeof openingPackCovers!=='function')return '';const c=openingPackCovers(p.id).find(x=>x&&x.image);if(!c)return '';const full=safeArt(c.image);return full?(safeArt(typeof cardArtSource==='function'?cardArtSource(full):full)||full):'';}catch{return '';}}
  
  
@@ -47885,7 +47885,7 @@ const effacer=async()=>{
   globalThis.yuroTabInactive=true;            /* la partie en mémoire ne doit plus se réécrire */
   localStorage.removeItem('legend-partie-v2');
   localStorage.setItem('legend-partie-v2',texte);
-  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-etoiles-v1');
+  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-holos-v1');localStorage.removeItem('legend-etoiles-v1');
   await window.legendReserveFinie?.();
   localStorage.setItem('legend-recommencer-le',String(Date.now()));
   await window.legendReserveFinie?.();
@@ -48031,7 +48031,7 @@ for(const t of ['story','booster','tower']){const rang=questOneTime.filter(o=>o.
 (()=>{
 const TABLE='legend_saves_v1',JEU='legend-partie-v2',TOUR='legend-tour-v2',PROPRIO='legend-nuage-compte',REV='legend-nuage-rev',EMPREINTE='legend-nuage-empreinte';
 /* Rangés à part de la partie : cartes d’événement et notes de cartes. */
-const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1'};
+const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1',holos:'legend-holos-v1'};
 const poser=(k,v)=>{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)};
 /* Au démarrage, sans partie dans le navigateur, c’est la version en ligne qui fait foi. */
 let absente=localStorage.getItem(JEU)===null;
@@ -61065,6 +61065,9 @@ function animer(b,lot){
 }
 /* le fond et l'aura prennent les couleurs de l'illustration du booster choisi */
 const TEINTES={normal:['#ff8a14','#ffd454'],team:['#d8172b','#ff6a3d'],waifu:['#3fbf74','#ffd79a'],transfo:['#ff2a6d','#ff7a48'],mystere:['#3d8bff','#35e0ff']};
+/* le sachet ??? n'a pas une couleur : son aura et le fond défilent dans l'arc-en-ciel */
+const ARC=['#ff3d5a','#ff8a1f','#ffd21f','#3ddc6a','#22d3ee','#3d8bff','#8b5cf6','#ff4fb8'];
+const arcEnCiel=()=>{const k=Math.floor(Date.now()/900);return [ARC[k%8],ARC[(k+2)%8]]};
 const fx=document.createElement('style');fx.id='lg-fx-css';
 const Z='html'+':not(#_z)'.repeat(44)+' body';
 fx.textContent='@property --lg-t1{syntax:"<color>";inherits:false;initial-value:#ff8a14}@property --lg-t2{syntax:"<color>";inherits:false;initial-value:#ffd454}'
@@ -61074,10 +61077,10 @@ fx.textContent='@property --lg-t1{syntax:"<color>";inherits:false;initial-value:
 document.head.append(fx);
 let teinte=null;
 function teinter(lot){
- const c=TEINTES[lot];
+ const c=lot==='mystere'?arcEnCiel():TEINTES[lot];
  if(c)document.body.dataset.lgLot=lot;else delete document.body.dataset.lgLot;
  if(!teinte){if(!c)return;teinte=document.createElement('div');teinte.id='lgTeinte';teinte.className='lg-garde';teinte.setAttribute('aria-hidden','true');const f=document.getElementById('lg-da-fond');if(f)f.after(teinte);else document.body.prepend(teinte);teinte.offsetWidth}
- if(c){if(teinte.dataset.lot!==lot){teinte.dataset.lot=lot;teinte.style.setProperty('--lg-t1',c[0]);teinte.style.setProperty('--lg-t2',c[1])}}
+ if(c){if(teinte.dataset.lot!==lot||lot==='mystere'&&teinte.style.getPropertyValue('--lg-t1')!==c[0]){teinte.dataset.lot=lot;teinte.style.setProperty('--lg-t1',c[0]);teinte.style.setProperty('--lg-t2',c[1])}}
  teinte.classList.toggle('on',!!c);
 }
 /* aura : des langues de lumière qui montent autour du sachet, et des étincelles */
@@ -61112,7 +61115,7 @@ function flamber(ms){
  const pas=Math.min(3,(ms-avant)/16.7||1);if(ms-avant<15)return;avant=ms;
  for(const t of toiles){
   if(!t.getClientRects().length)continue;
-  const x=t.getContext('2d'),c=t.vire||TEINTES[t.lot]||TEINTES.normal,g=t.grains;
+  const x=t.getContext('2d'),c=t.vire||(t.lot==='mystere'?arcEnCiel():TEINTES[t.lot])||TEINTES.normal,g=t.grains;
   x.globalCompositeOperation='source-over';x.clearRect(0,0,LARG,HAUT);x.globalCompositeOperation='lighter';
   for(let k=0;k<5&&g.length<190;k++){const n=naitre(c);if(!t.lance)n.a=Math.random();g.push(n)}
   t.lance=1;
@@ -61510,47 +61513,61 @@ new MutationObserver(()=>{clearTimeout(cacher.t);cacher.t=setTimeout(cacher,120)
 
 <style id="legend-booster-holo-css">
 /* booster test : aucun des contours habituels, seulement le holo tiré */
-html body #packDialog#packDialog.legend-holo-pack .reveal-card canvas:not(.lg-holo){display:none!important}
-html body #packDialog#packDialog.legend-holo-pack .reveal-front{overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
-html body #packDialog#packDialog.legend-holo-pack .reveal-front>:is(.tcg-card-border,.yuro-card-material){display:none!important}
-html body #packDialog#packDialog.legend-holo-pack .reveal-front::before,html body #packDialog#packDialog.legend-holo-pack .reveal-front::after{display:none!important}
-html body #packDialog#packDialog .reveal-front>canvas.lg-holo{position:absolute!important;left:-23.913%!important;top:-15.942%!important;width:147.826%!important;height:131.884%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
-html body #packDialog#packDialog .reveal-front.lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
-html body #packDialog#packDialog .reveal-front>.lg-holo-nom{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:9;padding:4px 10px;border-radius:99px;border:1px solid var(--c,#8b8799);background:#0e0d12ee;color:var(--c,#b9b6c6);font:800 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-/* page Booster : sachet verrouillé */
-body.lg-verrou #viewRoot aside.legend-main-odds:not(#_z):not(#_y){display:none!important}
-body.lg-verrou #viewRoot .bv4-below:not(#_z):not(#_y){opacity:.4!important;filter:grayscale(1)}
-#viewRoot .lg-holo-odds .lg-ferme{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:8px 12px;border:1px solid #3d8bff88;border-radius:12px;background:#0d1530d9;color:#fff;font-size:11px}
-#viewRoot .lg-holo-odds .lg-ferme b{font-size:13px}
-#viewRoot .lg-holo-odds .lg-case-holo{margin-top:10px;padding:8px 10px 2px;border:1px solid #35e0ff66;border-radius:14px;background:#0b1226d9}
-#viewRoot#viewRoot .lg-holo-odds .lg-un:not(#_z){display:none!important}
+html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-card,.detail-card) canvas:not(.lg-holo){display:none!important}
+html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face){overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
+html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>:is(.tcg-card-border,.yuro-card-material){display:none!important}
+html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)::before,html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)::after{display:none!important}
+html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>canvas.lg-holo{position:absolute!important;left:-23.913%!important;top:-15.942%!important;width:147.826%!important;height:131.884%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
+html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face).lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
+html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>.lg-holo-nom{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:9;padding:4px 10px;border-radius:99px;border:1px solid var(--c,#8b8799);background:#0e0d12ee;color:var(--c,#b9b6c6);font:800 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#cardDialog .lg-holo-choix{position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:22px auto 0;max-width:340px}
+#cardDialog .lg-holo-choix button{padding:5px 10px;border:1px solid var(--c);border-radius:99px;background:#0e0d12ee;color:#e9e7f2;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+#cardDialog .lg-holo-choix button[aria-pressed="true"]{background:var(--c);color:#0e0d12}
+/* page Booster, sachet ??? : pas de godpack, les lignes Éveil et holo en plus */
+body.lg-mystere #viewRoot .nlsb-odds.nlsb-odds :is(li.lg-gp,p.lg-god){display:none!important}
+body.lg-mystere #viewRoot .nlsb-odds li.lg-eveil>b{background:var(--r)!important;color:#fff!important;font-size:9px!important}
+#viewRoot .nlsb-odds .lg-case-holo{margin-top:8px;padding:8px 10px;border:1px solid #35e0ff66;border-radius:14px;background:#0b1226d9}
+#viewRoot .nlsb-odds .lg-case-holo p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;color:#fff;font-size:11px}
+#viewRoot .nlsb-odds .lg-case-holo ul{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;padding:0;list-style:none}
+#viewRoot .nlsb-odds .lg-case-holo li{display:flex!important;flex-direction:column;align-items:center;gap:2px;margin:0;padding:5px 2px;border:1px solid var(--c);border-radius:9px;color:var(--c)}
+#viewRoot .nlsb-odds .lg-case-holo li span{font:700 9px/1.1 system-ui,sans-serif;white-space:nowrap}
+#viewRoot .nlsb-odds .lg-case-holo li strong{color:#fff;font-size:13px}
+#viewRoot#viewRoot .nlsb-odds .lg-case-holo .lg-un:not(#_z){display:none!important}
+#viewRoot#viewRoot .nlsb-odds .lg-case-holo li:not(#_z){border:1px solid var(--c)!important;color:var(--c)!important;min-height:0!important;grid-template-columns:none!important}
+#viewRoot#viewRoot .nlsb-odds .lg-case-holo li:not(#_z)>span{color:var(--c)!important}
 #legendTestMenu .lg-holo-titre{margin:10px 0 0;padding-top:10px;border-top:1px solid #ffffff22;color:#8fd8ff;font-weight:700}
 </style>
 <script id="legend-booster-holo">
-/* Booster sans nom : LR, Nova, cartes event et secrètes seulement, chaque carte avec un holo tiré à part.
-   Il est verrouillé sur la page Booster et se teste dans « Booster test ». */
+/* Booster sans nom : il s'ouvre comme Origin (mêmes taux, même prix, mêmes boosters gratuits toutes les 2 min 30,
+   sans godpack), avec en plus les cartes Éveil et event, et un holo tiré à part pour chaque carte. */
 (()=>{
 const dialog=document.getElementById('packDialog'),menu=document.getElementById('legendTestMenu'),ouvrirMenu=document.getElementById('legendTestOpen');
-/* poids par booster repris du booster Origin (LR 0,7 · Nova 0,08 · Event 0,05 · Secrète 0,005), ramenés à 100 % par carte */
-const CARTES=[['LR','#ff414e',.7],['NV','#2fe37a',.08],['EV','#c084fc',.05],['SC','#ffffff',.005]],TOTAL=CARTES.reduce((t,c)=>t+c[2],0);
 /* rareté du holo, tirée à part pour chaque carte ; le reste (10 %) sort sans holo */
 const HOLOS=[[1,'Rareté 1','#5aa8ff',.15],[2,'Rareté 2','#f5ce65',.25],[3,'Rareté 3','#ff5a6e',.5]];
+const TIRABLES={1:[11,13,65,81,83,85,90,76,100,98,97,93,118,121,125,130,138,220,256,247,204,213,211,273],2:[5,4,71,207,222,243,245,246,210,258,236,124,214,75,254,232,262,223],3:[117,9,10,1,12,234,219,3,2,221,6,8,122,251,228,280,250]};
+/* les holos gagnés : rangés à part de la partie, et suivent le compte (voir legend-nuage) */
+const CLE='legend-holos-v1';
+const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch{return {}}};
+const cle=c=>c.catalogKey||c.name+'|'+c.series;
 const NOMS={1:'Diamant',2:'Éclats du temps',3:'Abysses',4:'Aura divine',5:'Néon arc-en-ciel',6:'Relief 3D',8:'Glitch',9:'Holographique classique',10:'Cosmos',11:'Chrome argent',12:'Aurore boréale',13:'Manga noir et blanc',65:'Encre vivante',71:'Kintsugi',75:'Hologramme',76:'Arrêt du temps',81:'Miroir brisé',83:'Désintégration',85:'Brûle et renaît',90:'Rayons X',93:'Images rémanentes',97:'Gravure laser',98:'Vision thermique',100:'Lumière noire',117:'L’autre monde',118:'Vague dorée',121:'Statue de marbre',122:'Obsidienne et lave',124:'Plan d’architecte',125:'Images d’impact',130:'Ange et démon',138:'Cut-in de combat',204:'Lames invisibles',207:'Tempête de sakura',210:'Pluie de kanji',211:'Carte du ciel',213:'Invocation',214:'Cœur cybernétique',219:'Jardin interdit',220:'Mirage de sable',221:'Méduses abyssales',222:'Nuée de papillons',223:'Aquarelle vivante',228:'Bulles de savon',232:'Tourbillon de cartes',234:'Globe à plasma',236:'Lévitation',243:'Lanternes célestes',245:'Aura menaçante',246:'Coup d’iaïdo',247:'Couronnement d’or',250:'Tableau noir',251:'Album photo',254:'Pluie de météores',256:'Carte au trésor',258:'Escalier céleste',262:'Synthwave',273:'Piratage',280:'Peinture de lumière'};
 const hasard=l=>l[Math.floor(Math.random()*l.length)];
 
 /* ---- tirage ---- */
-function tirerRarete(){let x=Math.random()*TOTAL;for(const [c,,p] of CARTES){x-=p;if(x<0)return c}return 'LR'}
-function tirerCarte(code,pool,pris){
- for(let i=0;i<60;i++){
-  const c=code==='EV'?window.legendBossHasard?.(hasard(['team','waifu','transfo'])):hasard(pool[code]||[]);
-  if(c&&c.image&&!c.retired&&!pris.has(c.image)){pris.add(c.image);return c}
+/* les taux d'Origin ; Éveil et event s'ajoutent, au même taux par booster que dans leurs boosters */
+const tauxPlus=()=>window.legendTauxPlus?.eveil??.05;
+function tirerCartes(pool=boosterPool('multivers')){
+ const offre=getBoosterDefinition('multivers'),t=drawBooster(pool,offre.weights,offre),p=1-Math.pow(1-tauxPlus()/100,1/5);
+ for(let i=0;i<t.length;i++){
+  if(!['Rare','Légendaire'].includes(t[i]?.rarity))continue;
+  const x=Math.random(),lot=x<p?'transfo':x<2*p?hasard(['team','waifu']):null,c=lot&&window.legendBossHasard?.(lot);
+  if(c?.image)t[i]=c;
  }
- return null;
+ return t;
 }
 function tirerHolo(force){
  let r=force||0;
  if(!r){let x=Math.random();for(const [n,,,p] of HOLOS){x-=p;if(x<0){r=n;break}}}
- return r;
+ return {r,fx:r?hasard(TIRABLES[r]):0};
 }
 
 /* ---- holos : le moteur de l'atelier, préparé seulement au premier booster testé ---- */
@@ -62144,46 +62161,56 @@ const RARETES=[['Rareté 1',[11,13,65,81,83,85,90,76,100,98,97,93,118,121,125,13
   oublier(t){gl.deleteTexture(t)}}:null;
  return M;
 }
-/* carte affichée (son illustration) -> holo tiré */
-const tirage=new Map();
-let enCours=0,depart=0,tour=0;
-function charger(h){
- if(h.demande)return;h.demande=true;
+/* position dans le booster -> holo tiré */
+const tirage=new Map(),textures=new Map();
+let fiche=null,enCours=0,tour=0;
+const depart=performance.now();
+function texture(url){
+ let h=textures.get(url);if(h)return h;
+ textures.set(url,h={});
  const img=new Image();img.crossOrigin='anonymous';
- img.onload=()=>{if(tirage.get(h.url)!==h)return;
+ img.onload=()=>{if(textures.get(url)!==h)return;
   const k=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));let src=img;
   if(k<1){src=document.createElement('canvas');src.width=Math.round(img.naturalWidth*k);src.height=Math.round(img.naturalHeight*k);src.getContext('2d').drawImage(img,0,0,src.width,src.height)}
   try{h.tex=M.texture(src);h.ratio=img.naturalWidth/img.naturalHeight}catch(e){console.warn('[holo]',e)}};
- img.src=h.url;
+ img.src=url;return h;
 }
-function habiller(face){
- const img=face.querySelector('.tcg-card-portrait img, img[data-card-art]'),h=img&&tirage.get(img.getAttribute('src'));
- let c=face.querySelector(':scope>canvas.lg-holo');
- if(!h){c?.remove();face.querySelector(':scope>.lg-holo-nom')?.remove();return null}
- if(!face.querySelector(':scope>.lg-holo-nom')){
-  const n=document.createElement('span');n.className='lg-holo-nom';
-  const r=HOLOS.find(x=>x[0]===h.r);n.textContent=r?r[1]+' · '+NOMS[h.fx]:'Sans holo';if(r)n.style.setProperty('--c',r[2]);face.append(n);
- }
- if(!h.r)return null;
+function habiller(face,h,nom){
+ let c=face.querySelector(':scope>canvas.lg-holo'),n=face.querySelector(':scope>.lg-holo-nom');
+ if(!h){c?.remove();n?.remove();face.classList.remove('lg-holo-pret');return null}
+ const r=HOLOS.find(x=>x[0]===h.r),texte=r?r[1]+' · '+NOMS[h.fx]:'Sans holo';
+ if(nom){if(!n){n=document.createElement('span');n.className='lg-holo-nom';face.append(n)}
+  if(n.textContent!==texte){n.textContent=texte;n.style.setProperty('--c',r?r[2]:'#8b8799')}}
+ if(!h.r){c?.remove();face.classList.remove('lg-holo-pret');return null}
  if(!c){c=document.createElement('canvas');c.className='lg-holo';c.setAttribute('aria-hidden','true');face.append(c)}
- charger(h);return h;
+ return [c,h,face.offsetWidth,texture(h.url)];
 }
+const visible=face=>{const r=face.getBoundingClientRect();return r.width>=20&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
+function duBooster(face){
+ const i=face.closest('[data-reveal]')?.dataset.reveal;
+ if(i!==undefined)return tirage.get(Number(i));
+ const url=face.querySelector('.tcg-card-portrait img, img[data-card-art]')?.getAttribute('src');
+ for(const h of tirage.values())if(h.url===url)return h;
+}
+const enHolo=()=>dialog.open&&dialog.classList.contains('legend-holo-pack');
+const ficheOuverte=()=>!!fiche&&!!$('cardDialog')?.open;
 function boucle(ms){
  enCours=0;
- if(!dialog.open||!dialog.classList.contains('legend-holo-pack'))return;
+ if(!enHolo()&&!ficheOuverte())return;
  enCours=requestAnimationFrame(boucle);
- const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='???';
- const vues=[];
- for(const face of dialog.querySelectorAll('.reveal-front')){
-  const h=habiller(face);if(!h||!h.tex)continue;
-  const r=face.getBoundingClientRect();if(r.width<20||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;
-  vues.push([face.querySelector(':scope>canvas.lg-holo'),h,face.offsetWidth]);
+ if(!moteur())return;
+ const faces=[];
+ if(enHolo()){
+  const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='???';
+  for(const face of dialog.querySelectorAll('.reveal-front'))faces.push([face,duBooster(face),true]);
  }
+ if(ficheOuverte()){const face=$('cardDialog').querySelector('.detail-card .tcg-card-portrait')?.parentElement;if(face)faces.push([face,fiche,false])}
+ const vues=faces.filter(f=>visible(f[0])).map(f=>habiller(...f)).filter(v=>v&&v[3].tex);
  const debut=performance.now(),t=(ms-depart)/1000+4;
  for(let k=0;k<vues.length;k++){
-  const [cv,h,l]=vues[(tour+k)%vues.length];
+  const [cv,h,l,x0]=vues[(tour+k)%vues.length];
   const E=Math.min(1,Math.max(.2,l*680/460*Math.min(2,devicePixelRatio||1)/680));
-  M.utiliser(h.tex,h.ratio);
+  M.utiliser(x0.tex,x0.ratio);
   const [W,H]=M.dessine(h.fx,t,.5+.4*Math.sin(ms/1100+h.fx),.5+.3*Math.cos(ms/1500+h.fx),E);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(M.glc,0,0,W,H,0,0,W,H);
@@ -62192,19 +62219,24 @@ function boucle(ms){
  }
  tour=0;
 }
-function vider(){for(const h of tirage.values())if(h.tex)M?.oublier(h.tex);tirage.clear()}
+const animer=()=>{if(!enCours)enCours=requestAnimationFrame(boucle)};
+function vider(){for(const h of textures.values())if(h.tex)M?.oublier(h.tex);textures.clear();tirage.clear()}
+/* tire et retient les holos du booster affiché ; `garder` les ajoute à la collection */
+function distribuer(force,garder){
+ vider();
+ const acquis=garder?lire():null;
+ currentPull.forEach((id,i)=>{const c=cardById(id),h=tirerHolo(force);tirage.set(i,{url:c.image,r:h.r,fx:h.fx});
+  if(acquis&&h.r){const k=cle(c);acquis[k]??={};acquis[k][h.fx]=(acquis[k][h.fx]||0)+1}});
+ if(acquis)try{localStorage.setItem(CLE,JSON.stringify(acquis))}catch(e){console.warn('[holo]',e);notify('Stockage plein : les holos de ce booster n’ont pas pu être gardés.')}
+ animer();
+}
 
 /* ---- booster test ---- */
 function tester(force){
  if(dialog.open)return;
- const pool={LR:[],NV:[],SC:[]};
- for(const c of boosterPool('multivers')){const k=c.rarity==='Secret'?'LR':c.rarity==='Nova'?'NV':c.rarity==='Transcendant'?'SC':null;if(k&&c.image&&!c.retired&&!c.legendEvent)pool[k].push(c)}
- const pris=new Set(),tirees=[];
- for(let i=0;i<5;i++){const c=tirerCarte(tirerRarete(),pool,pris)||tirerCarte('LR',pool,pris);if(c)tirees.push(c)}
- if(tirees.length<5){notify('Les cartes ne sont pas encore chargées.');return}
+ const tirees=tirerCartes();
+ if(tirees.length<5||!tirees.every(Boolean)){notify('Les cartes ne sont pas encore chargées.');return}
  if(!moteur())notify('Cet appareil ne permet pas les holos (WebGL désactivé).');
- vider();
- for(const c of tirees){const r=tirerHolo(force),liste=r&&M?M.RARETES[r-1][1].filter(fx=>NOMS[fx]):[];tirage.set(c.image,{url:c.image,r:liste.length?r:0,fx:liste.length?hasard(liste):0})}
  menu.hidden=true;ouvrirMenu.setAttribute('aria-expanded','false');
  dialog.classList.add('legend-test-pack','legend-holo-pack');
  if(typeof preloadCardArt==='function')preloadCardArt(tirees);
@@ -62214,11 +62246,10 @@ function tester(force){
  initializePackReview(currentPull.map(()=>false));
  preparePackScene('',false);
  showDialog('packDialog');
- depart=performance.now();if(!enCours)enCours=requestAnimationFrame(boucle);
+ distribuer(force,false);
 }
 window.legendHoloTest=tester;
 /* pas d'entrée en scène des LR, Nova, event ou secrètes : elle rejouerait leurs anciens contours */
-const enHolo=()=>dialog.open&&dialog.classList.contains('legend-holo-pack');
 if(typeof cardRevealEffect==='function'){const avant=cardRevealEffect;cardRevealEffect=function(){if(!enHolo())return avant.apply(this,arguments)}}
 if(menu){
  const titre=document.createElement('p');titre.className='lg-holo-titre';titre.textContent='Booster ??? · holos';menu.append(titre);
@@ -62228,26 +62259,62 @@ if(menu){
 }
 dialog.addEventListener('close',()=>{if(!dialog.open){dialog.classList.remove('legend-holo-pack');dialog.querySelectorAll('canvas.lg-holo,.lg-holo-nom').forEach(e=>e.remove());dialog.querySelectorAll('.lg-holo-pret').forEach(e=>e.classList.remove('lg-holo-pret'));vider()}});
 
-/* ---- page Booster : sachet verrouillé et ses taux ---- */
-const fr=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:v<1?2:1});
-const ligne=(code,couleur,texte,p,max)=>'<li style="--r:'+couleur+';--w:'+(Math.sqrt(p/max)*100).toFixed(1)+'%"><b>'+code+'</b><span class="nlsb-bar"><small><em>'+texte+'</em></small><i></i></span><strong>'+fr(p*100)+'<small>%</small></strong></li>';
-function panneau(){
- const a=document.createElement('aside');a.className='nlsb-odds lg-holo-odds';a.setAttribute('aria-label','Taux du booster sans nom');
- a.innerHTML='<div class="lg-ferme"><b>🔒 Bientôt disponible</b><span>Ce booster ne peut pas encore être ouvert.</span></div>'
-  +'<p class="nlsb-oh"><b>Taux de drop</b><small>par carte</small></p><ul>'+[...CARTES].reverse().map(([c,col,p])=>ligne(c,col,'Chance par carte',p/TOTAL,CARTES[0][2]/TOTAL)).join('')+'</ul>'
-  +'<div class="lg-case-holo"><p class="nlsb-oh"><b>Rareté des holos</b><small>en plus de la carte</small></p><ul>'+HOLOS.map(([n,nom,col,p])=>ligne('R'+n,col,nom,p,.5)).join('')+ligne('—','#8b8799','Sans holo',.1,.5)+'</ul></div>';
- return a;
-}
-const verrou=()=>!!window.legendVerrou&&typeof view!=='undefined'&&view==='boosters';
+/* ---- page Booster : les taux d'Origin, plus l'Éveil et les holos ---- */
+/* le sachet de devant fait foi, dès qu'il arrive devant */
+const choisi=()=>document.body.dataset.lgLot==='mystere'&&typeof view!=='undefined'&&view==='boosters';
+const fr=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:5});
 function suivre(){
- const oui=verrou();document.body.classList.toggle('lg-verrou',oui);
- if(!oui){document.querySelectorAll('.lg-holo-odds').forEach(e=>e.remove());return}
- const a=document.querySelector('#viewRoot #boosterShop .legend-main-odds')||document.querySelector('#viewRoot .legend-main-odds');
- if(a&&!a.parentNode.querySelector(':scope>.lg-holo-odds'))a.after(panneau());
+ const oui=choisi();document.body.classList.toggle('lg-mystere',oui);
+ const a=document.querySelector('#viewRoot .legend-main-odds'),ul=a?.querySelector('ul');
+ if(!oui){
+  document.querySelectorAll('.lg-eveil,.lg-case-holo').forEach(e=>e.remove());
+  document.querySelectorAll('[data-lg-texte]').forEach(e=>{e.textContent=e.dataset.lgTexte;delete e.dataset.lgTexte});
+  return;
+ }
+ if(!ul)return;
+ const ev=ul.querySelector(':scope>li.lg-ev'),em=ev?.querySelector('em');
+ if(em&&!em.dataset.lgTexte){em.dataset.lgTexte=em.textContent;em.textContent='Chance par booster'}
+ if(ev&&!ul.querySelector(':scope>li.lg-eveil')){
+  const b=tauxPlus(),li=document.createElement('li');li.className='lg-eveil';li.style.setProperty('--r','#ff2a6d');li.style.setProperty('--w',(Math.sqrt(b/100)*100).toFixed(1)+'%');
+  li.innerHTML='<b>ÉVEIL</b><span class="nlsb-bar"><small><em>Chance par booster</em></small><i></i></span><strong>'+fr(b)+'<small>%</small></strong>';
+  ev.after(li);
+ }
+ if(!a.querySelector(':scope>.lg-case-holo')){
+  const d=document.createElement('div');d.className='lg-case-holo';
+  d.innerHTML='<p><b>Holo</b><small>par carte, en plus</small></p><ul>'+[...HOLOS,[0,'Sans','#8b8799',.1]].map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span>'+(n?nom:'Sans holo')+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
+  a.append(d);
+ }
 }
 setInterval(()=>{if(!document.hidden)suivre()},150);
-const refuser=()=>{try{notify('Ce booster arrive bientôt.')}catch{}};
-addEventListener('click',e=>{if(verrou()&&e.target.closest?.('#viewRoot .bv4-below')){e.preventDefault();e.stopImmediatePropagation();refuser()}},true);
-if(typeof openPack==='function'){const avant=openPack;openPack=function(){if(verrou()&&!dialog.open){refuser();return}return avant.apply(this,arguments)}}
+/* l'ouverture : celle d'Origin (prix, gratuits, quêtes, collection), avec nos cartes et sans godpack */
+if(typeof openPack==='function'){const avant=openPack;openPack=function(paiement,quantite,paquet,serveur){
+ if(dialog.open&&!serveur)return avant.apply(this,arguments);
+ dialog.classList.remove('legend-holo-pack');
+ if(!choisi()||serveur||(paquet||'multivers')!=='multivers')return avant.apply(this,arguments);
+ const tirageNormal=window.legendGodTirage,ancien=currentPull;
+ window.legendGodTirage=(id,pool)=>tirerCartes(pool);dialog.classList.add('legend-holo-pack');
+ try{return avant.apply(this,arguments)}
+ finally{window.legendGodTirage=tirageNormal;
+  if(currentPull!==ancien&&dialog.open)distribuer(0,true);else dialog.classList.remove('legend-holo-pack')}
+}}
+/* ---- fiche d'une carte : les holos qu'on en possède ---- */
+const voulu=new Map();
+function fichier(id){
+ const boite=$('cardDialog'),c=cardById(id),flip=boite?.querySelector('#flipCard');
+ fiche=null;boite?.classList.remove('lg-holo-fiche');boite?.querySelectorAll('.lg-holo-choix,canvas.lg-holo').forEach(e=>e.remove());
+ const miens=c&&state.qty[id]>0&&lire()[cle(c)];if(!miens||!flip)return;
+ const rang=fx=>+Object.keys(TIRABLES).find(r=>TIRABLES[r].includes(fx))||9;
+ const liste=Object.keys(miens).map(Number).filter(fx=>NOMS[fx]).sort((a,b)=>rang(a)-rang(b));if(!liste.length)return;
+ const choix=voulu.get(id)??liste[0],barre=document.createElement('div');barre.className='lg-holo-choix';
+ for(const fx of [...liste,0]){
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',fx===choix);
+  b.textContent=fx?'R'+rang(fx)+' · '+NOMS[fx]+(miens[fx]>1?' ×'+miens[fx]:''):'Sans holo';
+  b.style.setProperty('--c',fx?HOLOS[rang(fx)-1][2]:'#8b8799');
+  b.onclick=e=>{e.stopPropagation();voulu.set(id,fx);fichier(id)};barre.append(b);
+ }
+ flip.after(barre);
+ if(choix){fiche={url:c.image,r:rang(choix),fx:choix};boite.classList.add('lg-holo-fiche');animer()}
+}
+if(typeof renderDetail==='function'){const avant=renderDetail;renderDetail=function(id){const r=avant.apply(this,arguments);try{fichier(id)}catch(e){console.warn('[holo]',e)}return r}}
 })();
 </script>
