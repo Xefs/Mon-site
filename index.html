@@ -6548,7 +6548,7 @@ if(!globalThis.__yuroSkip)try{(function releaseStaleScrollLock(){
 function finishDialogClose(dialog){if(dialog.id==='cardDialog'&&typeof stopCardVideo==='function')stopCardVideo();clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);if(dialog.open)dialog.close();$fx(dialog).classList.remove('closing');if(dialog.id==='cardDialog')detailId=null;syncDialogScroll();}
 function showDialog(id){const dialog=$(id);if(!dialog)return;for(const other of document.querySelectorAll('dialog[open]'))if(other!==dialog&&!(id==='cardDialog'&&(other.id==='packDialog'||other.classList.contains('lg-liste'))))finishDialogClose(other);clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);$fx(dialog).classList.remove('closing');if(!dialog.open)dialog.showModal();syncDialogScroll();}
 function closeDialog(id){const dialog=$(id);if(!dialog?.open)return;if(id==='packDialog'&&typeof cancelPackScene==='function')cancelPackScene();clearTimeout(dialogCloseTimers.get(dialog));$fx(dialog).classList.add('closing');dialogCloseTimers.set(dialog,setTimeout(()=>finishDialogClose(dialog),reducedMotion()?0:170));}
-function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&(window.legendPrism?.(packId)?.count??state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendPrism?.(packId)?window.legendPrismTirer(pool):window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const fresh=currentPull.map(id=>{const isNew=!before[id]&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'&&window.legendPrism?.(packId))window.legendPrismPayer(quantity);else if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();window.legendPrismSuite?.(packId,serverPull);if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
+function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&(window.legendPrism?.(packId)?.count??state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendPrism?.(packId)?window.legendPrismTirer(pool):window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const prism=!serverPull&&!!window.legendPrism?.(packId);const fresh=currentPull.map(id=>{const isNew=(prism?!window.legendPrismAPas(id):!before[id])&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'&&window.legendPrism?.(packId))window.legendPrismPayer(quantity);else if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);if(!prism)currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();window.legendPrismSuite?.(packId,serverPull);if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
 function reveal(index){const b=document.querySelector(`[data-reveal="${index}"]`);if(!b||$fx(b).classList.contains('revealed'))return;$fx(b).classList.add('revealed');if(typeof cardRevealEffect==='function')cardRevealEffect(b,index);$fx(b).setAttribute('aria-pressed','true');$fx(b).setAttribute('aria-label',`${cardById(currentPull[index]).name}, ${cardById(currentPull[index]).rarity}`);$fx(b.querySelector('.reveal-back')).setAttribute('aria-hidden','true');$fx(b.querySelector('.reveal-front')).setAttribute('aria-hidden','false');if([...document.querySelectorAll('[data-reveal]')].every(n=>$fx(n).classList.contains('revealed'))){$fx($('revealAll')).disabled=true;$fx($('revealAll')).textContent='Toutes révélées ✓';$fx($('revealHint')).textContent=`${currentPull.length} cartes de plus dans ton histoire.`;}}
 function resetFilters(){query='';rarity='Toutes';ownership='all';sort=view==='album'?'rarity':'number';cardPageLimit=24;if(view!=='album')selectedSeries='';renderHeading();renderCollection();}
 if(!globalThis.__yuroSkip)try{document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled)return;if($fx(b).classList.contains('brand')){e.preventDefault();switchView('boosters');return}if($fx(b).dataset.view||$fx(b).dataset.go){const target=$fx(b).dataset.view||$fx(b).dataset.go;if($fx(b).dataset.view)document.querySelectorAll('.primary-nav [data-view]').forEach(n=>$fx(n).classList.toggle('active',n===b));$fx($('main'))?.setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>switchView(target),0));}else if($fx(b).dataset.card!==undefined)openDetail(Number($fx(b).dataset.card));else if($fx(b).dataset.favorite!==undefined)favorite(Number($fx(b).dataset.favorite));else if($fx(b).dataset.detailAlbum){closeDialog('cardDialog');switchView('album',{series:$fx(b).dataset.detailAlbum});}else if($fx(b).dataset.album)switchView('album',{series:$fx(b).dataset.album});else if(b.hasAttribute('data-free-booster'))openPack('free',boosterStockQuantity(window.legendPrism?.()?.count??state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);else if(b.hasAttribute('data-buy-booster'))openPack('ki',boosterQuantity,selectedBoosterId);else if(b.hasAttribute('data-sell-duplicates'))sellDuplicates();else if($fx(b).dataset.densityChoice)setCollectionDensity($fx(b).dataset.densityChoice);else if($fx(b).dataset.sellCard!==undefined)sellCard(Number($fx(b).dataset.sellCard));else if(b.hasAttribute('data-claim-ki'))claimDailyKi();else if($fx(b).dataset.close)closeDialog($fx(b).dataset.close);else if($fx(b).dataset.reveal!==undefined)reveal(Number($fx(b).dataset.reveal));else if($fx(b).dataset.rarity&&!b.closest('.admin-shell,.admin-card-scroll,[data-admin-card]')&&$('cardGrid')){cardPageLimit=24;rarity=$fx(b).dataset.rarity; document.querySelectorAll('.rarity-stat[data-rarity],.cx-chip[data-rarity]').forEach(n=>{const on=$fx(n).dataset.rarity===rarity;if($fx(n).classList.contains('active')!==on)$fx(n).classList.toggle('active',on);$fx(n).setAttribute('aria-pressed',String(on));}); requestAnimationFrame(()=>setTimeout(renderCardResults,0));}else if($fx(b).dataset.ownership){ownership=$fx(b).dataset.ownership;renderCollection();}else if($fx(b).dataset.animeFilter){animeFilter=$fx(b).dataset.animeFilter;renderIndex();}else if($fx(b).dataset.action==='load-more'){$fx(b).disabled=true;$fx(b).setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>{cardPageLimit+=24;appendCardResults();},0));}else if($fx(b).dataset.action==='reset-filters')resetFilters();else if($fx(b).dataset.action==='reset-index'){query='';animeFilter='all';renderIndex();}else if($fx(b).dataset.action==='flip'){if(typeof toggleDetailFlip==='function')toggleDetailFlip();}else if($fx(b).dataset.action==='zoom'){if(typeof openCardZoom==='function')openCardZoom();}});
@@ -60917,6 +60917,8 @@ globalThis.lgDechire={jouer,arreter:()=>{if(courant){courant.fini=true;nettoyer(
 (()=>{
 const LOTS=[['normal','Origin'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['mystere','Prism'],['prestige','Prestige']],CLE='lg-sachets-3d-v9';
 let images={};try{for(const v of [1,2,3,4,5,6,7,8])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+/* seul le sachet Prism est à rephotographier (ses couleurs ont changé) : les autres photos restent */
+if(images.teinte!=='vert-bleu'){delete images.mystere;images.teinte='vert-bleu'}
 const depart=Date.now(),echecs={};
 /* place de chaque sachet : position en largeurs de sachet, ligne, penché, descente */
 const PLACES={normal:[-.62,0,0,0],prestige:[.62,0,0,0],team:[-1.18,1,-6,8],waifu:[0,1,0,0],transfo:[1.18,1,6,8]};
@@ -60936,10 +60938,10 @@ const ETIQUETTES={
  team:{nom:'CLAN',kanji:'一族',c:['#ffd7c9','#ff3b30'],bord:'#ff5a45',police:'Impact,"Arial Black",sans-serif'},
  waifu:{nom:'Waifu',kanji:'女神',c:['#ffffff','#7ee8a8'],bord:'#ffd79a',police:'"Segoe Script","Brush Script MT",cursive'},
  transfo:{nom:'ÉVEIL',kanji:'覚醒',c:['#ffe0ec','#ff2a6d'],bord:'#ff6a9a',police:'"Yu Mincho","Hiragino Mincho ProN",Georgia,serif'},
-  mystere:{nom:'PRISM',kanji:'虹',c:['#ffffff','#35e0ff'],bord:'#6fb6ff',police:'"Dela Gothic One","Arial Black",sans-serif'}};
+  mystere:{nom:'PRISM',kanji:'虹',c:['#ffffff','#7dffd0'],bord:'#4fe0c0',police:'"Dela Gothic One","Arial Black",sans-serif'}};
 const marques=new Map(),TEXTURE=/(key:"beta_edition"[^}]*?frontTextureUrl:")([^"]*)"/;
 /* la teinte de chaque sachet est reprise de son illustration : or des flammes, rouge de l'Akatsuki, vert de la veste, rose de l'éveil */
-const HUES={normal:42,team:356,waifu:112,transfo:322,mystere:214};
+const HUES={normal:42,team:356,waifu:112,transfo:322,mystere:172};
 function palette(h){
  const t=(s,l)=>'hsl('+h+' '+s+'% '+l+'%)';
  return {clair:t(100,92),doux:t(100,70),vif:t(95,55),fort:t(90,40),bord:t(100,70),nuit:t(70,7)};
@@ -60959,6 +60961,9 @@ async function imprimer(src,e,lot){
  const w=img.naturalWidth,h=img.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;
  const x=o.getContext('2d');x.drawImage(img,0,0);
  const p=palette(HUES[lot]);e={...e,c:[p.clair,p.doux],bord:p.bord};
+ /* Prism : le contour du sachet (soudures et côtés) passe en vert et bleu */
+ if(lot==='mystere'){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#1fe07a');g.addColorStop(.5,'#17b8c8');g.addColorStop(1,'#2468ff');
+  x.save();x.beginPath();x.rect(0,0,w,h);x.rect(w*.055,h*.085,w*.89,h*.83);x.clip('evenodd');x.globalCompositeOperation='color';x.fillStyle=g;x.fillRect(0,0,w,h);x.restore();}
  try{await window.LEGEND_LOGO?.img.decode()}catch{}
  logo(x,lot,p);
  let s=Math.round(Math.min(h*.082,w*.15));const police=t=>'900 '+t+'px '+e.police;
@@ -60988,9 +60993,12 @@ async function imprimer(src,e,lot){
 }
 /* null tant que l'illustration marquée n'est pas prête, comme pour les illustrations qui se chargent */
 function scene3d(lot){
- const doc=scene3dNue(lot),e=ETIQUETTES[lot];if(!doc||!e)return doc;
+ let doc=scene3dNue(lot);const e=ETIQUETTES[lot];if(!doc||!e)return doc;
  const m=doc.match(TEXTURE);if(!m)return doc;
  const cle=lot+'|'+m[2].length+m[2].slice(-48),v=marques.get(cle);
+ /* Prism : son reflet ne passe pas par tout l'arc-en-ciel, seulement du vert au bleu */
+ if(lot==='mystere'){const irise='vec3 lgC=.5+.5*cos(6.2831*(vMapUv.x*.9-vMapUv.y*.6+normal.x*1.4+lgT*.07+vec3(0.,.33,.67)));';
+  if(doc.includes(irise))doc=doc.replace(irise,'vec3 lgC=mix(vec3(.08,.95,.45),vec3(.1,.45,1.),.5+.5*cos(6.2831*(vMapUv.x*.9-vMapUv.y*.6+normal.x*1.4+lgT*.07)));');else console.warn('[prism] reflet introuvable')}
  if(v===undefined){marques.set(cle,null);imprimer(m[2],e,lot).then(u=>marques.set(cle,u),x=>{console.warn('[booster]',x);marques.set(cle,'')});return null}
  if(v===null)return null;
  return v?doc.replace(TEXTURE,(t,a)=>a+v+'"'):doc;
@@ -61065,10 +61073,7 @@ function animer(b,lot){
  b.append(f);
 }
 /* le fond et l'aura prennent les couleurs de l'illustration du booster choisi */
-const TEINTES={normal:['#ff8a14','#ffd454'],team:['#d8172b','#ff6a3d'],waifu:['#3fbf74','#ffd79a'],transfo:['#ff2a6d','#ff7a48'],mystere:['#3d8bff','#35e0ff']};
-/* le sachet ??? n'a pas une couleur : son aura et le fond défilent dans l'arc-en-ciel */
-const ARC=['#ff3d5a','#ff8a1f','#ffd21f','#3ddc6a','#22d3ee','#3d8bff','#8b5cf6','#ff4fb8'];
-const arcEnCiel=()=>{const k=Math.floor(Date.now()/900);return [ARC[k%8],ARC[(k+2)%8]]};
+const TEINTES={normal:['#ff8a14','#ffd454'],team:['#d8172b','#ff6a3d'],waifu:['#3fbf74','#ffd79a'],transfo:['#ff2a6d','#ff7a48'],mystere:['#2fe37a','#2f8bff']};
 const fx=document.createElement('style');fx.id='lg-fx-css';
 const Z='html'+':not(#_z)'.repeat(44)+' body';
 fx.textContent='@property --lg-t1{syntax:"<color>";inherits:false;initial-value:#ff8a14}@property --lg-t2{syntax:"<color>";inherits:false;initial-value:#ffd454}'
@@ -61078,10 +61083,10 @@ fx.textContent='@property --lg-t1{syntax:"<color>";inherits:false;initial-value:
 document.head.append(fx);
 let teinte=null;
 function teinter(lot){
- const c=lot==='mystere'?arcEnCiel():TEINTES[lot];
+ const c=TEINTES[lot];
  if(c)document.body.dataset.lgLot=lot;else delete document.body.dataset.lgLot;
  if(!teinte){if(!c)return;teinte=document.createElement('div');teinte.id='lgTeinte';teinte.className='lg-garde';teinte.setAttribute('aria-hidden','true');const f=document.getElementById('lg-da-fond');if(f)f.after(teinte);else document.body.prepend(teinte);teinte.offsetWidth}
- if(c){if(teinte.dataset.lot!==lot||lot==='mystere'&&teinte.style.getPropertyValue('--lg-t1')!==c[0]){teinte.dataset.lot=lot;teinte.style.setProperty('--lg-t1',c[0]);teinte.style.setProperty('--lg-t2',c[1])}}
+ if(c){if(teinte.dataset.lot!==lot){teinte.dataset.lot=lot;teinte.style.setProperty('--lg-t1',c[0]);teinte.style.setProperty('--lg-t2',c[1])}}
  teinte.classList.toggle('on',!!c);
 }
 /* aura : des langues de lumière qui montent autour du sachet, et des étincelles */
@@ -61116,7 +61121,7 @@ function flamber(ms){
  const pas=Math.min(3,(ms-avant)/16.7||1);if(ms-avant<15)return;avant=ms;
  for(const t of toiles){
   if(!t.getClientRects().length)continue;
-  const x=t.getContext('2d'),c=t.vire||(t.lot==='mystere'?arcEnCiel():TEINTES[t.lot])||TEINTES.normal,g=t.grains;
+  const x=t.getContext('2d'),c=t.vire||TEINTES[t.lot]||TEINTES.normal,g=t.grains;
   x.globalCompositeOperation='source-over';x.clearRect(0,0,LARG,HAUT);x.globalCompositeOperation='lighter';
   for(let k=0;k<5&&g.length<190;k++){const n=naitre(c);if(!t.lance)n.a=Math.random();g.push(n)}
   t.lance=1;
@@ -61322,7 +61327,7 @@ bas.textContent=
 +C+'>#lgRaccCopie button::before,'+C+'#viewRoot .lg-raccourcis button::before{display:none!important}'
 +C+'#legendTestOpen{left:12px!important;bottom:8px!important}';
 const G='body[data-lg-lot]:not(.lg-garde)';
-bas.textContent+=[['normal','#ff8a14','#ffd454','#140c02'],['team','#d8172b','#ff6a3d','#fff'],['waifu','#3fbf74','#ffd79a','#04180d'],['transfo','#ff2a6d','#ff7a48','#fff'],['mystere','#3d8bff','#35e0ff','#04101f']].map(([l,a,b,t])=>'body[data-lg-lot="'+l+'"]:not(.lg-garde){--lg-a:'+a+';--lg-b:'+b+';--lg-t:'+t+'}').join('')
+bas.textContent+=[['normal','#ff8a14','#ffd454','#140c02'],['team','#d8172b','#ff6a3d','#fff'],['waifu','#3fbf74','#ffd79a','#04180d'],['transfo','#ff2a6d','#ff7a48','#fff'],['mystere','#2fe37a','#2f8bff','#04101f']].map(([l,a,b,t])=>'body[data-lg-lot="'+l+'"]:not(.lg-garde){--lg-a:'+a+';--lg-b:'+b+';--lg-t:'+t+'}').join('')
 +C.replace('body.lg-compact ',G+'.lg-compact ')+':is(.batch-presets,.lg-seg)>button:is(.active,.on,.is-on,.is-active,.sel,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:linear-gradient(120deg,var(--lg-a),var(--lg-b))!important;color:var(--lg-t)!important}'
 +C.replace('body.lg-compact ',G+'.lg-compact ')+':is(#bv4Open,.lg-ouvre .lg-go){background:color-mix(in srgb,var(--lg-a) 26%,transparent)!important;border-color:color-mix(in srgb,var(--lg-b) 80%,transparent)!important}'
 +C.replace('body.lg-compact ',G+'.lg-compact ')+'#boosterShop .bv4-pay .bv4-chip{border-color:color-mix(in srgb,var(--lg-b) 55%,transparent)!important;background:color-mix(in srgb,var(--lg-a) 14%,transparent)!important}'
@@ -61521,18 +61526,45 @@ html body.lg-compact #viewRoot#viewRoot .lg-obtenir .lg-voir{position:fixed!impo
 </style>
 <style id="legend-booster-holo-css">
 /* booster test : aucun des contours habituels, seulement le holo tiré */
-html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-card,.detail-card) canvas:not(.lg-holo){display:none!important}
-html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face){overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
-html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>:is(.tcg-card-border,.yuro-card-material){display:none!important}
-html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)::before,html body :is(#packDialog#packDialog.legend-holo-pack,#cardDialog#cardDialog.lg-holo-fiche) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)::after{display:none!important}
-html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>canvas.lg-holo{position:absolute!important;left:-23.913%!important;top:-15.942%!important;width:147.826%!important;height:131.884%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
-html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face).lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
-html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.detail-card .anime-card-frame,.detail-card .card-face)>.lg-holo-nom{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:9;padding:4px 10px;border-radius:99px;border:1px solid var(--c,#8b8799);background:#0e0d12ee;color:var(--c,#b9b6c6);font:800 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-#cardDialog .lg-holo-choix{position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:22px auto 0;max-width:340px}
-#cardDialog .lg-holo-choix button{padding:5px 10px;border:1px solid var(--c);border-radius:99px;background:#0e0d12ee;color:#e9e7f2;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
-#cardDialog .lg-holo-choix button[aria-pressed="true"]{background:var(--c);color:#0e0d12}
+html body #packDialog#packDialog.legend-holo-pack .reveal-card canvas:not(.lg-holo){display:none!important}
+html body #packDialog#packDialog.legend-holo-pack .reveal-front{overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
+html body #packDialog#packDialog.legend-holo-pack .reveal-front>:is(.tcg-card-border,.yuro-card-material){display:none!important}
+html body #packDialog#packDialog.legend-holo-pack .reveal-front::before,html body #packDialog#packDialog.legend-holo-pack .reveal-front::after{display:none!important}
+html body #packDialog#packDialog .reveal-front>canvas.lg-holo{position:absolute!important;left:-23.913%!important;top:-15.942%!important;width:147.826%!important;height:131.884%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
+html body #packDialog#packDialog .reveal-front.lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
+html body #packDialog#packDialog .reveal-front>.lg-holo-nom{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:9;padding:4px 10px;border-radius:99px;border:1px solid var(--c,#8b8799);background:#0e0d12ee;color:var(--c,#b9b6c6);font:800 10px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+/* Collection → Prism : les mêmes holos, sur les cartes gardées */
+html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte{overflow:visible!important;outline:0!important;box-shadow:none!important;border-color:transparent!important}
+html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte canvas:not(.lg-holo),html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte>:is(.tcg-card-border,.yuro-card-material),html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte::after{display:none!important}
+html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte>canvas.lg-holo{display:block!important;position:absolute!important;left:-23.913%!important;top:-15.942%!important;width:147.826%!important;height:131.884%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;pointer-events:none;z-index:3}
+html body .lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-prism-carte.lg-holo-pret::before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 0!important;height:34%!important;width:auto!important;border-radius:0 0 12px 12px!important;background:linear-gradient(transparent,rgba(6,4,12,.82))!important;z-index:4!important;opacity:1!important;animation:none!important;transform:none!important}
+#viewRoot .cxb-own[data-ownership="prism"]{--o:30,200,170}
+body.lg-coll-prism #viewRoot [data-action="load-more"],body.lg-coll-prism #viewRoot #cardGrid>:not(.lg-prism){display:none!important}
+#viewRoot #cardGrid>.lg-prism{grid-column:1/-1;width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
+.lg-prism-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:34px 30px;width:100%;padding:22px 18px 6px;box-sizing:border-box}
+.lg-prism-grille .card-tile .card-face,#lgPrismVue .card-tile .card-face,.lg-prism-grille .card-face>.card-open,#lgPrismVue .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+body.lg-coll-prism #viewRoot #resultCount{visibility:hidden}
+.lg-prism-tuile{position:relative;min-width:0;padding:0;border:0;background:none;cursor:pointer}
+.lg-prism-tuile .card-tile,#lgPrismVue .card-tile{display:block;width:100%}
+.lg-prism-tuile small{display:block;margin-top:16px;color:var(--c,#b9b6c6);font:800 11px/1.3 system-ui,sans-serif;text-align:center}
+.lg-prism-plus{padding:11px 26px;border:1px solid #35e0ff88;border-radius:99px;background:#0b1226;color:#fff;font:800 13px/1 system-ui,sans-serif;cursor:pointer}
+.lg-prism-vide{margin:40px 16px;color:#b9b2cc;text-align:center;font:600 14px/1.6 system-ui,sans-serif}
+#viewRoot .nlsb-odds .lg-case-holo{cursor:pointer;pointer-events:auto}
+#lgPrismApercu{width:min(1060px,94vw);max-height:90vh;padding:0 10px 24px;border:1px solid #2fe37a66;border-radius:18px;background:#0b0f16;color:#fff;overflow:hidden auto}
+#lgPrismApercu::backdrop{background:#05040bdd}
+#lgPrismApercu header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#0b0f16}
+#lgPrismApercu h2{margin:0;font:900 18px/1.2 system-ui,sans-serif}
+#lgPrismApercu header button{padding:9px 20px;border:1px solid #ffffff55;border-radius:99px;background:#121117;color:#fff;font:800 12px/1 system-ui,sans-serif;cursor:pointer}
+#lgPrismApercu h3{margin:18px 18px 0;color:var(--c);font:900 15px/1.3 system-ui,sans-serif}
+#lgPrismApercu .card-tile{display:block;width:100%}
+#lgPrismApercu .card-tile .card-face,#lgPrismApercu .card-face>.card-open{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:2/3!important}
+#lgPrismVue{border:0;padding:60px 70px 30px;background:transparent;overflow:visible;text-align:center;color:#fff}
+#lgPrismVue::backdrop{background:#05040bee}
+#lgPrismVue .lg-prism-grand{width:min(340px,70vw,46vh)}
+#lgPrismVue small{display:block;margin-top:30px;color:var(--c,#b9b6c6);font:800 14px/1.4 system-ui,sans-serif}
+#lgPrismVue button{margin-top:16px;padding:10px 24px;border:1px solid #ffffff55;border-radius:99px;background:#121117;color:#fff;font:800 12px/1 system-ui,sans-serif;cursor:pointer}
 /* page Booster, sachet Prism : la case des holos en plus */
-#viewRoot .nlsb-odds .lg-case-holo{margin-top:8px;padding:8px 10px;border:1px solid #35e0ff66;border-radius:14px;background:#0b1226d9}
+#viewRoot .nlsb-odds .lg-case-holo{margin-top:8px;padding:8px 10px;border:1px solid #2fe37a88;border-radius:14px;background:linear-gradient(135deg,#0a2a1ee6,#0b1638e6)}
 #viewRoot .nlsb-odds .lg-case-holo p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;color:#fff;font-size:11px}
 #viewRoot .nlsb-odds .lg-case-holo ul{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;padding:0;list-style:none}
 #viewRoot .nlsb-odds .lg-case-holo li{display:flex!important;flex-direction:column;align-items:center;gap:2px;margin:0;padding:5px 2px;border:1px solid var(--c);border-radius:9px;color:var(--c)}
@@ -61550,7 +61582,8 @@ const dialog=document.getElementById('packDialog'),menu=document.getElementById(
 /* rareté du holo, tirée à part pour chaque carte ; le reste (10 %) sort sans holo */
 const HOLOS=[[1,'Rareté 1','#5aa8ff',.15],[2,'Rareté 2','#f5ce65',.25],[3,'Rareté 3','#ff5a6e',.5]];
 const TIRABLES={1:[11,13,65,81,83,85,90,76,100,98,97,93,118,121,125,130,138,220,256,247,204,213,211,273],2:[5,4,71,207,222,243,245,246,210,258,236,124,214,75,254,232,262,223],3:[117,9,10,1,12,234,219,3,2,221,6,8,122,251,228,280,250]};
-/* les holos gagnés : rangés à part de la partie, et suivent le compte (voir legend-nuage) */
+/* les cartes Prism sont des cartes à part, rangées hors de la collection normale : {carte:{holo:exemplaires}}, holo 0 = sans holo.
+   Elles suivent le compte (voir legend-nuage). */
 const CLE='legend-holos-v1';
 const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch{return {}}};
 const cle=c=>c.catalogKey||c.name+'|'+c.series;
@@ -62078,11 +62111,18 @@ const PAL={41:[[.85,0,.12],[1,.55,.15]],42:[[.12,.12,1],[.1,.95,1]],43:[[0,.75,.
 const base=fx=>fx>=51&&fx<60?4:fx>=41&&fx<50?5:fx>=21&&fx<30?11:fx>=31&&fx<39?13:fx;
 let tex=null,ratio=2/3,pret=false;const progs=new Map();
 const tampon=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tampon);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-function programme(cle,fs,vs){
+/* lancer() compile sans rien demander au pilote (la page ne se fige pas) ; programme() attend le résultat au premier dessin */
+function lancer(cle,fs,vs){
  let p=progs.get(cle);if(p)return p;
- const sh=(y,x)=>{const o=gl.createShader(y);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(cle+' : '+gl.getShaderInfoLog(o));return o};
- const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);
- p={P,ok:gl.getProgramParameter(P,gl.LINK_STATUS),U:{}};for(const k of ['t','ratio','fx','m','ca','cb','forme'])p.U[k]=gl.getUniformLocation(P,k);progs.set(cle,p);return p;
+ const sh=(y,x)=>{const o=gl.createShader(y);gl.shaderSource(o,x);gl.compileShader(o);return o};
+ const P=gl.createProgram(),S=[sh(gl.VERTEX_SHADER,vs),sh(gl.FRAGMENT_SHADER,fs)];for(const o of S)gl.attachShader(P,o);gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);
+ p={P,S,U:null};progs.set(cle,p);return p;
+}
+function programme(cle,fs,vs){
+ const p=lancer(cle,fs,vs);if(p.U)return p;
+ p.ok=gl.getProgramParameter(p.P,gl.LINK_STATUS);
+ if(!p.ok)console.error(cle+' : '+p.S.map(o=>gl.getShaderInfoLog(o)).join(' ')+gl.getProgramInfoLog(p.P));
+ p.U={};for(const k of ['t','ratio','fx','m','ca','cb','forme'])p.U[k]=gl.getUniformLocation(p.P,k);return p;
 }
 function passe(p,fx,s,mx,my){
  gl.useProgram(p.P);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -62161,16 +62201,25 @@ const FAMILLES={11:[11,21,22,23,24,25,26,27,28,29],13:[13,31,32,33,34,35,36,37,3
 const RARETES=[['Rareté 1',[11,13,65,81,83,85,90,76,100,98,97,93,118,121,125,130,138,220,256,247,204,213,211,273]],['Rareté 2',[5,4,71,207,222,243,245,246,210,258,236,124,214,75,254,232,262,223]],['Rareté 3',[117,9,10,1,12,234,219,3,2,221,6,8,122,251,228,280,250]]];
 
 
- M=gl?{glc,dessine,RARETES,
+ const parallele=gl?.getExtension('KHR_parallel_shader_compile');
+ const holoPret=fx=>{const l=UNIQUE[fx]?[lancer('u'+fx,UNIQUE[fx],VS2)]:[lancer('int',FSI,VS2),lancer('c'+base(fx),FSC[base(fx)],VS2)];return !parallele||l.every(p=>p.U||gl.getProgramParameter(p.P,parallele.COMPLETION_STATUS_KHR))};
+ M=gl?{glc,dessine,pret:holoPret,RARETES,
   texture(img){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
    for(const [k,val] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,val);return t},
   utiliser(t,r){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);ratio=r},
   oublier(t){gl.deleteTexture(t)}}:null;
  return M;
 }
+/* les effets se compilent en fond dès que le moteur existe : à l'ouverture, le contour est déjà prêt */
+let file=null;
+setInterval(()=>{
+ if(!M||document.hidden)return;
+ file??=[...TIRABLES[3],...TIRABLES[2],...TIRABLES[1]];
+ for(let libres=4;file.length&&libres>0;libres--){if(M.pret(file[0])){file.shift()}else break}
+},120);
 /* position dans le booster -> holo tiré */
 const tirage=new Map(),textures=new Map();
-let fiche=null,enCours=0,tour=0;
+let enCours=0,tour=0;
 const depart=performance.now();
 function texture(url){
  let h=textures.get(url);if(h)return h;
@@ -62200,29 +62249,39 @@ function duBooster(face){
  for(const h of tirage.values())if(h.url===url)return h;
 }
 const enHolo=()=>dialog.open&&dialog.classList.contains('legend-holo-pack');
-const ficheOuverte=()=>!!fiche&&!!$('cardDialog')?.open;
+const surPrism=()=>view==='collection'&&ownership==='prism';
+const vueOuverte=()=>!!document.querySelector('#lgPrismVue[open],#lgPrismApercu[open]');
+/* la fenêtre du dessus : la carte en grand, sinon l'aperçu des animations */
+const fenetre=()=>document.querySelector('#lgPrismVue[open]')||document.querySelector('#lgPrismApercu[open]');
 function boucle(ms){
  enCours=0;
- if(!enHolo()&&!ficheOuverte())return;
+ if(!enHolo()&&!surPrism()&&!vueOuverte())return;
  enCours=requestAnimationFrame(boucle);
  if(!moteur())return;
  const faces=[];
  if(enHolo()){
   const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='Prism';
-  for(const face of dialog.querySelectorAll('.reveal-front'))faces.push([face,duBooster(face),true]);
+  for(const face of dialog.querySelectorAll('.reveal-front')){
+   faces.push([face,duBooster(face),true]);
+   /* l'illustration des cartes suivantes se charge d'avance, pour que leur holo soit là avec elles */
+   const i=face.closest('[data-reveal]')?.dataset.reveal;
+   if(i!==undefined&&visible(face))for(let k=1;k<=6;k++){const h=tirage.get(Number(i)+k);if(h?.r)texture(h.url)}
+  }
  }
- if(ficheOuverte()){const face=$('cardDialog').querySelector('.detail-card .tcg-card-portrait')?.parentElement;if(face)faces.push([face,fiche,false])}
- const vues=faces.filter(f=>visible(f[0])).map(f=>habiller(...f)).filter(v=>v&&v[3].tex);
+ if(surPrism()||vueOuverte())for(const face of (fenetre()||$('viewRoot')).querySelectorAll('.lg-prism-carte'))faces.push([face,face.lgHolo,false]);
+ const vues=faces.filter(f=>visible(f[0])).map(f=>habiller(...f)).filter(v=>v&&v[3].tex&&M.pret(v[1].fx));
  const debut=performance.now(),t=(ms-depart)/1000+4;
- for(let k=0;k<vues.length;k++){
-  const [cv,h,l,x0]=vues[(tour+k)%vues.length];
+ const neuves=vues.filter(v=>!v[0].parentNode.classList.contains('lg-holo-pret')),autres=vues.filter(v=>!neuves.includes(v));
+ const ordre=[...neuves,...autres.map((v,k)=>autres[(tour+k)%autres.length])];
+ for(let k=0;k<ordre.length;k++){
+  const [cv,h,l,x0]=ordre[k];
   const E=Math.min(1,Math.max(.2,l*680/460*Math.min(2,devicePixelRatio||1)/680));
   M.utiliser(x0.tex,x0.ratio);
   const [W,H]=M.dessine(h.fx,t,.5+.4*Math.sin(ms/1100+h.fx),.5+.3*Math.cos(ms/1500+h.fx),E);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(M.glc,0,0,W,H,0,0,W,H);
   cv.parentNode.classList.add('lg-holo-pret');
-  if(performance.now()-debut>12){tour+=k+1;return}
+  if(k>=neuves.length&&performance.now()-debut>12){tour+=k-neuves.length+1;return}
  }
  tour=0;
 }
@@ -62230,11 +62289,14 @@ const animer=()=>{if(!enCours)enCours=requestAnimationFrame(boucle)};
 function vider(){for(const h of textures.values())if(h.tex)M?.oublier(h.tex);textures.clear();tirage.clear()}
 /* tire et retient les holos du booster affiché ; `garder` les ajoute à la collection */
 function distribuer(force,garder){
- vider();
- const acquis=garder?lire():null;
+ vider();moteur();
+ const acquis=garder?lire():null,chauds=new Set();
  currentPull.forEach((id,i)=>{const c=cardById(id),h=tirerHolo(force);tirage.set(i,{url:c.image,r:h.r,fx:h.fx});
-  if(acquis&&h.r){const k=cle(c);acquis[k]??={};acquis[k][h.fx]=(acquis[k][h.fx]||0)+1}});
- if(acquis)try{localStorage.setItem(CLE,JSON.stringify(acquis))}catch(e){console.warn('[holo]',e);notify('Stockage plein : les holos de ce booster n’ont pas pu être gardés.')}
+  if(acquis){const k=cle(c);acquis[k]??={};acquis[k][h.fx]=(acquis[k][h.fx]||0)+1}
+  if(i<10&&h.r&&M){texture(c.image);chauds.add(h.fx)}});
+ if(acquis){try{localStorage.setItem(CLE,JSON.stringify(acquis));save()}catch(e){console.warn('[holo]',e);notify('Stockage plein : les cartes Prism de ce booster n’ont pas pu être gardées.')}}
+ /* ceux de ce booster passent devant, pendant que le sachet s'ouvre */
+ for(const fx of chauds)M.pret(fx);
  animer();
 }
 
@@ -62284,13 +62346,14 @@ function suivre(){
  if(em&&!em.dataset.lgTexte){em.dataset.lgTexte=em.textContent;em.textContent='Chance par booster'}
  if(!a.querySelector(':scope>.lg-case-holo')){
   const d=document.createElement('div');d.className='lg-case-holo';
-  d.innerHTML='<p><b>Holo</b><small>par carte, en plus</small></p><ul>'+[...HOLOS,[0,'Sans','#8b8799',.1]].map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span>'+(n?nom:'Sans holo')+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
+  d.setAttribute('role','button');d.tabIndex=0;d.onclick=()=>apercu();d.onkeydown=e=>{if(e.key==='Enter')apercu()};
+  d.innerHTML='<p><b>Holo</b><small>voir les animations ›</small></p><ul>'+[...HOLOS,[0,'Sans','#8b8799',.1]].map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span>'+(n?nom:'Sans holo')+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
   a.append(d);
  }
 }
 /* la barre d'achat se redessine quand on change de sachet ou qu'un booster Prism arrive */
 let vu='';
-setInterval(()=>{if(document.hidden)return;suivre();const r=window.legendPrism?.(),etat=r?'p'+r.count:'';if(etat!==vu){vu=etat;window.legendRefreshAchat?.()}},150);
+setInterval(()=>{if(document.hidden)return;suivre();const r=window.legendPrism?.();if(r&&!M)moteur();const etat=r?'p'+r.count:'';if(etat!==vu){vu=etat;window.legendRefreshAchat?.()}},150);
 /* la réserve gratuite de Prism, à part de celle d'Origin : un booster toutes les 3 minutes */
 const DELAI=180000,CLEP='legend-prism-v1';
 function reserve(){
@@ -62307,24 +62370,83 @@ window.legendPrismPayer=q=>{const r=reserve();ecrire(Math.max(0,r.count-q),r.anc
 window.legendPrismTirer=pool=>godpack(pool)||tirerCartes(pool);
 window.legendPrismSuite=(paquet,serveur)=>{const oui=!serveur&&!!window.legendPrism(paquet);dialog.classList.toggle('legend-holo-pack',oui);if(oui)distribuer(0,true)};
 reserve();
-/* ---- fiche d'une carte : les holos qu'on en possède ---- */
-const voulu=new Map();
-function fichier(id){
- const boite=$('cardDialog'),c=cardById(id),flip=boite?.querySelector('#flipCard');
- fiche=null;boite?.classList.remove('lg-holo-fiche');boite?.querySelectorAll('.lg-holo-choix,canvas.lg-holo').forEach(e=>e.remove());
- const miens=c&&state.qty[id]>0&&lire()[cle(c)];if(!miens||!flip)return;
- const rang=fx=>+Object.keys(TIRABLES).find(r=>TIRABLES[r].includes(fx))||9;
- const liste=Object.keys(miens).map(Number).filter(fx=>NOMS[fx]).sort((a,b)=>rang(a)-rang(b));if(!liste.length)return;
- const choix=voulu.get(id)??liste[0],barre=document.createElement('div');barre.className='lg-holo-choix';
- for(const fx of [...liste,0]){
-  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',fx===choix);
-  b.textContent=fx?'R'+rang(fx)+' · '+NOMS[fx]+(miens[fx]>1?' ×'+miens[fx]:''):'Sans holo';
-  b.style.setProperty('--c',fx?HOLOS[rang(fx)-1][2]:'#8b8799');
-  b.onclick=e=>{e.stopPropagation();voulu.set(id,fx);fichier(id)};barre.append(b);
- }
- flip.after(barre);
- if(choix){fiche={url:c.image,r:rang(choix),fx:choix};boite.classList.add('lg-holo-fiche');animer()}
+/* ---- Collection → Prism : les cartes sorties de ce booster, à part des autres ---- */
+const rang=fx=>+Object.keys(TIRABLES).find(r=>TIRABLES[r].includes(fx))||0;
+window.legendPrismAPas=id=>{const c=cardById(id);return !!(c&&lire()[cle(c)])};
+function miennes(){
+ const tout=lire(),parCle=new Map(cards.map(c=>[cle(c),c])),l=[];
+ for(const [k,holos] of Object.entries(tout)){const c=parCle.get(k);if(!c)continue;
+  for(const [fx,n] of Object.entries(holos))if(n>0&&(fx==='0'||NOMS[fx]))l.push({c,fx:Number(fx),r:rang(Number(fx)),n})}
+ return l;
 }
-if(typeof renderDetail==='function'){const avant=renderDetail;renderDetail=function(id){const r=avant.apply(this,arguments);try{fichier(id)}catch(e){console.warn('[holo]',e)}return r}}
+const etiquette=p=>(p.r?'R'+p.r+' · '+NOMS[p.fx]:'Sans holo')+(p.n>1?' ×'+p.n:'');
+const couleurHolo=r=>r?HOLOS[r-1][2]:'#8b8799';
+function carte(p,classe){
+ const t=document.createElement('span');t.className='card-tile';t.style.cssText='--r:'+p.c.color+';--i:0';
+ t.innerHTML='<span class="card-face"><span class="card-open collectible-card portrait-card anime-card-frame shiny-v '+classe+'">'+cardFrontHTML(p.c,{collection:true,qty:p.n})+'</span></span>';
+ const face=t.querySelector('.anime-card-frame');
+ if(p.r){face.classList.add('lg-prism-carte');face.lgHolo={url:p.c.image,r:p.r,fx:p.fx}}
+ return t;
+}
+function voir(p){
+ let d=document.getElementById('lgPrismVue');
+ if(!d){d=document.createElement('dialog');d.id='lgPrismVue';d.addEventListener('click',()=>d.close());document.body.append(d)}
+ const grand=document.createElement('div'),nom=document.createElement('small'),fermer=document.createElement('button');
+ grand.className='lg-prism-grand';grand.append(carte(p,''));
+ nom.textContent=etiquette(p);nom.style.setProperty('color',couleurHolo(p.r),'important');fermer.type='button';fermer.textContent='Fermer';
+ d.replaceChildren(grand,nom,fermer);d.showModal();animer();
+}
+/* aperçu de toutes les animations, rangées par rareté, sur une même carte */
+function apercu(){
+ let d=document.getElementById('lgPrismApercu');
+ if(!d){d=document.createElement('dialog');d.id='lgPrismApercu';document.body.append(d)}
+ const exemple=miennes()[0]?.c||cards.find(c=>c.rarity==='Secret'&&c.image&&!c.videoUrl&&!c.enemyOnly)||cards.find(c=>c.image);
+ if(!exemple){notify('Les cartes ne sont pas encore chargées.');return}
+ moteur();
+ const tete=document.createElement('header'),fermer=document.createElement('button');
+ tete.innerHTML='<h2>Les animations Prism</h2>';fermer.type='button';fermer.textContent='Fermer';fermer.onclick=()=>d.close();tete.append(fermer);
+ d.replaceChildren(tete);
+ for(const [r,nom,col,chance] of HOLOS){
+  const titre=document.createElement('h3'),zone=document.createElement('div');
+  titre.style.setProperty('color',col,'important');titre.textContent=nom+' · '+TIRABLES[r].length+' animations · '+Math.round(chance*100)+' % par carte';zone.className='lg-prism-grille';
+  for(const fx of TIRABLES[r]){const p={c:exemple,fx,r,n:1},b=document.createElement('button'),legende=document.createElement('small');b.type='button';b.className='lg-prism-tuile';
+   legende.textContent=NOMS[fx];legende.style.setProperty('color',col,'important');b.append(carte(p,''),legende);b.onclick=()=>voir(p);zone.append(b)}
+  d.append(titre,zone);
+ }
+ d.showModal();d.scrollTop=0;animer();
+}
+const PAGE=18;let montre=PAGE,signature='';
+function grille(){
+ const g=$('cardGrid');if(!g)return;
+ const q=normalize(query||''),l=miennes().filter(p=>(!q||normalize(p.c.name+' '+p.c.series).includes(q))&&(!selectedSeries||p.c.series===selectedSeries)&&(rarity==='Toutes'||globalThis.LEGEND_RAR(p.c)===rarity));
+ const ordre=['Commun','Rare','Épique','Légendaire','Mythique','Secret','Nova','Transcendant'];
+ l.sort(sort==='name'?(a,b)=>a.c.name.localeCompare(b.c.name,'fr'):sort==='quantity'?(a,b)=>b.n-a.n:(a,b)=>ordre.indexOf(b.c.rarity)-ordre.indexOf(a.c.rarity)||b.r-a.r||a.c.id-b.c.id);
+ const cleVue=q+'|'+rarity+'|'+sort+'|'+selectedSeries;if(cleVue!==signature){signature=cleVue;montre=PAGE}
+ const boite=document.createElement('div');boite.className='lg-prism';
+ const animations=document.createElement('button');animations.type='button';animations.className='lg-prism-plus';animations.textContent='✦ Voir toutes les animations';animations.onclick=e=>{e.stopPropagation();apercu()};
+ if(!l.length)boite.innerHTML='<p class="lg-prism-vide">Aucune carte Prism ici pour le moment.<br>Ouvre un booster Prism : ses cartes se rangent dans cet onglet.</p>';
+ else{
+  const zone=document.createElement('div');zone.className='lg-prism-grille';
+  for(const p of l.slice(0,montre)){const b=document.createElement('button'),nom=document.createElement('small');b.type='button';b.className='lg-prism-tuile';b.title=p.c.name;
+   nom.textContent=etiquette(p);nom.style.setProperty('color',couleurHolo(p.r),'important');b.append(carte(p,''),nom);b.onclick=e=>{e.stopPropagation();voir(p)};zone.append(b)}
+  boite.append(zone);
+  if(l.length>montre){const plus=document.createElement('button');plus.type='button';plus.className='lg-prism-plus';plus.textContent='Voir plus ('+(l.length-montre)+')';plus.onclick=e=>{e.stopPropagation();montre+=PAGE;grille()};boite.append(plus)}
+ }
+ boite.prepend(animations);g.replaceChildren(boite);animer();
+}
+function onglet(){
+ const barre=document.querySelector('#viewRoot .cxb-seg');
+ const oui=view==='collection'&&ownership==='prism';document.body.classList.toggle('lg-coll-prism',oui);
+ if(!barre)return;
+ let b=barre.querySelector('[data-ownership="prism"]');
+ if(!b){b=document.createElement('button');b.type='button';b.className='cxb-own';b.dataset.ownership='prism';b.innerHTML='Prism<small></small>';
+  const apres=barre.querySelector('[data-ownership="evolution"]');apres?apres.after(b):barre.append(b)}
+ const n=String(miennes().length);if(b.lastChild.textContent!==n)b.lastChild.textContent=n;
+ if(b.classList.contains('active')!==oui){b.classList.toggle('active',oui);b.setAttribute('aria-pressed',oui)}
+ if(oui&&$('cardGrid')&&!$('cardGrid').querySelector(':scope>.lg-prism'))grille();
+}
+if(typeof renderCollection==='function'){const avant=renderCollection;renderCollection=function(){const r=avant.apply(this,arguments);try{onglet()}catch(e){console.warn('[prism]',e)}return r}}
+if(typeof renderCardResults==='function'){const avant=renderCardResults;renderCardResults=function(){if(view==='collection'&&ownership==='prism'){cardRenderToken++;return grille()}return avant.apply(this,arguments)}}
+setInterval(()=>{if(!document.hidden)try{onglet()}catch(e){console.warn('[prism]',e)}},400);
 })();
 </script>
