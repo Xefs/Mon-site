@@ -17718,7 +17718,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  function pickSource(list){const choisi=bv4Pay!=='auto'&&list.find(s=>s.id===bv4Pay);if(choisi)return choisi;
   const gratuit=list.find(s=>s.id!=='ki'&&s.stock>0),ki=list.find(s=>s.id==='ki');if(!gratuit)return list.at(-1);
   /* lot plus grand que le stock gratuit : les ki prennent le relais s'ils le paient en entier, sinon « ×1000 » n'ouvrait que les quelques gratuits */
-  const prix=activeBooster().price,voulu=!prix?0:window.lgTout?Math.min(5000,Math.floor(ki.stock/prix)):boosterQuantity;
+  const prix=activeBooster().price,voulu=!prix||window.lgTout?0:boosterQuantity; /* ALL ne vide jamais les flammes tout seul */
   return voulu>gratuit.stock&&ki.stock>=legendCout(prix,voulu)?ki:gratuit;}
  globalThis.bv4PickSource=(offer=activeBooster())=>pickSource(paySources(offer,window.legendPrism?.(offer.id)?.count??syncFreeBoosters().count)).id;
 
