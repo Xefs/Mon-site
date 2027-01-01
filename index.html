@@ -59298,6 +59298,24 @@ window.legendCadeauMaintenance={recuperer,voir};
 #lgVip li b{display:block;font-size:19px;color:#ffcf4d}
 #lgVip button{width:100%;border:0;border-radius:10px;padding:12px;font:900 15px Outfit,sans-serif;cursor:pointer;background:linear-gradient(90deg,#ffcf4d,#ff9d2f);color:#1a1020}
 </style>
+<script id="lg-drop200k-js">
+/* Cadeau : 200 000 boosters Origin et 200 000 Prism pour Chams2 et GOAT10, une seule fois chacun. */
+(()=>{
+const COMPTES={'68f1fde6-a01a-4292-bd10-495f56fafe25':'Chams2','17117e41-1fd7-46f8-81b3-b4e4c8f07821':'GOAT10'};
+const N=200000,PRISM='legend-prism-v1';
+setInterval(async()=>{
+ const u=window.LegendAuth?.user;
+ if(!u||!COMPTES[u.id]||window.legendNuagePret!==u.id||u.user_metadata?.legend_drop200k||localStorage.getItem('legend-drop200k-'+u.id)||typeof state==='undefined')return;
+ localStorage.setItem('legend-drop200k-'+u.id,'1');
+ state.freeBoosters=Math.min(999999,(Number(state.freeBoosters)||0)+N);
+ let p={};try{p=JSON.parse(localStorage.getItem(PRISM))||{}}catch{}
+ localStorage.setItem(PRISM,JSON.stringify({n:(Number(p.n)||0)+N,a:Number(p.a)||Date.now()}));
+ save();try{updateStats();renderView()}catch{}try{updateFreeBoosterNav()}catch{}
+ try{notify('Cadeau reçu : 200 000 boosters Origin et 200 000 boosters Prism !')}catch{}
+ try{const sb=await window.LegendAuth.client();const {error}=await sb.auth.updateUser({data:{legend_drop200k:true}});if(error)throw error}catch(x){console.warn('[cadeau 200k]',x)}
+},2000);
+})();
+</script>
 <script id="lg-vip-js">
 /* Cadeau spécial : 5 000 boosters par menu, une seule fois, pour ces quatre comptes seulement. */
 (()=>{
