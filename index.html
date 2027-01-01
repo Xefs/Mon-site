@@ -62381,11 +62381,12 @@ function miennes(){
 }
 const etiquette=p=>(p.r?'R'+p.r+' · '+NOMS[p.fx]:'Sans holo')+(p.n>1?' ×'+p.n:'');
 const couleurHolo=r=>r?HOLOS[r-1][2]:'#8b8799';
-function carte(p,classe){
+/* holo : seulement pour la carte ouverte en grand (et l'aperçu des animations) ; dans la grille, le contour normal */
+function carte(p,classe,holo=true){
  const t=document.createElement('span');t.className='card-tile';t.style.cssText='--r:'+p.c.color+';--i:0';
  t.innerHTML='<span class="card-face"><span class="card-open collectible-card portrait-card anime-card-frame shiny-v '+classe+'">'+cardFrontHTML(p.c,{collection:true,qty:p.n})+'</span></span>';
  const face=t.querySelector('.anime-card-frame');
- if(p.r){face.classList.add('lg-prism-carte');face.lgHolo={url:p.c.image,r:p.r,fx:p.fx}}
+ if(p.r&&holo){face.classList.add('lg-prism-carte');face.lgHolo={url:p.c.image,r:p.r,fx:p.fx}}
  return t;
 }
 function voir(p){
@@ -62428,7 +62429,7 @@ function grille(){
  else{
   const zone=document.createElement('div');zone.className='lg-prism-grille';
   for(const p of l.slice(0,montre)){const b=document.createElement('button'),nom=document.createElement('small');b.type='button';b.className='lg-prism-tuile';b.title=p.c.name;
-   nom.textContent=etiquette(p);nom.style.setProperty('color',couleurHolo(p.r),'important');b.append(carte(p,''),nom);b.onclick=e=>{e.stopPropagation();voir(p)};zone.append(b)}
+   nom.textContent=etiquette(p);nom.style.setProperty('color',couleurHolo(p.r),'important');b.append(carte(p,'',false),nom);b.onclick=e=>{e.stopPropagation();voir(p)};zone.append(b)}
   boite.append(zone);
   if(l.length>montre){const plus=document.createElement('button');plus.type='button';plus.className='lg-prism-plus';plus.textContent='Voir plus ('+(l.length-montre)+')';plus.onclick=e=>{e.stopPropagation();montre+=PAGE;grille()};boite.append(plus)}
  }
