@@ -42515,6 +42515,7 @@ function play(card,tuile){
  pack.addEventListener('close',me.finish);
  document.body.append(box);box.showModal();try{window.legendPorteVideo?.(box,video,me,card)}catch(e){console.warn('[porte]',e)}run();
 }
+window.legendAnimSecrete=card=>{if(!isSecret(card))return false;const video=()=>play(card,null);if(!window.lgSceneSC?.(card,null,{suite:video}))video();return true;};
 const baseEffect=cardRevealEffect;
 cardRevealEffect=function(button,index){const card=cardById(currentPull[index]);if(isSecret(card)){window.legendRevoirSC={id:card.id,go:()=>cardRevealEffect(button,index)};clearSecretRevealEffects();const pack=document.getElementById('packDialog'),attente={finish(){}};active?.finish();active=attente;if(pack?.open&&window.lgSceneSC?.(card,pack,{suite:()=>{if(active===attente){active=null;play(card,button)}}})){pack.addEventListener('close',()=>{if(active===attente)active=null},{once:true});return;}active=null;play(card,button);return;}return baseEffect.apply(this,arguments);};
 const baseReady=packReviewRevealReady;
@@ -49203,9 +49204,9 @@ if(!nav||!squad||!main||!pack)return;
 const CLE='legend-sbc-v1';
 /* Cristaux bleus : le cristal du jeu, passé au bleu. Ils ne servent qu’à mesurer la valeur des cartes dans les SBC. */
 document.documentElement.style.setProperty('--sbc-cristal','url("'+window.legendCristal+'")');
-const VALEUR={Commun:1,Rare:5,'Épique':300,'Légendaire':1000,Mythique:3000,Secret:15000,Nova:100000,Transcendant:500000};
-const ETIQ={Commun:'C',Rare:'R','Épique':'SR','Légendaire':'SSR',Mythique:'UR',Secret:'LR',Nova:'NV',Transcendant:'SC'};
-const COULEUR={Commun:'#b9c2d0',Rare:'#4a9cff','Épique':'#b479ff','Légendaire':'#ffd45e',Mythique:'#ff7ad9',Secret:'#ff3b4a',Nova:'#35ff86',Transcendant:'#ffffff'};
+const VALEUR={Commun:1,Rare:5,'Épique':300,'Légendaire':1000,Mythique:3000,Secret:15000,Nova:100000,Transcendant:500000,Exclusive:15000};
+const ETIQ={Commun:'C',Rare:'R','Épique':'SR','Légendaire':'SSR',Mythique:'UR',Secret:'LR',Nova:'NV',Transcendant:'SC',Exclusive:'EX'};
+const COULEUR={Commun:'#b9c2d0',Rare:'#4a9cff','Épique':'#b479ff','Légendaire':'#ffd45e',Mythique:'#ff7ad9',Secret:'#ff3b4a',Nova:'#35ff86',Transcendant:'#ffffff',Exclusive:'#44edaa'};
 const DEFIS=[
  {id:'mix',groupe:'choix',nom:'1/5 choix mix manga',ecu:'1/5',c:'#1f9c8a',prix:30000,max:3,taux:[['Rare',63.45],['Légendaire',35],['Secret',1],['Nova',.5],['Transcendant',.05]]},
  {id:'boost',groupe:'pack',nom:'Pack Boost',sigle:'BOOST',pack:5,teinte:'#e09a12',prix:30000,max:3,taux:[['Rare',63.45],['Légendaire',35],['Secret',1],['Nova',.5],['Transcendant',.05]]},
@@ -49267,7 +49268,7 @@ const onglet=document.createElement('button');onglet.type='button';onglet.classN
 const suivre=()=>{if(onglet.style.order!==squad.style.order)onglet.style.order=squad.style.order};
 new MutationObserver(suivre).observe(squad,{attributes:true,attributeFilter:['style']});suivre();
 
-let filtre='tout',ecran='liste',defi=null,choix=new Map(),doublons=true,rarete='',page=0,occupe=false;
+let filtre='tout',ecran='liste',defi=null,choix=new Map(),doublons=false,rarete='',page=0,occupe=false;
 
 /* ---------- liste des défis ---------- */
 let affiche19='';
@@ -49303,8 +49304,23 @@ function liste(){
 
 /* ---------- choix des cartes à donner ---------- */
 const protegee=c=>(state.story?.team||[]).includes(c.id)?1:0;
-const dispo=c=>Math.max(0,(Number(state.qty[c.id])||0)-(doublons?1:protegee(c)));
-const possedees=()=>cards.filter(c=>VALEUR[c.rarity]&&(!defi.rar||c.rarity===defi.rar)&&!window.legendHorsBooster?.(c)&&dispo(c)>0&&(!rarete||c.rarity===rarete)).sort((a,b)=>VALEUR[a.rarity]-VALEUR[b.rarity]||a.name.localeCompare(b.name));
+/* Les cartes du booster Prism sont rangées à part : elles se donnent aussi. */
+const PRISM='legend-holos-v1',clePrism=c=>c.catalogKey||c.name+'|'+c.series;
+let prisms={},nbPrisms=new Map();
+function lirePrisms(){try{prisms=JSON.parse(localStorage.getItem(PRISM))||{}}catch{prisms={}}nbPrisms=new Map(Object.entries(prisms).map(([k,v])=>[k,Object.values(v).reduce((t,n)=>t+(Number(n)||0),0)]))}
+const normales=c=>Number(state.qty[c.id])||0,enPrism=c=>nbPrisms.get(clePrism(c))||0,possede=c=>normales(c)+enPrism(c);
+const dispo=c=>Math.max(0,possede(c)-(doublons?1:normales(c)>0?protegee(c):0));
+/* le remplissage automatique ne prend que des doublons normaux : jamais un dernier exemplaire ni un holo */
+const auto=c=>Math.max(0,normales(c)-1);
+/* ordre de départ : doublons normaux, puis Prism (sans holo d’abord), puis la dernière normale */
+function donner(c,n){
+ let q=Math.min(n,auto(c));n-=q;const v=prisms[clePrism(c)];
+ if(n&&v){const rang=k=>window.legendPrismRang?.(Number(k.split('-')[0]))||0;
+  for(const k of Object.keys(v).sort((a,b)=>rang(a)-rang(b))){const t=Math.min(n,Number(v[k])||0);v[k]-=t;n-=t;if(!(v[k]>0))delete v[k];if(!n)break}
+  if(!Object.keys(v).length)delete prisms[clePrism(c)];localStorage.setItem(PRISM,JSON.stringify(prisms))}
+ if(q+n)state.qty[c.id]=normales(c)-q-n;
+}
+const possedees=()=>cards.filter(c=>VALEUR[c.rarity]&&(!defi.rar||c.rarity===defi.rar)&&dispo(c)>0&&(!rarete||c.rarity===rarete)).sort((a,b)=>VALEUR[a.rarity]-VALEUR[b.rarity]||a.name.localeCompare(b.name));
 let cherche='',serie='',tri='valeur',parPage=24,mienne=false;
 const simple=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const filtrees=()=>{const n=simple(cherche);return possedees().filter(c=>(!serie||c.series===serie)&&(!n||simple(c.name+' '+c.series).includes(n)))};
@@ -49316,9 +49332,9 @@ const total=()=>{let t=0;for(const[id,n]of choix)t+=(defi.n?1:VALEUR[cardById(id
 const but=()=>defi.n||defi.prix;
 const affiche=v=>defi.n?v+' '+defi.sigle:prix(v);
 function saisie(){
- ecran='saisie';
+ ecran='saisie';lirePrisms();
  const v=defi.semaine?vedette():null;
- const rangs=defi.n?[]:Object.keys(VALEUR).filter(r=>cards.some(c=>c.rarity===r&&Number(state.qty[c.id])>0&&!window.legendHorsBooster?.(c)));
+ const rangs=defi.n?[]:Object.keys(VALEUR).filter(r=>cards.some(c=>c.rarity===r&&possede(c)>0));
  zone.innerHTML='<button type="button" class="sbc-retour" data-retour>← Tous les SBC</button><div class="sbc-saisie"><div><div class="sbc-titre"><span>'+h(v?v.name:defi.nom)+'</span><span data-total></span></div><span class="sbc-barre"><i data-jauge></i></span>'+
   '<div class="sbc-outils"><button type="button" data-doublons aria-pressed="'+doublons+'">Doublons seulement</button>'+(defi.n?'':'<button type="button" data-rarete="" aria-pressed="'+!rarete+'">Toutes</button>')+rangs.map(r=>'<button type="button" class="sbc-rar" style="--r:'+COULEUR[r]+'" data-rarete="'+r+'" aria-pressed="'+(rarete===r)+'"><b>'+ETIQ[r]+'</b> · '+nb(VALEUR[r])+'<span class="sbc-d"></span></button>').join('')+'<button type="button" data-remplir>⚡ Remplir automatiquement</button>'+(defi.n?'':'<button type="button" data-peu>💎 Avec le moins de cartes</button>')+'<button type="button" data-page-tout>+ Toute la page</button><button type="button" data-voir aria-pressed="'+mienne+'">👁 Ma sélection</button><button type="button" data-vider>Vider</button></div>'+
   '<div class="sbc-confort"><input type="search" data-cherche placeholder="🔎 Chercher un personnage ou un anime" aria-label="Chercher" value="'+h(cherche)+'">'+
@@ -49349,7 +49365,7 @@ function maj(){
  zone.querySelectorAll('.sbc-case').forEach(k=>{const c=cardById(Number(k.dataset.id)),n=choix.get(c.id)||0;k.classList.toggle('on',n>0);k.querySelector('.sbc-nb').textContent=n?n+' / '+dispo(c):'×'+dispo(c);k.querySelector('.sbc-moins').hidden=!n;k.querySelector('.sbc-max').hidden=n>=dispo(c)||t>=but()});
 }
 function remplir(){
- for(const c of filtrees()){while(total()<but()&&(choix.get(c.id)||0)<dispo(c))choix.set(c.id,(choix.get(c.id)||0)+1);if(total()>=but())break}
+ for(const c of filtrees()){while(total()<but()&&(choix.get(c.id)||0)<auto(c))choix.set(c.id,(choix.get(c.id)||0)+1);if(total()>=but())break}
  /* retire ce qui dépasse, en commençant par les plus chères */
  if(!defi.n)for(const[id]of[...choix].sort((a,b)=>VALEUR[cardById(b[0]).rarity]-VALEUR[cardById(a[0]).rarity])){let k=choix.get(id);while(k&&total()-VALEUR[cardById(id).rarity]>=defi.prix){k--;k?choix.set(id,k):choix.delete(id)}}
  if(total()<but())notify('Pas assez de cartes pour ce SBC avec ces filtres.');
@@ -49358,16 +49374,17 @@ function remplir(){
 /* Le moins de cartes possible : les plus chères qui rentrent, puis de quoi boucher le reste. */
 function remplirPeu(){
  choix.clear();const l=filtrees().sort((a,b)=>vaut(b)-vaut(a));
- for(const c of l){let n=0;while(n<dispo(c)&&total()+vaut(c)<=but())choix.set(c.id,++n)}
- if(total()<but()){const c=l.slice().reverse().find(x=>(choix.get(x.id)||0)<dispo(x)&&vaut(x)>=but()-total());if(c)choix.set(c.id,(choix.get(c.id)||0)+1);else for(const x of l.slice().reverse())ajouter(x)}
+ for(const c of l){let n=0;while(n<auto(c)&&total()+vaut(c)<=but())choix.set(c.id,++n)}
+ if(total()<but()){const c=l.slice().reverse().find(x=>(choix.get(x.id)||0)<auto(x)&&vaut(x)>=but()-total());if(c)choix.set(c.id,(choix.get(c.id)||0)+1);else for(const x of l.slice().reverse()){let n=choix.get(x.id)||0;while(total()<but()&&n<auto(x))choix.set(x.id,++n)}}
  if(total()<but())notify('Pas assez de cartes pour ce SBC avec ces filtres.');
  if(mienne)peindreListe();maj();
 }
 function confirmer(){
+ lirePrisms();const prism=[...choix].reduce((t,[id,k])=>t+Math.max(0,Math.min(enPrism(cardById(id)),k-auto(cardById(id)))),0);
  const lignes={};let n=0;for(const[id,k]of choix){const r=ETIQ[cardById(id).rarity];lignes[r]=(lignes[r]||0)+k;n+=k}
- const derniere=[...choix].filter(([id,k])=>k>=(Number(state.qty[id])||0)).length;
+ const derniere=[...choix].filter(([id,k])=>k>=possede(cardById(id))).length;
  const d=document.createElement('dialog');d.id='legendSbcConfirme';
- d.innerHTML='<form method="dialog"><h3>Envoyer '+n+' carte'+(n>1?'s':'')+' ?</h3><p>'+Object.entries(lignes).map(([r,k])=>k+' × '+r).join(' · ')+(defi.n?'':'<br>Valeur '+prix(total()))+'</p>'+(derniere?'<p><b>'+derniere+' carte'+(derniere>1?'s':'')+' en dernier exemplaire : elle'+(derniere>1?'s':'')+' quittera'+(derniere>1?'ont':'')+' ta collection.</b></p>':'')+'<p>Les cartes envoyées sont perdues définitivement.</p><div><button value="non">Annuler</button><button value="oui">Envoyer</button></div></form>';
+ d.innerHTML='<form method="dialog"><h3>Envoyer '+n+' carte'+(n>1?'s':'')+' ?</h3><p>'+Object.entries(lignes).map(([r,k])=>k+' × '+r).join(' · ')+(defi.n?'':'<br>Valeur '+prix(total()))+'</p>'+(prism?'<p><b>Dont '+prism+' carte'+(prism>1?'s':'')+' de ta collection Prism.</b></p>':'')+(derniere?'<p><b>'+derniere+' carte'+(derniere>1?'s':'')+' en dernier exemplaire : elle'+(derniere>1?'s':'')+' quittera'+(derniere>1?'ont':'')+' ta collection.</b></p>':'')+'<p>Les cartes envoyées sont perdues définitivement.</p><div><button value="non">Annuler</button><button value="oui">Envoyer</button></div></form>';
  d.addEventListener('close',()=>{const oui=d.returnValue==='oui';d.remove();if(oui)envoyer()});
  document.body.append(d);d.showModal();
 }
@@ -49384,14 +49401,14 @@ function envoyer(){
  const e=lire();
  if(e.att){ouvrirChoix();return}
  if((!defi.n&&fait(e,defi)>=defi.max)||total()<but())return liste();
- for(const[id,n]of choix)if((Number(state.qty[id])||0)<n){choix.clear();return saisie()}
+ lirePrisms();for(const[id,n]of choix)if(possede(cardById(id))<n){choix.clear();return saisie()}
  const tous=defi.n?jouables(defi.rar):[];
  const lot=defi.n?[tous[Math.floor(Math.random()*tous.length)]]:defi.semaine?[vedette()]:tirer(defi);
  if(lot.some(c=>!c))return notify('Récompense indisponible, tes cartes sont gardées.');
  e.att={d:defi.id,nom:defi.semaine?lot[0].name:defi.nom,c:lot.map(cle),e:lot.map(()=>0)};
  if(defi.semaine)e.v=(e.v||0)+1;else if(!defi.n)e.n[defi.id]=(e.n[defi.id]||0)+1;
  ecrire(e);
- for(const[id,n]of choix)state.qty[id]=(Number(state.qty[id])||0)-n;
+ for(const[id,n]of choix)donner(cardById(id),n);
  choix.clear();save();verrou=-1;
  if(defi.semaine)return offrirVedette();
  ouvrirChoix();
@@ -49581,6 +49598,7 @@ function toucher(i,bouton){
  if(a.e[i]===2){const c=carteDe(a.c[i]);if(c&&typeof openDetail==='function')openDetail(c.id);return}
  if(a.e[i]===1){
   const c=carteDe(a.c[i]);
+  if(c.legendSecret&&c.videoUrl&&window.legendAnimSecrete){const e=lire();e.att.e[i]=2;ecrire(e);ouvrirChoix();window.legendAnimSecrete(c);return;}
   if(['Secret','Nova','Transcendant'].includes(c.rarity))return briser(i,bouton);
   const e=lire();e.att.e[i]=2;ecrire(e);ouvrirChoix();zone.querySelector('.sbc-slot[data-slot="'+i+'"]')?.classList.add('retourne');return;
  }
@@ -49677,7 +49695,7 @@ addEventListener('hashchange',quitter);
 zone.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled)return;ev.stopPropagation();const d=b.dataset;
  if(d.filtre){filtre=d.filtre;liste()}
- else if(d.defi){if(lire().att)return ouvrirChoix();defi=DEFIS.find(x=>x.id===d.defi);choix=new Map();page=0;rarete='';doublons=true;cherche='';serie='';tri='valeur';mienne=false;saisie();scrollTo(0,0)}
+ else if(d.defi){if(lire().att)return ouvrirChoix();defi=DEFIS.find(x=>x.id===d.defi);choix=new Map();page=0;rarete='';doublons=false;cherche='';serie='';tri='valeur';mienne=false;saisie();scrollTo(0,0)}
  else if('retour' in d)liste();
  else if('doublons' in d){doublons=!doublons;choix.clear();page=0;saisie()}
  else if('rarete' in d){rarete=d.rarete;page=0;saisie()}
@@ -62387,7 +62405,7 @@ function tester(force,dieu){
 }
 window.legendHoloTest=tester;
 /* pas d'entrée en scène des LR, Nova, event ou secrètes : elle rejouerait leurs anciens contours */
-if(typeof cardRevealEffect==='function'){const avant=cardRevealEffect;cardRevealEffect=function(){if(!enHolo())return avant.apply(this,arguments)}}
+if(typeof cardRevealEffect==='function'){const avant=cardRevealEffect;cardRevealEffect=function(b,i){const c=cardById(currentPull[i]);if(!enHolo()||c?.legendSecret&&c.videoUrl)return avant.apply(this,arguments)}}
 if(menu){
  const titre=document.createElement('p');titre.className='lg-holo-titre';titre.textContent='Booster Prism';menu.append(titre);
  for(const [label,couleur,detail,force] of [['Prism','#35e0ff','vrais taux',0],['Holo R1','#5aa8ff','5 en Rareté 1',1],['Holo R2','#f5ce65','5 en Rareté 2',2],['Holo R3','#ff5a6e','5 en Rareté 3',3]]){
@@ -62440,6 +62458,7 @@ window.legendPrismSuite=(paquet,serveur)=>{const oui=!serveur&&!!window.legendPr
 reserve();
 /* ---- Collection → Prism : les cartes sorties de ce booster, à part des autres ---- */
 const rang=fx=>+Object.keys(TIRABLES).find(r=>TIRABLES[r].includes(fx))||0;
+window.legendPrismRang=rang;
 window.legendPrismAPas=id=>{const c=cardById(id);return !!(c&&lire()[cle(c)])};
 function miennes(){
  const tout=lire(),parCle=new Map(cards.map(c=>[cle(c),c])),l=[];
