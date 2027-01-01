@@ -6548,10 +6548,10 @@ if(!globalThis.__yuroSkip)try{(function releaseStaleScrollLock(){
 function finishDialogClose(dialog){if(dialog.id==='cardDialog'&&typeof stopCardVideo==='function')stopCardVideo();clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);if(dialog.open)dialog.close();$fx(dialog).classList.remove('closing');if(dialog.id==='cardDialog')detailId=null;syncDialogScroll();}
 function showDialog(id){const dialog=$(id);if(!dialog)return;for(const other of document.querySelectorAll('dialog[open]'))if(other!==dialog&&!(id==='cardDialog'&&(other.id==='packDialog'||other.classList.contains('lg-liste'))))finishDialogClose(other);clearTimeout(dialogCloseTimers.get(dialog));dialogCloseTimers.delete(dialog);$fx(dialog).classList.remove('closing');if(!dialog.open)dialog.showModal();syncDialogScroll();}
 function closeDialog(id){const dialog=$(id);if(!dialog?.open)return;if(id==='packDialog'&&typeof cancelPackScene==='function')cancelPackScene();clearTimeout(dialogCloseTimers.get(dialog));$fx(dialog).classList.add('closing');dialogCloseTimers.set(dialog,setTimeout(()=>finishDialogClose(dialog),reducedMotion()?0:170));}
-function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const fresh=currentPull.map(id=>{const isNew=!before[id]&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
+function openPack(payment='ki',quantity=1,packId='multivers',serverPull=null){if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&(['multivers','eclipse'].includes(packId)||!!getBoosterDefinition(packId)?.category)&&!(typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId))){notify('La sauvegarde en ligne se reconnecte. Patiente un instant puis réessaie.');if(typeof loadCloudSaveStatus==='function')void loadCloudSaveStatus(true);return;}if(!serverPull&&typeof cloudIsLive==='function'&&cloudIsLive()&&cloudSaveState.blocked){ void cloudHeal().then(ok=>{if(ok)openPack(payment,quantity,packId);});return;} if($('packDialog').open){if(serverPull){try{$('packDialog').close();}catch{}}else return;}const offer=getBoosterDefinition(packId)||getBoosterDefinition('multivers'),pool=boosterPool(packId);if(!serverPull){if(!getBoosterDefinition(packId)){notify('Ce booster est indisponible.');return;}if(!['ki','free','candy','quest','referral'].includes(payment)||payment==='candy'&&packId!=='halloween'||packId==='halloween'&&payment!=='candy'||!Number.isInteger(quantity)||quantity<1||quantity>5000){notify('Choisis entre 1 et 5 000 boosters.');return;}if(payment==='referral'&&(packId!=='eclipse'||!serverPull)){notify('Ouvre tes boosters de parrainage depuis Événement.');return;}if(payment==='quest'&&(packId!=='multivers'||(state.questBoosters||0)<quantity)){notify('Pas assez de boosters de récompense pour ce lot.');return;}if(payment==='free'&&!offer.free){notify('Le booster '+offer.name+' s’ouvre uniquement avec des ki.');return;}if(offer.guaranteedSecret&&!pool.some(c=>c.rarity==='Secret')){notify('Ajoute une carte Secrète dans Admin pour utiliser le pack de test.');return;}if(!pool.length){notify('Aucune carte compatible avec ce booster. Importe des personnages.');return;}if(typeof syncFreeBoosters==='function')syncFreeBoosters();if(payment==='free'&&(window.legendPrism?.(packId)?.count??state.freeBoosters+(packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))<quantity){notify('Tu n’as pas assez de boosters gratuits pour ce lot.');return;}if(payment==='candy'&&!state.halloween.settings.enabled){notify('L’événement est en pause.');return;}if(payment==='candy'&&state.halloween.candies<legendCout(offer.price,quantity)){notify('Il te faut '+offer.price+' Bonbons par booster. Gagne-les dans Combat → Event.');return;}if(payment==='ki'&&state.ki<legendCout(offer.price,quantity)){notify(`Il te faut ${legendCout(offer.price,quantity)} ki pour ouvrir ce lot.`);return;}}if(!serverPull&&typeof serverBoostersEnabled==='function'&&serverBoostersEnabled(payment,packId)){openPackFromServer(payment,quantity,packId);return;}window.lgLots=!serverPull&&quantity>25?new Map():null;const pulled=arrangeBoosterPull(serverPull?serverPull.ids.map(id=>cardById(id)).filter(Boolean):Array.from({length:quantity},()=>{const t=window.legendPrism?.(packId)?window.legendPrismTirer(pool):window.legendGodTirage?.(packId,pool)||drawBooster(pool,offer.weights,offer);return window.legendPity?window.legendPity(t,pool,packId):t}).flat());window.lgLots=null;if(typeof preloadCardArt==='function')preloadCardArt(pulled);if(!serverPull&&pulled.length<5*quantity){notify('Le catalogue est vide. Importe au moins une carte pour ouvrir un booster.');return;}if(serverPull&&pulled.length<serverPull.ids.length){ notify('De nouvelles cartes sont dans ta collection : elles s’afficheront au prochain chargement du site.');if(typeof cloudYuroReloadWhenIdle==='function')cloudYuroReloadWhenIdle();}if(!pulled.length){applyServerPull(serverPull);updateStats();renderView();return;}packBatchCount=quantity;packOpeningId=packId;const before=Object.assign([],state.qty);currentPull=pulled.map(c=>c.id);if(typeof rememberTranscendentPull==='function')rememberTranscendentPull(pulled,serverPull);const seen=new Set();const fresh=currentPull.map(id=>{const isNew=!before[id]&&!seen.has(id);seen.add(id);return isNew;});if(serverPull)applyServerPull(serverPull);else{if(payment==='free'&&window.legendPrism?.(packId))window.legendPrismPayer(quantity);else if(payment==='free'){ const fromFree=Math.min(state.freeBoosters,quantity);if(fromFree){if(state.freeBoosters===999999)state.freeBoosterAt=Date.now();state.freeBoosters-=fromFree;}if(quantity>fromFree)state.questBoosters-=quantity-fromFree;}else if(payment==='candy')state.halloween.candies-=legendCout(offer.price,quantity);else if(payment==='quest')state.questBoosters-=quantity;else state.ki-=legendCout(offer.price,quantity);currentPull.forEach(id=>state.qty[id]=(Number(state.qty[id])||0)+1);}if(typeof recordPersonalPulls==='function')recordPersonalPulls(pulled);if(typeof recordPlayerActivity==='function')recordPlayerActivity('pack',quantity);save();window.legendPrismSuite?.(packId,serverPull);if(typeof recordBigPulls==='function')for(let i=0;i<pulled.length;i+=5)recordBigPulls(pulled.slice(i,i+5));updateStats();renderView();$fx($('packTitle')).textContent=`${currentPull.length} cartes, une nouvelle histoire.`;$fx($('revealHint')).textContent=pulled.some(c=>['Mythique','Secret','Nova','Transcendant'].includes(c.rarity))?'Les cartes UR et supérieures attendent ton clic. Les autres sont déjà révélées.':`Tes ${currentPull.length} cartes sont déjà révélées et enregistrées dans ta collection.`;$fx($('revealAll')).hidden=true;$fx($('revealAll')).disabled=true;if(typeof initializePackReview==='function')initializePackReview(fresh);else $fx($('packCards')).innerHTML=currentPull.map((id,i)=>{const c=cardById(id),mystery=['Légendaire','Mythique','Secret','Nova','Transcendant'].includes(c.rarity);return `<button class="reveal-card ${mystery?'big-pull-hidden':'revealed auto-revealed'}" data-reveal="${i}" data-tilt style="--i:${i};--r:${c.color}" aria-label="${mystery?'Retourner la carte '+c.rarity:escapeHTML(c.name)+', '+c.rarity}" aria-pressed="${!mystery}"><span class="opening-rarity-label">${c.rarity}</span><span class="reveal-inner"><span class="reveal-back" aria-hidden="${!mystery}"><span class="yuro-card-back-art"><img src="assets/card-back-yuro-v5.svg" alt="Verso YURO" draggable="false"></span></span><span class="reveal-front" aria-hidden="${mystery}"><img draggable="false" src="${escapeHTML(c.image)}" alt="" decoding="async">${fresh[i]?'<span class="new-label">NOUVELLE</span>':''}<span class="reveal-caption"><strong>${escapeHTML(c.name)}</strong><small>${c.rarity}</small><em>${escapeHTML(c.series)}</em></span></span></span>${mystery?'<span class="mystery-card-hint">✦ Clique pour révéler</span>':''}</button>`}).join('');if(typeof preparePackScene==='function')preparePackScene('',false);showDialog('packDialog');$('tearPack')?.focus({preventScroll:true});}
 function reveal(index){const b=document.querySelector(`[data-reveal="${index}"]`);if(!b||$fx(b).classList.contains('revealed'))return;$fx(b).classList.add('revealed');if(typeof cardRevealEffect==='function')cardRevealEffect(b,index);$fx(b).setAttribute('aria-pressed','true');$fx(b).setAttribute('aria-label',`${cardById(currentPull[index]).name}, ${cardById(currentPull[index]).rarity}`);$fx(b.querySelector('.reveal-back')).setAttribute('aria-hidden','true');$fx(b.querySelector('.reveal-front')).setAttribute('aria-hidden','false');if([...document.querySelectorAll('[data-reveal]')].every(n=>$fx(n).classList.contains('revealed'))){$fx($('revealAll')).disabled=true;$fx($('revealAll')).textContent='Toutes révélées ✓';$fx($('revealHint')).textContent=`${currentPull.length} cartes de plus dans ton histoire.`;}}
 function resetFilters(){query='';rarity='Toutes';ownership='all';sort=view==='album'?'rarity':'number';cardPageLimit=24;if(view!=='album')selectedSeries='';renderHeading();renderCollection();}
-if(!globalThis.__yuroSkip)try{document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled)return;if($fx(b).classList.contains('brand')){e.preventDefault();switchView('boosters');return}if($fx(b).dataset.view||$fx(b).dataset.go){const target=$fx(b).dataset.view||$fx(b).dataset.go;if($fx(b).dataset.view)document.querySelectorAll('.primary-nav [data-view]').forEach(n=>$fx(n).classList.toggle('active',n===b));$fx($('main'))?.setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>switchView(target),0));}else if($fx(b).dataset.card!==undefined)openDetail(Number($fx(b).dataset.card));else if($fx(b).dataset.favorite!==undefined)favorite(Number($fx(b).dataset.favorite));else if($fx(b).dataset.detailAlbum){closeDialog('cardDialog');switchView('album',{series:$fx(b).dataset.detailAlbum});}else if($fx(b).dataset.album)switchView('album',{series:$fx(b).dataset.album});else if(b.hasAttribute('data-free-booster'))openPack('free',boosterStockQuantity(state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);else if(b.hasAttribute('data-buy-booster'))openPack('ki',boosterQuantity,selectedBoosterId);else if(b.hasAttribute('data-sell-duplicates'))sellDuplicates();else if($fx(b).dataset.densityChoice)setCollectionDensity($fx(b).dataset.densityChoice);else if($fx(b).dataset.sellCard!==undefined)sellCard(Number($fx(b).dataset.sellCard));else if(b.hasAttribute('data-claim-ki'))claimDailyKi();else if($fx(b).dataset.close)closeDialog($fx(b).dataset.close);else if($fx(b).dataset.reveal!==undefined)reveal(Number($fx(b).dataset.reveal));else if($fx(b).dataset.rarity&&!b.closest('.admin-shell,.admin-card-scroll,[data-admin-card]')&&$('cardGrid')){cardPageLimit=24;rarity=$fx(b).dataset.rarity; document.querySelectorAll('.rarity-stat[data-rarity],.cx-chip[data-rarity]').forEach(n=>{const on=$fx(n).dataset.rarity===rarity;if($fx(n).classList.contains('active')!==on)$fx(n).classList.toggle('active',on);$fx(n).setAttribute('aria-pressed',String(on));}); requestAnimationFrame(()=>setTimeout(renderCardResults,0));}else if($fx(b).dataset.ownership){ownership=$fx(b).dataset.ownership;renderCollection();}else if($fx(b).dataset.animeFilter){animeFilter=$fx(b).dataset.animeFilter;renderIndex();}else if($fx(b).dataset.action==='load-more'){$fx(b).disabled=true;$fx(b).setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>{cardPageLimit+=24;appendCardResults();},0));}else if($fx(b).dataset.action==='reset-filters')resetFilters();else if($fx(b).dataset.action==='reset-index'){query='';animeFilter='all';renderIndex();}else if($fx(b).dataset.action==='flip'){if(typeof toggleDetailFlip==='function')toggleDetailFlip();}else if($fx(b).dataset.action==='zoom'){if(typeof openCardZoom==='function')openCardZoom();}});
+if(!globalThis.__yuroSkip)try{document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled)return;if($fx(b).classList.contains('brand')){e.preventDefault();switchView('boosters');return}if($fx(b).dataset.view||$fx(b).dataset.go){const target=$fx(b).dataset.view||$fx(b).dataset.go;if($fx(b).dataset.view)document.querySelectorAll('.primary-nav [data-view]').forEach(n=>$fx(n).classList.toggle('active',n===b));$fx($('main'))?.setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>switchView(target),0));}else if($fx(b).dataset.card!==undefined)openDetail(Number($fx(b).dataset.card));else if($fx(b).dataset.favorite!==undefined)favorite(Number($fx(b).dataset.favorite));else if($fx(b).dataset.detailAlbum){closeDialog('cardDialog');switchView('album',{series:$fx(b).dataset.detailAlbum});}else if($fx(b).dataset.album)switchView('album',{series:$fx(b).dataset.album});else if(b.hasAttribute('data-free-booster'))openPack('free',boosterStockQuantity(window.legendPrism?.()?.count??state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);else if(b.hasAttribute('data-buy-booster'))openPack('ki',boosterQuantity,selectedBoosterId);else if(b.hasAttribute('data-sell-duplicates'))sellDuplicates();else if($fx(b).dataset.densityChoice)setCollectionDensity($fx(b).dataset.densityChoice);else if($fx(b).dataset.sellCard!==undefined)sellCard(Number($fx(b).dataset.sellCard));else if(b.hasAttribute('data-claim-ki'))claimDailyKi();else if($fx(b).dataset.close)closeDialog($fx(b).dataset.close);else if($fx(b).dataset.reveal!==undefined)reveal(Number($fx(b).dataset.reveal));else if($fx(b).dataset.rarity&&!b.closest('.admin-shell,.admin-card-scroll,[data-admin-card]')&&$('cardGrid')){cardPageLimit=24;rarity=$fx(b).dataset.rarity; document.querySelectorAll('.rarity-stat[data-rarity],.cx-chip[data-rarity]').forEach(n=>{const on=$fx(n).dataset.rarity===rarity;if($fx(n).classList.contains('active')!==on)$fx(n).classList.toggle('active',on);$fx(n).setAttribute('aria-pressed',String(on));}); requestAnimationFrame(()=>setTimeout(renderCardResults,0));}else if($fx(b).dataset.ownership){ownership=$fx(b).dataset.ownership;renderCollection();}else if($fx(b).dataset.animeFilter){animeFilter=$fx(b).dataset.animeFilter;renderIndex();}else if($fx(b).dataset.action==='load-more'){$fx(b).disabled=true;$fx(b).setAttribute('aria-busy','true');requestAnimationFrame(()=>setTimeout(()=>{cardPageLimit+=24;appendCardResults();},0));}else if($fx(b).dataset.action==='reset-filters')resetFilters();else if($fx(b).dataset.action==='reset-index'){query='';animeFilter='all';renderIndex();}else if($fx(b).dataset.action==='flip'){if(typeof toggleDetailFlip==='function')toggleDetailFlip();}else if($fx(b).dataset.action==='zoom'){if(typeof openCardZoom==='function')openCardZoom();}});
 }catch(e){globalThis.__yuroSkip=1;globalThis.__yuroBundleError(e,"app.js");}
 if(!globalThis.__yuroSkip)try{$('revealAll').addEventListener('click',()=>{const pull=currentPull;currentPull.forEach((_,i)=>setTimeout(()=>{if(currentPull===pull&&$('packDialog').open)reveal(i)},reducedMotion()?0:i*140));});
 }catch(e){globalThis.__yuroSkip=1;globalThis.__yuroBundleError(e,"app.js");}
@@ -17708,7 +17708,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  
  
  function paySources(offer,freeCount){const list=[],won=Math.max(0,Number(state.questBoosters)||0),ref=Math.max(0,Number(state.referralBoosters)||0);
-  if(offer.free){const extra=offer.id==='multivers'?won:0;list.push({id:'free',label:'Gratuit',stock:freeCount+extra,reserve:freeCount,won:extra,attr:'data-free-booster'});}
+  if(offer.free){const extra=offer.id==='multivers'&&!window.legendPrism?.()?won:0;list.push({id:'free',label:'Gratuit',stock:freeCount+extra,reserve:freeCount,won:extra,attr:'data-free-booster'});}
   if(offer.id==='eclipse')list.push({id:'reward',label:'Gratuit',stock:ref,reserve:0,won:ref,attr:'data-referral-booster',what:'Gratuit'});
   list.push({id:'ki',label:'Ki',stock:Number(state.ki)||0,attr:'data-buy-booster'});return list;}
  
@@ -17716,10 +17716,10 @@ if(!globalThis.__yuroSkip)try{(function(){
   const from=g.reserve&&g.won?`<small>${fr(g.reserve)} en réserve · ${fr(g.won)} gagné${g.won>1?'s':''}</small>`:'';
   return `<p class="bv4-gift"><span><b>${fr(g.stock)}</b> booster${g.stock>1?'s':''} gratuit${g.stock>1?'s':''}</span>${from}</p>`;}
  function pickSource(list){return (bv4Pay!=='auto'&&list.find(s=>s.id===bv4Pay))||list.find(s=>s.id!=='ki'&&s.stock>0)||list.at(-1);}
- globalThis.bv4PickSource=(offer=activeBooster())=>pickSource(paySources(offer,syncFreeBoosters().count)).id;
+ globalThis.bv4PickSource=(offer=activeBooster())=>pickSource(paySources(offer,window.legendPrism?.(offer.id)?.count??syncFreeBoosters().count)).id;
 
  
- function freeText(r){const full=r.count>=freeBoosterLimit;
+ function freeText(r){r=window.legendPrism?.()||r;const full=r.count>=freeBoosterLimit;
   return full?`<span class="bv4-free-k" lang="ja" aria-hidden="true">無</span><span>Réserve pleine · <b>${r.count}</b> boosters gratuits</span>`
    :`<span class="bv4-free-k" lang="ja" aria-hidden="true">無</span><span>Booster gratuit dans <b class="bv4-time">${esc(freeBoosterTime(r.remaining))}</b>${r.count?` · <b>${r.count}</b> en réserve`:''}</span>`;}
  function freeHTML(r){return `<p class="bv4-free" id="bv4Free" role="timer" aria-live="off">${freeText(r)}</p>`;}
@@ -17753,7 +17753,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  function ambSelect(root,offer){root.querySelectorAll('.bv4-amb-halo').forEach(h=>$fx(h).classList.toggle('is-on',$fx(h).dataset.for===offer.id));}
 
  
- function checkoutHTML(offer,r){const pool=activeBoosterPool(),hasCards=pool.length>0&&(!offer.guaranteedSecret||pool.some(c=>c.rarity==='Secret'));
+ function checkoutHTML(offer,r){r=window.legendPrism?.(offer.id)||r;const pool=activeBoosterPool(),hasCards=pool.length>0&&(!offer.guaranteedSecret||pool.some(c=>c.rarity==='Secret'));
   /* ALL : tout ce que le moyen de paiement choisi permet, 5 000 au plus */
   if(window.lgTout){const t=pickSource(paySources(offer,r.count)),max=t.id==='ki'?(offer.price?Math.floor((Number(state.ki)||0)/offer.price):1):t.stock;boosterQuantity=Math.max(1,Math.min(5000,Math.floor(max)||1))}
   const q=boosterQuantity;
@@ -17877,6 +17877,7 @@ afterRender();
  document.addEventListener('click',e=>{const a=e.target.closest?.('[data-bv4-step]');if(!a||!onPage())return;const sc=scroller();if(!sc)return;const slots=[...sc.querySelectorAll('.bv4-slot')],i=slots.findIndex(s=>$fx(s).classList.contains('is-on')),next=slots[Math.max(0,Math.min(slots.length-1,(i<0?0:i)+Number($fx(a).dataset.bv4Step)))];if(next&&next!==slots[i])next.querySelector('.bv4-pack')?.click();});
  
  function refreshCheckout(){if(isle()){globalThis.yuroReactFlush?.();return;}const box=$('boosterPurchase');if(!box)return;const html=checkoutHTML(activeBooster(),calculateFreeBoosters(state.freeBoosters,state.freeBoosterAt));if($fx(box).dataset.html!==html){const f=document.activeElement,key=f&&box.contains(f)?($fx(f).dataset.batchCount?'[data-batch-count="'+$fx(f).dataset.batchCount+'"]':$fx(f).dataset.bv4Pay?'[data-bv4-pay="'+$fx(f).dataset.bv4Pay+'"]':f.id==='bv4Open'?'#bv4Open':''):'';$fx(box).innerHTML=html;$fx(box).dataset.html=html;if(key)box.querySelector(key)?.focus({preventScroll:true});}}
+ window.legendRefreshAchat=refreshCheckout;
  
  if(typeof boosterRatesHTML==='function'){const baseRates=boosterRatesHTML;boosterRatesHTML=function(...a){const html=baseRates.apply(this,a);return typeof view!=='undefined'&&view==='boosters'?html.replace(/<div class="boutique-rate-row" data-rarity="Exclusive"[\s\S]*?<\/div>/g,''):html;};}
  if(baseRefresh)refreshBoosterPurchase=function(...a){if(!onPage())return baseRefresh.apply(this,a);refreshCheckout();if(isle())return;const odds=$('boosterOdds');if(odds)$fx(odds).innerHTML=boosterRatesHTML();const fav=$('boosterFavorites');if(fav)$fx(fav).innerHTML=boosterFavoriteHTML();};
@@ -18277,11 +18278,11 @@ if(!globalThis.__yuroSkip)try{(function(){
   const q=last.quantity,pay=last.payment;try{if(typeof syncFreeBoosters==='function')syncFreeBoosters();}catch{}
   const live=typeof cloudIsLive==='function'&&cloudIsLive();let cost,ok,why;
   if(pay==='ki'){const total=legendCout(offer.price,q);cost=fmt(total)+' ki';ok=(Number(state.ki)||0)>=total;why='Plus assez de ki';}
-  else if(pay==='free'){cost='Gratuit';ok=(Number(state.freeBoosters)||0)+(last.packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)>=q;why='Plus de boosters gratuits';}
+  else if(pay==='free'){cost='Gratuit';ok=(window.legendPrism?.(last.packId)?.count??(Number(state.freeBoosters)||0)+(last.packId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0))>=q;why='Plus de boosters gratuits';}
   else if(pay==='quest'){cost='Gratuit';ok=(Number(state.questBoosters)||0)>=q;why='Plus de boosters de quête';}
   else if(pay==='referral'){cost='Gratuit';ok=live&&(Number(state.referralBoosters)||0)>=q;why=live?'Plus de boosters de parrainage':'Parrainage : site en ligne';}
   else return null;
-  return {offer,q,pay,cost,ok,why,label:`Rouvrir · ${offer.name} ×${q} · ${cost}`};}
+  return {offer,q,pay,cost,ok,why,label:`Rouvrir · ${window.legendPrism?.(last.packId)?'Prism':offer.name} ×${q} · ${cost}`};}
 
  let reopenBtn=null,shareBtn=null,vibeBtn=null,row=null,reopenBusy=false;
  function setReopenLabel(text,aria){$fx(reopenBtn).textContent=text;$fx(reopenBtn).setAttribute('aria-label',aria||text);}
@@ -18311,7 +18312,7 @@ if(!globalThis.__yuroSkip)try{(function(){
    if(typeof closeDialog==='function')closeDialog('packDialog');await waitFor(()=>!dlg()?.open,1500);await sleep(30);
    
    if(info.pay==='ki')openPack('ki',boosterQuantity,selectedBoosterId);
-   else if(info.pay==='free')openPack('free',boosterStockQuantity(state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);
+   else if(info.pay==='free')openPack('free',boosterStockQuantity(window.legendPrism?.()?.count??state.freeBoosters+(selectedBoosterId==='multivers'?Math.max(0,Number(state.questBoosters)||0):0)),selectedBoosterId);
    else if(info.pay==='quest')openPack('quest',boosterStockQuantity(state.questBoosters),'multivers');
    else if(info.pay==='referral')await openPackFromServer('referral',boosterStockQuantity(state.referralBoosters),'eclipse');
    
@@ -47885,7 +47886,7 @@ const effacer=async()=>{
   globalThis.yuroTabInactive=true;            /* la partie en mémoire ne doit plus se réécrire */
   localStorage.removeItem('legend-partie-v2');
   localStorage.setItem('legend-partie-v2',texte);
-  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-holos-v1');localStorage.removeItem('legend-etoiles-v1');
+  localStorage.removeItem('legend-tour-v2');save=()=>{};localStorage.removeItem('legend-cartes-evenement-v1');localStorage.removeItem('legend-pity-v1');localStorage.removeItem('legend-holos-v1');localStorage.removeItem('legend-prism-v1');localStorage.removeItem('legend-etoiles-v1');
   await window.legendReserveFinie?.();
   localStorage.setItem('legend-recommencer-le',String(Date.now()));
   await window.legendReserveFinie?.();
@@ -48031,7 +48032,7 @@ for(const t of ['story','booster','tower']){const rang=questOneTime.filter(o=>o.
 (()=>{
 const TABLE='legend_saves_v1',JEU='legend-partie-v2',TOUR='legend-tour-v2',PROPRIO='legend-nuage-compte',REV='legend-nuage-rev',EMPREINTE='legend-nuage-empreinte';
 /* Rangés à part de la partie : cartes d’événement et notes de cartes. */
-const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1',holos:'legend-holos-v1'};
+const A_PART={evenement:'legend-cartes-evenement-v1',etoiles:'legend-etoiles-v1',pity:'legend-pity-v1',sbc:'legend-sbc-v1',succes:'legend-succes-v1',connexion:'legend-connexion-v1',albums:'legend-albums-v1',roue:'legend-roue-v1',expeditions:'legend-expeditions-v1',troc:'legend-troc-v1',holos:'legend-holos-v1',prism:'legend-prism-v1'};
 const poser=(k,v)=>{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)};
 /* Au démarrage, sans partie dans le navigateur, c’est la version en ligne qui fait foi. */
 let absente=localStorage.getItem(JEU)===null;
@@ -60914,8 +60915,8 @@ globalThis.lgDechire={jouer,arreter:()=>{if(courant){courant.fini=true;nettoyer(
 </script>
 <script id="lg-eventail-js">
 (()=>{
-const LOTS=[['normal','Origin'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['mystere','???'],['prestige','Prestige']],CLE='lg-sachets-3d-v8';
-let images={};try{for(const v of [1,2,3,4,5,6,7])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+const LOTS=[['normal','Origin'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['mystere','Prism'],['prestige','Prestige']],CLE='lg-sachets-3d-v9';
+let images={};try{for(const v of [1,2,3,4,5,6,7,8])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
 const depart=Date.now(),echecs={};
 /* place de chaque sachet : position en largeurs de sachet, ligne, penché, descente */
 const PLACES={normal:[-.62,0,0,0],prestige:[.62,0,0,0],team:[-1.18,1,-6,8],waifu:[0,1,0,0],transfo:[1.18,1,6,8]};
@@ -60935,7 +60936,7 @@ const ETIQUETTES={
  team:{nom:'CLAN',kanji:'一族',c:['#ffd7c9','#ff3b30'],bord:'#ff5a45',police:'Impact,"Arial Black",sans-serif'},
  waifu:{nom:'Waifu',kanji:'女神',c:['#ffffff','#7ee8a8'],bord:'#ffd79a',police:'"Segoe Script","Brush Script MT",cursive'},
  transfo:{nom:'ÉVEIL',kanji:'覚醒',c:['#ffe0ec','#ff2a6d'],bord:'#ff6a9a',police:'"Yu Mincho","Hiragino Mincho ProN",Georgia,serif'},
-  mystere:{nom:'???',kanji:'謎',c:['#ffffff','#35e0ff'],bord:'#6fb6ff',police:'"Dela Gothic One","Arial Black",sans-serif'}};
+  mystere:{nom:'PRISM',kanji:'虹',c:['#ffffff','#35e0ff'],bord:'#6fb6ff',police:'"Dela Gothic One","Arial Black",sans-serif'}};
 const marques=new Map(),TEXTURE=/(key:"beta_edition"[^}]*?frontTextureUrl:")([^"]*)"/;
 /* la teinte de chaque sachet est reprise de son illustration : or des flammes, rouge de l'Akatsuki, vert de la veste, rose de l'éveil */
 const HUES={normal:42,team:356,waifu:112,transfo:322,mystere:214};
@@ -61523,9 +61524,7 @@ html body :is(#packDialog#packDialog,#cardDialog#cardDialog) :is(.reveal-front,.
 #cardDialog .lg-holo-choix{position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:22px auto 0;max-width:340px}
 #cardDialog .lg-holo-choix button{padding:5px 10px;border:1px solid var(--c);border-radius:99px;background:#0e0d12ee;color:#e9e7f2;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
 #cardDialog .lg-holo-choix button[aria-pressed="true"]{background:var(--c);color:#0e0d12}
-/* page Booster, sachet ??? : pas de godpack, les lignes Éveil et holo en plus */
-body.lg-mystere #viewRoot .nlsb-odds.nlsb-odds :is(li.lg-gp,p.lg-god){display:none!important}
-body.lg-mystere #viewRoot .nlsb-odds li.lg-eveil>b{background:var(--r)!important;color:#fff!important;font-size:9px!important}
+/* page Booster, sachet Prism : la case des holos en plus */
 #viewRoot .nlsb-odds .lg-case-holo{margin-top:8px;padding:8px 10px;border:1px solid #35e0ff66;border-radius:14px;background:#0b1226d9}
 #viewRoot .nlsb-odds .lg-case-holo p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;color:#fff;font-size:11px}
 #viewRoot .nlsb-odds .lg-case-holo ul{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;padding:0;list-style:none}
@@ -61538,8 +61537,7 @@ body.lg-mystere #viewRoot .nlsb-odds li.lg-eveil>b{background:var(--r)!important
 #legendTestMenu .lg-holo-titre{margin:10px 0 0;padding-top:10px;border-top:1px solid #ffffff22;color:#8fd8ff;font-weight:700}
 </style>
 <script id="legend-booster-holo">
-/* Booster sans nom : il s'ouvre comme Origin (mêmes taux, même prix, mêmes boosters gratuits toutes les 2 min 30,
-   sans godpack), avec en plus les cartes Éveil et event, et un holo tiré à part pour chaque carte. */
+/* Booster Prism : il s'ouvre comme Origin (mêmes taux, même godpack, même prix, sa propre réserve de boosters gratuits : un toutes les 3 min), avec en plus les cartes Éveil et event, et un holo tiré à part pour chaque carte. */
 (()=>{
 const dialog=document.getElementById('packDialog'),menu=document.getElementById('legendTestMenu'),ouvrirMenu=document.getElementById('legendTestOpen');
 /* rareté du holo, tirée à part pour chaque carte ; le reste (10 %) sort sans holo */
@@ -61553,17 +61551,19 @@ const NOMS={1:'Diamant',2:'Éclats du temps',3:'Abysses',4:'Aura divine',5:'Néo
 const hasard=l=>l[Math.floor(Math.random()*l.length)];
 
 /* ---- tirage ---- */
-/* les taux d'Origin ; Éveil et event s'ajoutent, au même taux par booster que dans leurs boosters */
+/* les taux d'Origin ; les cartes event s'ajoutent, au même taux par booster que dans leurs boosters (pas d'Éveil) */
 const tauxPlus=()=>window.legendTauxPlus?.eveil??.05;
 function tirerCartes(pool=boosterPool('multivers')){
  const offre=getBoosterDefinition('multivers'),t=drawBooster(pool,offre.weights,offre),p=1-Math.pow(1-tauxPlus()/100,1/5);
  for(let i=0;i<t.length;i++){
   if(!['Rare','Légendaire'].includes(t[i]?.rarity))continue;
-  const x=Math.random(),lot=x<p?'transfo':x<2*p?hasard(['team','waifu']):null,c=lot&&window.legendBossHasard?.(lot);
+  const c=Math.random()<p&&window.legendBossHasard?.(hasard(['team','waifu']));
   if(c?.image)t[i]=c;
  }
  return t;
 }
+/* le godpack d'Origin, à la même chance */
+function godpack(pool,force){return force||Math.random()<(window.legendGodChance?.()||0)/100?window.legendGodForcer?.('multivers',pool):null}
 function tirerHolo(force){
  let r=force||0;
  if(!r){let x=Math.random();for(const [n,,,p] of HOLOS){x-=p;if(x<0){r=n;break}}}
@@ -62201,7 +62201,7 @@ function boucle(ms){
  if(!moteur())return;
  const faces=[];
  if(enHolo()){
-  const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='???';
+  const titre=document.getElementById('packTitle');if(titre&&titre.textContent==='Multivers')titre.textContent='Prism';
   for(const face of dialog.querySelectorAll('.reveal-front'))faces.push([face,duBooster(face),true]);
  }
  if(ficheOuverte()){const face=$('cardDialog').querySelector('.detail-card .tcg-card-portrait')?.parentElement;if(face)faces.push([face,fiche,false])}
@@ -62232,16 +62232,16 @@ function distribuer(force,garder){
 }
 
 /* ---- booster test ---- */
-function tester(force){
+function tester(force,dieu){
  if(dialog.open)return;
- const tirees=tirerCartes();
+ const tirees=dieu?godpack(boosterPool('multivers'),true)||[]:tirerCartes();
  if(tirees.length<5||!tirees.every(Boolean)){notify('Les cartes ne sont pas encore chargées.');return}
  if(!moteur())notify('Cet appareil ne permet pas les holos (WebGL désactivé).');
  menu.hidden=true;ouvrirMenu.setAttribute('aria-expanded','false');
- dialog.classList.add('legend-test-pack','legend-holo-pack');
+ dialog.classList.add('legend-test-pack','legend-holo-pack');dialog.classList.toggle('legend-godpack',!!dieu);
  if(typeof preloadCardArt==='function')preloadCardArt(tirees);
  packBatchCount=1;packOpeningId='multivers';currentPull=tirees.map(c=>c.id);
- $('packTitle').textContent='5 cartes, booster ??? (test).';$('revealHint').textContent='Rien n’est ajouté à ta collection.';
+ $('packTitle').textContent=dieu?'Godpack Prism : 10 cartes au moins SSR.':'5 cartes, booster Prism (test).';$('revealHint').textContent='Rien n’est ajouté à ta collection.';
  $('revealAll').hidden=true;$('revealAll').disabled=true;
  initializePackReview(currentPull.map(()=>false));
  preparePackScene('',false);
@@ -62252,10 +62252,11 @@ window.legendHoloTest=tester;
 /* pas d'entrée en scène des LR, Nova, event ou secrètes : elle rejouerait leurs anciens contours */
 if(typeof cardRevealEffect==='function'){const avant=cardRevealEffect;cardRevealEffect=function(){if(!enHolo())return avant.apply(this,arguments)}}
 if(menu){
- const titre=document.createElement('p');titre.className='lg-holo-titre';titre.textContent='Booster ??? · holos';menu.append(titre);
- for(const [label,couleur,detail,force] of [['Booster ???','#35e0ff','vrais taux',0],['Holo R1','#5aa8ff','5 en Rareté 1',1],['Holo R2','#f5ce65','5 en Rareté 2',2],['Holo R3','#ff5a6e','5 en Rareté 3',3]]){
+ const titre=document.createElement('p');titre.className='lg-holo-titre';titre.textContent='Booster Prism';menu.append(titre);
+ for(const [label,couleur,detail,force] of [['Prism','#35e0ff','vrais taux',0],['Holo R1','#5aa8ff','5 en Rareté 1',1],['Holo R2','#f5ce65','5 en Rareté 2',2],['Holo R3','#ff5a6e','5 en Rareté 3',3]]){
   const b=document.createElement('button');b.type='button';b.style.setProperty('--c',couleur);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=label;b.lastChild.textContent=detail;b.onclick=()=>tester(force);menu.append(b);
  }
+ const g=document.createElement('button');g.type='button';g.style.setProperty('--c','#fff');g.innerHTML='<span>Godpack Prism</span><small>10 cartes SSR+</small>';g.onclick=()=>tester(0,true);menu.append(g);
 }
 dialog.addEventListener('close',()=>{if(!dialog.open){dialog.classList.remove('legend-holo-pack');dialog.querySelectorAll('canvas.lg-holo,.lg-holo-nom').forEach(e=>e.remove());dialog.querySelectorAll('.lg-holo-pret').forEach(e=>e.classList.remove('lg-holo-pret'));vider()}});
 
@@ -62267,36 +62268,38 @@ function suivre(){
  const oui=choisi();document.body.classList.toggle('lg-mystere',oui);
  const a=document.querySelector('#viewRoot .legend-main-odds'),ul=a?.querySelector('ul');
  if(!oui){
-  document.querySelectorAll('.lg-eveil,.lg-case-holo').forEach(e=>e.remove());
+  document.querySelectorAll('.lg-case-holo').forEach(e=>e.remove());
   document.querySelectorAll('[data-lg-texte]').forEach(e=>{e.textContent=e.dataset.lgTexte;delete e.dataset.lgTexte});
   return;
  }
  if(!ul)return;
  const ev=ul.querySelector(':scope>li.lg-ev'),em=ev?.querySelector('em');
  if(em&&!em.dataset.lgTexte){em.dataset.lgTexte=em.textContent;em.textContent='Chance par booster'}
- if(ev&&!ul.querySelector(':scope>li.lg-eveil')){
-  const b=tauxPlus(),li=document.createElement('li');li.className='lg-eveil';li.style.setProperty('--r','#ff2a6d');li.style.setProperty('--w',(Math.sqrt(b/100)*100).toFixed(1)+'%');
-  li.innerHTML='<b>ÉVEIL</b><span class="nlsb-bar"><small><em>Chance par booster</em></small><i></i></span><strong>'+fr(b)+'<small>%</small></strong>';
-  ev.after(li);
- }
  if(!a.querySelector(':scope>.lg-case-holo')){
   const d=document.createElement('div');d.className='lg-case-holo';
   d.innerHTML='<p><b>Holo</b><small>par carte, en plus</small></p><ul>'+[...HOLOS,[0,'Sans','#8b8799',.1]].map(([n,nom,col,p])=>'<li style="--c:'+col+'"><span>'+(n?nom:'Sans holo')+'</span><strong>'+fr(Math.round(p*100))+' %</strong></li>').join('')+'</ul>';
   a.append(d);
  }
 }
-setInterval(()=>{if(!document.hidden)suivre()},150);
-/* l'ouverture : celle d'Origin (prix, gratuits, quêtes, collection), avec nos cartes et sans godpack */
-if(typeof openPack==='function'){const avant=openPack;openPack=function(paiement,quantite,paquet,serveur){
- if(dialog.open&&!serveur)return avant.apply(this,arguments);
- dialog.classList.remove('legend-holo-pack');
- if(!choisi()||serveur||(paquet||'multivers')!=='multivers')return avant.apply(this,arguments);
- const tirageNormal=window.legendGodTirage,ancien=currentPull;
- window.legendGodTirage=(id,pool)=>tirerCartes(pool);dialog.classList.add('legend-holo-pack');
- try{return avant.apply(this,arguments)}
- finally{window.legendGodTirage=tirageNormal;
-  if(currentPull!==ancien&&dialog.open)distribuer(0,true);else dialog.classList.remove('legend-holo-pack')}
-}}
+/* la barre d'achat se redessine quand on change de sachet ou qu'un booster Prism arrive */
+let vu='';
+setInterval(()=>{if(document.hidden)return;suivre();const r=window.legendPrism?.(),etat=r?'p'+r.count:'';if(etat!==vu){vu=etat;window.legendRefreshAchat?.()}},150);
+/* la réserve gratuite de Prism, à part de celle d'Origin : un booster toutes les 3 minutes */
+const DELAI=180000,CLEP='legend-prism-v1';
+function reserve(){
+ let p=null;try{p=JSON.parse(localStorage.getItem(CLEP))}catch{}
+ const maintenant=Date.now();let n=p?.n>0?Math.floor(p.n):0,a=p?.a>0?Math.min(p.a,maintenant):maintenant;
+ const gagnes=Math.floor((maintenant-a)/DELAI);n+=gagnes;a+=gagnes*DELAI;
+ if(!p||gagnes)ecrire(n,a);
+ return {count:n,anchor:a,remaining:DELAI-(maintenant-a)};
+}
+function ecrire(n,a){try{localStorage.setItem(CLEP,JSON.stringify({n,a}))}catch(e){console.warn('[prism]',e)}}
+/* openPack et la barre d'achat demandent ici s'il s'agit de Prism : sa réserve, ou rien */
+window.legendPrism=paquet=>choisi()&&(!paquet||paquet==='multivers')?reserve():null;
+window.legendPrismPayer=q=>{const r=reserve();ecrire(Math.max(0,r.count-q),r.anchor)};
+window.legendPrismTirer=pool=>godpack(pool)||tirerCartes(pool);
+window.legendPrismSuite=(paquet,serveur)=>{const oui=!serveur&&!!window.legendPrism(paquet);dialog.classList.toggle('legend-holo-pack',oui);if(oui)distribuer(0,true)};
+reserve();
 /* ---- fiche d'une carte : les holos qu'on en possède ---- */
 const voulu=new Map();
 function fichier(id){
