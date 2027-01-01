@@ -42516,6 +42516,7 @@ function play(card,tuile){
  document.body.append(box);box.showModal();try{window.legendPorteVideo?.(box,video,me,card)}catch(e){console.warn('[porte]',e)}run();
 }
 window.legendAnimSecrete=card=>{if(!isSecret(card))return false;const video=()=>play(card,null);if(!window.lgSceneSC?.(card,null,{suite:video}))video();return true;};
+window.legendVideoSecrete=(card,apres)=>{if(!isSecret(card))return apres();play(card,null);const v=document.getElementById('legendSecretCinema');if(v)v.addEventListener('close',()=>apres(),{once:true});else apres();};
 const baseEffect=cardRevealEffect;
 cardRevealEffect=function(button,index){const card=cardById(currentPull[index]);if(isSecret(card)){window.legendRevoirSC={id:card.id,go:()=>cardRevealEffect(button,index)};clearSecretRevealEffects();const pack=document.getElementById('packDialog'),attente={finish(){}};active?.finish();active=attente;if(pack?.open&&window.lgSceneSC?.(card,pack,{suite:()=>{if(active===attente){active=null;play(card,button)}}})){pack.addEventListener('close',()=>{if(active===attente)active=null},{once:true});return;}active=null;play(card,button);return;}return baseEffect.apply(this,arguments);};
 const baseReady=packReviewRevealReady;
@@ -49195,6 +49196,118 @@ body.lg-sbc-actif main{display:none!important}
 #legendSbcSuite{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483000;padding:13px 40px;border-radius:99px;border:0;background:#fff;color:#12161f;font:800 15px Outfit,sans-serif;cursor:pointer}
 #packDialog.lg-sbc-pack.lg-sbc-vue #legendSbcSuite{display:block}
 </style>
+<style id="lg-cine-secrete-sbc-css">
+#lgCineSecrete{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#020106;color:#fff;font-family:Outfit,sans-serif}
+#lgCineSecrete::backdrop{background:#000}
+#lgCineSecrete *{box-sizing:border-box}
+#lgCineSecrete canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#lgCineSecrete .cs-scene{position:absolute;inset:0;overflow:hidden}
+#lgCineSecrete .cs-fond{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#5b1fa855,transparent 60%),radial-gradient(circle at 50% 120%,#ff2d5540,transparent 60%);opacity:0;transition:opacity 2s}
+#lgCineSecrete.a1 .cs-fond,#lgCineSecrete.fin .cs-fond{opacity:1}
+#lgCineSecrete .cs-rayons{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;border-radius:50%;background:repeating-conic-gradient(#b184ff66 0 2deg,transparent 2deg 9deg,#ffd76a55 9deg 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,transparent 3%,#000 9%,transparent 46%);mask:radial-gradient(circle,transparent 3%,#000 9%,transparent 46%);opacity:0;animation:cs-tourne 14s linear infinite;transition:opacity 1.5s}
+#lgCineSecrete.a2 .cs-rayons{opacity:.9;animation-duration:6s}
+#lgCineSecrete.fin .cs-rayons{opacity:.75;animation-duration:18s}
+#lgCineSecrete .cs-kanji{position:absolute;left:50%;top:50%;translate:-50% -50%;font:400 min(70vmin,640px)/1 'Dela Gothic One',serif;color:transparent;-webkit-text-stroke:2px #b184ff;opacity:0}
+#lgCineSecrete.a1 .cs-kanji{animation:cs-pouls 1.1s ease-in-out infinite}
+#lgCineSecrete.a2 .cs-kanji{animation:cs-pouls .42s ease-in-out infinite;-webkit-text-stroke-color:#ff4d6d}
+#lgCineSecrete .cs-sceau{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;border:2px solid #d9c2ff;box-shadow:0 0 24px #8a5bff,inset 0 0 24px #8a5bff;opacity:0;transform:scale(2.4)}
+#lgCineSecrete .cs-sceau::before{content:'';position:absolute;inset:7px;border-radius:50%;border:6px dashed #ffd76a99}
+#lgCineSecrete.a2 .cs-sceau{animation:cs-sceau .7s cubic-bezier(.2,1.5,.4,1) var(--r) forwards}
+#lgCineSecrete .cs-texte{position:absolute;left:0;right:0;top:12vh;z-index:5;margin:0;text-align:center;font:900 clamp(16px,3.4vw,40px) Archivo,'Arial Black',sans-serif;letter-spacing:.4em;text-indent:.4em;text-transform:uppercase;text-shadow:0 0 20px #8a5bff,0 0 44px #ff4d8d;padding:0 12px}
+#lgCineSecrete .cs-texte.neuf{animation:cs-texte .6s cubic-bezier(.2,1.4,.4,1)}
+#lgCineSecrete.a2 .cs-scene{animation:cs-secousse .12s linear infinite}
+#lgCineSecrete.a3 .cs-scene{animation:cs-aspire 1.9s cubic-bezier(.7,0,.9,.2) forwards}
+#lgCineSecrete.a3 .cs-texte{opacity:0;transition:opacity .6s}
+#lgCineSecrete .cs-point{position:absolute;left:50%;top:50%;z-index:4;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 40px 16px #fff,0 0 120px 60px #8a5bff;opacity:0}
+#lgCineSecrete.a3 .cs-point{animation:cs-point 2.2s ease-in forwards}
+#lgCineSecrete .cs-flash{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
+#lgCineSecrete .cs-flash.va{animation:cs-eclair 1.1s ease-out}
+#lgCineSecrete .cs-carte,#lgCineSecrete .cs-nom,#lgCineSecrete .cs-ok{display:none}
+#lgCineSecrete.fin :is(.cs-kanji,.cs-sceau,.cs-texte,.cs-point,.cs-passer){display:none}
+#lgCineSecrete.fin .cs-carte{display:block;position:absolute;left:50%;top:39%;z-index:4;translate:-50% -50%;perspective:1200px;animation:cs-carte 1.6s cubic-bezier(.16,1,.3,1) both}
+#lgCineSecrete .cs-carte .sbc-mini{display:block!important;position:relative!important;width:min(260px,58vw,32vh)!important;height:auto!important;aspect-ratio:5/7;box-shadow:0 0 50px #b184ff,0 0 130px #ff4d8d88;border-radius:14px}
+#lgCineSecrete.fin .cs-nom{display:block;position:absolute;left:12px;right:12px;bottom:12vh;z-index:5;text-align:center;animation:cs-nom .8s .9s cubic-bezier(.2,1.3,.4,1) both}
+#lgCineSecrete .cs-nom strong{display:block;font:900 clamp(20px,min(4.2vw,5.4vh),52px) Archivo,'Arial Black',sans-serif;text-transform:uppercase;background:linear-gradient(100deg,#fff,#ffd76a,#ff7ad9,#b184ff,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px #8a5bffaa);animation:cs-brille 3s linear infinite}
+#lgCineSecrete .cs-nom small{display:block;margin-top:6px;font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#e4d8ff}
+#lgCineSecrete button{position:absolute;z-index:8;cursor:pointer;font:800 14px Outfit,sans-serif;border-radius:99px}
+#lgCineSecrete .cs-passer{right:16px;top:16px;padding:9px 20px;background:#ffffff14;border:1px solid #ffffff40;color:#fff}
+#lgCineSecrete.fin .cs-ok{display:block;left:50%;bottom:4vh;translate:-50% 0;padding:13px 44px;border:0;background:#fff;color:#12101f;animation:cs-nom .5s 1.6s both}
+@keyframes cs-tourne{to{rotate:360deg}}
+@keyframes cs-pouls{0%,100%{opacity:.08;scale:1}30%{opacity:.4;scale:1.08}}
+@keyframes cs-sceau{to{opacity:.9;transform:scale(1) rotate(140deg)}}
+@keyframes cs-texte{from{opacity:0;scale:1.7;filter:blur(10px)}}
+@keyframes cs-secousse{0%{translate:0 0}25%{translate:-5px 3px}50%{translate:4px -4px}75%{translate:-3px -2px}}
+@keyframes cs-aspire{70%{scale:.25;rotate:40deg;opacity:1}100%{scale:0;rotate:90deg;opacity:0}}
+@keyframes cs-point{0%{opacity:0;scale:.2}60%{opacity:1;scale:1}85%{scale:.35}100%{opacity:1;scale:9}}
+@keyframes cs-eclair{0%{opacity:1}100%{opacity:0}}
+@keyframes cs-carte{0%{opacity:0;transform:translateY(-70vh) rotateY(900deg) scale(.4)}70%{opacity:1;transform:translateY(0) rotateY(0) scale(1.14)}100%{transform:none}}
+@keyframes cs-nom{from{opacity:0;transform:translateY(30px)}}
+@keyframes cs-brille{to{background-position:-250% 0}}
+</style>
+<script id="lg-cine-secrete-sbc">
+/* Pack secret des SBC : la montée, puis la scène de la carte, puis la carte. */
+(()=>{
+function sons(){
+ try{if(state.sound===false)return null;const A=window.AudioContext||window.webkitAudioContext,a=new A(),out=a.createDynamicsCompressor();out.connect(a.destination);
+  const ton=(t,type,f0,f1,v,dur,att=.02)=>{const o=a.createOscillator(),g=a.createGain(),d=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f0,d);o.frequency.exponentialRampToValueAtTime(f1,d+dur);g.gain.setValueAtTime(.0001,d);g.gain.exponentialRampToValueAtTime(v,d+att);g.gain.exponentialRampToValueAtTime(.0001,d+dur);o.connect(g).connect(out);o.start(d);o.stop(d+dur+.05)};
+  return {
+   monter(){for(let t=0,p=.9;t<7.6;t+=p,p=Math.max(.13,p*.84)){ton(t,'sine',120,38,.6,.24);ton(t+.12,'sine',95,34,.35,.2)}
+    ton(0,'sine',55,55,.25,3,.8);ton(3,'sawtooth',50,420,.07,4.6,4.3);ton(3,'sine',200,1900,.08,4.6,4.3);[0,.25,.5].forEach(x=>ton(3+x,'triangle',220+x*400,110,.3,.5))},
+   eclater(){ton(0,'sine',160,28,.9,1.8);[392,523,659,784,1047,1319,1568].forEach((f,i)=>ton(.15+i*.08,'triangle',f,f,.16,2.2,.02))},
+   fermer(){a.close().catch(()=>{})}
+  };
+ }catch{return null}
+}
+window.legendCineSecrete=(c,carteHTML,fini)=>{
+ document.getElementById('lgCineSecrete')?.remove();
+ const d=document.createElement('dialog');d.id='lgCineSecrete';d.setAttribute('aria-label','Révélation secrète');
+ d.innerHTML='<div class="cs-scene"><div class="cs-fond"></div><div class="cs-rayons"></div><div class="cs-kanji" lang="ja">秘</div>'+[['92vmin',0],['70vmin',.5],['48vmin',1],['26vmin',1.5]].map(([t,r])=>'<i class="cs-sceau" style="--d:'+t+';--r:'+r+'s"></i>').join('')+'</div><canvas></canvas><p class="cs-texte"></p><i class="cs-point"></i><div class="cs-carte"></div><div class="cs-nom"><strong></strong><small></small></div><div class="cs-flash"></div><button type="button" class="cs-passer">Passer</button><button type="button" class="cs-ok">Continuer</button>';
+ d.querySelector('.cs-nom strong').textContent=c.name;d.querySelector('.cs-nom small').textContent=c.series+' · carte secrète · ajoutée à ta collection';
+ document.body.append(d);d.showModal();
+ const toile=d.querySelector('canvas'),x=toile.getContext('2d'),texte=d.querySelector('.cs-texte'),flash=d.querySelector('.cs-flash'),son=sons(),grains=[],eclairs=[],minuteurs=[];
+ let acte=0,raf=0,lance=false;
+ const dire=t=>{texte.textContent=t;texte.classList.remove('neuf');void texte.offsetWidth;texte.classList.add('neuf')};
+ const eblouir=()=>{flash.classList.remove('va');void flash.offsetWidth;flash.classList.add('va')};
+ const grain=(px,py,vx,vy,vie,t,col)=>grains.push({px,py,vx,vy,vie,age:0,t,col});
+ const COL=['#fff','#b184ff','#ff4d8d','#ffd76a'];
+ const eclair=()=>{const W=toile.width,H=toile.height,a=Math.random()*7,r=Math.max(W,H)*.6,p=[[W/2,H/2]];for(let i=1;i<=9;i++)p.push([W/2+Math.cos(a)*r*i/9+(Math.random()-.5)*70,H/2+Math.sin(a)*r*i/9+(Math.random()-.5)*70]);eclairs.push({p,age:0})};
+ function image(){
+  if(!d.isConnected)return;
+  if(toile.width!==d.clientWidth||toile.height!==d.clientHeight){toile.width=d.clientWidth;toile.height=d.clientHeight}
+  const W=toile.width,H=toile.height;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';x.lineCap='round';
+  if(acte===1||acte===3){for(let i=0;i<(acte===3?14:2);i++){const a=Math.random()*7,r=Math.max(W,H)*(.35+Math.random()*.3),v=r/(acte===3?20:55);grain(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r,-Math.cos(a)*v,-Math.sin(a)*v,acte===3?20:55,1+Math.random()*2.5,COL[i%4])}}
+  if(acte===2){if(Math.random()<.16)eclair();for(let i=0;i<5;i++)grain(Math.random()*W,H+10,(Math.random()-.5)*3,-6-Math.random()*10,70,2+Math.random()*3,COL[1+i%3])}
+  if(acte===4&&Math.random()<.9)grain(Math.random()*W,-10,(Math.random()-.5)*1.6,1.5+Math.random()*3,280,2+Math.random()*3,COL[(Math.random()*4)|0]);
+  for(let i=grains.length-1;i>=0;i--){const g=grains[i];if(++g.age>g.vie){grains.splice(i,1);continue}g.px+=g.vx;g.py+=g.vy;x.globalAlpha=Math.min(1,(1-g.age/g.vie)*1.6);x.strokeStyle=g.col;x.lineWidth=g.t;x.beginPath();x.moveTo(g.px-g.vx*2,g.py-g.vy*2);x.lineTo(g.px,g.py);x.stroke()}
+  for(let i=eclairs.length-1;i>=0;i--){const e=eclairs[i];if(++e.age>9){eclairs.splice(i,1);continue}x.globalAlpha=1-e.age/9;for(const[l,col]of[[9,'#8a5bff'],[2.5,'#fff']]){x.lineWidth=l;x.strokeStyle=col;x.beginPath();e.p.forEach((q,n)=>n?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}}
+  x.globalAlpha=1;raf=requestAnimationFrame(image);
+ }
+ const arreter=()=>{minuteurs.forEach(clearTimeout);minuteurs.length=0};
+ function carte(){
+  if(!d.isConnected)return;
+  acte=4;d.classList.remove('a1','a2','a3');d.classList.add('fin');
+  const z=d.querySelector('.cs-carte');z.innerHTML=carteHTML;z.querySelectorAll('[data-card-art]').forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('art-ready')});
+  grains.length=0;eclairs.length=0;eblouir();son?.eclater();
+  for(let i=0;i<300;i++){const a=Math.random()*7,v=3+Math.random()*18;grain(toile.width/2,toile.height*.44,Math.cos(a)*v,Math.sin(a)*v,40+Math.random()*60,2+Math.random()*4,COL[i%4])}
+  cancelAnimationFrame(raf);image();
+ }
+ function scene(){
+  if(lance)return;lance=true;arreter();eblouir();grains.length=0;eclairs.length=0;acte=0;
+  minuteurs.push(setTimeout(()=>{cancelAnimationFrame(raf);if(window.legendVideoSecrete)window.legendVideoSecrete(c,carte);else carte()},450));
+ }
+ function finir(){arreter();cancelAnimationFrame(raf);son?.fermer();d.close();d.remove();fini?.()}
+ d.addEventListener('cancel',e=>{e.preventDefault();acte===4?finir():scene()});
+ d.querySelector('.cs-passer').onclick=scene;d.querySelector('.cs-ok').onclick=finir;
+ if(typeof reducedMotion==='function'&&reducedMotion())return scene();
+ acte=1;d.classList.add('a1');dire('Signature inconnue détectée');son?.monter();image();
+ minuteurs.push(
+  setTimeout(()=>{acte=2;d.classList.remove('a1');d.classList.add('a2');eblouir();dire('Les sceaux se brisent')},3000),
+  setTimeout(()=>dire(c.series),5000),
+  setTimeout(()=>{acte=3;d.classList.remove('a2');d.classList.add('a3')},6200),
+  setTimeout(scene,8300));
+};
+})();
+</script>
 <style id="legend-sbc-defilement">/* SBC se superpose à l’onglet précédent : on lève les verrous de défilement qu’il a laissés. */
 html:root:has(body.lg-sbc-actif):not(:has(dialog[open])),html:root:has(body.lg-sbc-actif):not(:has(dialog[open])) body.lg-sbc-actif{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;overscroll-behavior:auto!important}</style>
 <script id="legend-sbc">
@@ -49587,6 +49700,8 @@ function dechirer(){
  const lot=a.c.map(carteDe).filter(Boolean);if(!lot.length)return;
  const vues=new Set(),neuves=lot.map(c=>{const n=!state.qty[c.id]&&!vues.has(c.id);vues.add(c.id);return n});
  delete e.att;ecrire(e);for(const c of lot)state.qty[c.id]=(Number(state.qty[c.id])||0)+1;save();
+ /* pack secret : cinématique complète au lieu du booster à retourner */
+ if(a.d==='p-sc'&&lot[0].legendSecret&&lot[0].videoUrl&&window.legendCineSecrete){if(typeof preloadCardArt==='function')preloadCardArt(lot);liste();window.legendCineSecrete(lot[0],mini(lot[0]));return;}
  ecran='pack';zone.innerHTML='';ouvrirPack(lot,neuves);
 }
 function son(){
