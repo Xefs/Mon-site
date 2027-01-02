@@ -41720,6 +41720,137 @@ html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) body .bp3 .bp-col>header i{dis
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) body .bp3 .bp-col.is-current>header{background:linear-gradient(120deg,#ffe27a,#ffb31f)!important;color:#1c1400!important}
 html:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) body .bp3 .bp-col.is-current>header>span{color:#1c1400!important;-webkit-text-fill-color:#1c1400!important;opacity:1!important;text-shadow:none!important;background:none!important;position:relative;z-index:2;visibility:visible!important}
 </style>
+<script id="legend-sc-vivante">
+/* Cartes secrètes affichées en grand (fiche, zoom, ouverture de booster) : encre puis vivante,
+   nom en signature de lumière et pluie de pétales à la couleur de la carte. Les vignettes ne changent pas. */
+(()=>{
+const css=document.createElement('style');css.id='legend-sc-css';
+css.textContent=`
+.lg-sc{position:absolute;inset:0;z-index:60;border-radius:inherit;overflow:hidden;pointer-events:none;background:#03040a}
+.lg-sc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lg-sc-bas{position:absolute;left:0;right:0;bottom:0;padding:22% 4% 5%;background:linear-gradient(transparent,#03040aaa 50%,#03040aee);text-align:center;text-transform:uppercase}
+.lg-sc-bas svg{display:block;width:100%;height:auto;overflow:visible}
+.lg-sc-nom{font:900 26px "Arial Black",Impact,sans-serif;fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:1;stroke-dasharray:170;stroke-dashoffset:170;filter:drop-shadow(0 0 4px var(--sc)) drop-shadow(0 0 10px var(--sc));animation:lgScTrace 1.5s calc(2.3s - var(--age)) forwards ease-in-out,lgScRempli .35s calc(3.7s - var(--age)) forwards}
+.lg-sc-serie{font:700 9px system-ui,sans-serif;letter-spacing:4px;fill:#c2cbe0;opacity:0;animation:lgScVoir .6s calc(3s - var(--age)) forwards}
+@keyframes lgScTrace{to{stroke-dashoffset:0}}
+@keyframes lgScRempli{to{fill-opacity:1;stroke-width:0}}
+@keyframes lgScVoir{to{opacity:1}}`;
+document.head.append(css);
+
+const FS=`precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 S,M;uniform vec3 C;uniform float t;
+vec3 img(vec2 u){return texture2D(T,clamp((u-.5)*S+.5,0.,1.)).rgb;}
+float lum(vec2 u){return dot(img(u),vec3(.299,.587,.114));}
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+float bord(vec2 u){vec2 e=vec2(1./300.,1./450.);return length(vec2(lum(u+vec2(e.x,0))-lum(u-vec2(e.x,0)),lum(u+vec2(0,e.y))-lum(u-vec2(0,e.y))));}
+float sujet(vec2 u){float d=0.;for(int i=0;i<8;i++){float a=float(i)*.785;d+=lum(u+vec2(cos(a),sin(a))*.04);}return d/8.*.6+(1.-smoothstep(.15,.65,length((u-vec2(.5,.45))*vec2(1.2,.9))))*.8;}
+float petales(vec2 p,float ech,float vit){p*=ech;p.y-=t*vit;p.x+=sin(p.y*.8+t)*.35;vec2 i=floor(p),f=fract(p)-.5;f-=(vec2(h(i),h(i+5.))-.5)*.6;float a=t*2.+h(i)*6.28;f=mat2(cos(a),-sin(a),sin(a),cos(a))*f;return step(.8,h(i+9.))*smoothstep(.16,.06,length(f*vec2(1.,2.3)));}
+void main(){
+ float vie=smoothstep(1.9,4.2,t);vec2 asp=vec2(1.,1.5);
+ float b=1.+.014*sin(t*1.6)*vie;vec2 u=(v-.5)/b/mix(1.,1.07,vie)+.5;
+ float d=sujet(u);u-=M*(d-.5)*.075*vie;
+ vec3 c=img(u);
+ float l=smoothstep(.5,.95,lum(u));float f=fbm(vec2(v.x*5.,v.y*6.+t*1.5)+fbm(v*3.-t*.4)*2.);
+ c+=C*l*smoothstep(.45,.75,f)*.9*vie;
+ /* pétales : deux couches derrière le personnage, une devant */
+ float loin=petales(v*asp+M*.04,13.,.7)+petales(v*asp*1.01+3.+M*.07,9.,.9);float pres=petales(v*asp+7.+M*.2,4.2,.8);
+ vec3 tein=mix(C,vec3(1.),.35);c=mix(c,tein,clamp(loin,0.,1.)*(1.-smoothstep(.55,.85,d))*vie);c=mix(c,tein*1.15,pres*.8*vie);
+ /* entrée à l'encre */
+ float k=smoothstep(.1,.75,bord(u));float trace=t*.75-(v.y*.7+fbm(v*5.)*.4);
+ vec3 encre=vec3(.015,.018,.035)+mix(C,vec3(1.),.45)*k*smoothstep(0.,.08,trace)*1.5;encre+=C*(1.-smoothstep(0.,.05,abs(trace)))*step(t,2.)*.8;
+ float r=length((v-vec2(.5,.38))*asp)+(fbm(v*7.)-.5)*.45;float a=max(t-1.7,0.),front=a*a*.55;float m=1.-smoothstep(front-.02,front+.02,r);
+ vec3 o=mix(encre,c,m);o+=C*(1.-smoothstep(0.,.07,abs(r-front)))*step(1.7,t)*(1.-smoothstep(1.,1.6,front))*1.4;
+ o+=mix(C,vec3(1.),.4)*k*.35*pow(max(0.,sin((v.x+v.y)*4.-t*2.2)),12.)*m;
+ gl_FragColor=vec4(o,1.);}`;
+
+let moteur,actif=null,boucleEnCours=false,souris=null;
+const images=new Map(),departs=new Map();
+function creerMoteur(){
+ const cv=document.createElement('canvas'),gl=cv.getContext('webgl');if(!gl)return null;
+ const pg=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))return null;gl.attachShader(pg,s)}
+ gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return null;gl.useProgram(pg);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ const u={};for(const n of ['t','M','S','C'])u[n]=gl.getUniformLocation(pg,n);
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();arreter();moteur=undefined});
+ return {cv,gl,u,adresse:''};
+}
+/* couleur dominante de l'illustration */
+function couleur(im){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,32,32);const d=x.getImageData(0,0,32,32).data,B=Array.from({length:12},()=>[0,0,0,0]);
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),s=mx-Math.min(r,g,b);if(s<.12)continue;const h=mx===r?((g-b)/s+6)%6:mx===g?(b-r)/s+2:(r-g)/s+4,k=Math.floor(h*2)%12,p=s*s*mx;B[k][0]+=r*p;B[k][1]+=g*p;B[k][2]+=b*p;B[k][3]+=p}
+ const m=B.sort((a,b)=>b[3]-a[3])[0];if(!m[3])return [.6,.75,1];const v=m.slice(0,3).map(n=>n/m[3]),mx=Math.max(...v),mn=Math.min(...v);return v.map(n=>.18+.82*(n-mn)/(mx-mn||1))}
+function charger(url){
+ if(!images.has(url))images.set(url,new Promise((ok,non)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
+   const pot=document.createElement('canvas');pot.width=pot.height=1024;pot.getContext('2d').drawImage(im,0,0,1024,1024);ok({pot,ratio:im.width/im.height,C:couleur(im)})}catch(e){non(e)}};
+  im.onerror=non;im.src=url}));
+ return images.get(url);
+}
+/* la carte secrète à animer : la plus grande visible dans la fenêtre du dessus */
+function trouver(){
+ for(const id of ['cardZoomDialog','cardDialog','packDialog']){
+  const dlg=document.getElementById(id);if(!dlg?.open||dlg.classList.contains('closing'))continue;
+  let mieux=null,aire=0;
+  for(const face of dlg.querySelectorAll('.transcendent-card-face')){
+   const w=face.clientWidth,hh=face.clientHeight;if(w<180||w*hh<=aire)continue;
+   const carte=face.closest('.reveal-card');if(carte&&(!carte.classList.contains('revealed')||carte.classList.contains('transcendent-awakening')||dlg.querySelector('.transcendent-reveal')))continue; /* on attend la fin de la cinématique */
+   if(face.parentElement?.querySelector('.lg-shiny,video.lgf-carte')||face.closest('.reveal-back,[aria-hidden="true"]'))continue;
+   const s=getComputedStyle(face);if(s.visibility==='hidden'||s.display==='none')continue;
+   mieux=face;aire=w*hh;
+  }
+  return mieux; /* seule la fenêtre du dessus compte */
+ }
+ return null;
+}
+function arreter(){actif?.calque?.remove();actif=null}
+async function monter(face){
+ const img=face.querySelector('.transcendent-card-art img');if(!img)return;
+ const url=img.dataset.full||img.getAttribute('src');if(!url)return;
+ const essai=actif={face,calque:null,url};
+ let source;try{source=await charger(url)}catch{return} /* image illisible : la carte reste comme avant */
+ if(actif!==essai||!face.isConnected)return;
+ moteur=moteur||creerMoteur();if(!moteur)return;
+ const {cv,gl,u}=moteur,w=face.clientWidth,hh=face.clientHeight,dpr=Math.min(devicePixelRatio||1,2),large=Math.min(800,Math.round(Math.max(w,face.getBoundingClientRect().width)*dpr));
+ cv.width=large;cv.height=Math.round(large*hh/w);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,source.pot);
+ for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+ const rc=w/hh,ri=source.ratio;gl.uniform2f(u.S,ri>rc?rc/ri:1,ri>rc?1:ri/rc);gl.uniform3fv(u.C,source.C);
+ /* la fiche est parfois redessinée : on ne relance pas l'entrée pour la même carte */
+ const avant=departs.get(url),maintenant=performance.now(),depart=avant&&maintenant-avant.vu<600?avant.t0:maintenant;
+ departs.set(url,{t0:depart,vu:maintenant});
+ const calque=document.createElement('div');calque.className='lg-sc';calque.setAttribute('aria-hidden','true');
+ calque.style.setProperty('--sc','rgb('+source.C.map(x=>x*255|0)+')');calque.style.setProperty('--age',((maintenant-depart)/1000)+'s');
+ calque.append(cv);
+ const id=+(face.closest('[data-card-id]')?.dataset.cardId||0);
+ const nom=(face.querySelector('.transcendent-card-caption strong')?.textContent||(id&&window.cardById?.(id)?.name)||'').trim();
+ const serie=(face.querySelector('.transcendent-card-caption small')?.textContent||'').trim();
+ const bas=document.createElement('div');bas.className='lg-sc-bas';
+ bas.innerHTML='<svg viewBox="0 0 276 36"><text class="lg-sc-nom" x="138" y="28" text-anchor="middle"></text></svg><svg viewBox="0 0 276 16"><text class="lg-sc-serie" x="138" y="11" text-anchor="middle"></text></svg>';
+ const [tn,ts]=bas.querySelectorAll('text');tn.textContent=nom.toUpperCase();ts.textContent=serie.toUpperCase();
+ calque.append(bas);face.append(calque);
+ for(const t of [tn,ts]){const max=262,l=t.getComputedTextLength();if(l>max){t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*max/l)+'px';if(t===ts)t.style.letterSpacing='2px'}}
+ essai.calque=calque;essai.t0=depart;essai.M=[0,0];
+ if(!boucleEnCours){boucleEnCours=true;requestAnimationFrame(boucle)}
+}
+function boucle(ms){
+ const a=actif;if(!a?.calque||!moteur){boucleEnCours=false;return}
+ const {gl,u,cv}=moteur,vise=souris||[Math.sin(ms/1400)*.28,Math.cos(ms/1900)*.18];
+ a.M=a.M.map((v,i)=>v+(vise[i]-v)*.12);
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(u.t,Math.max(0,(ms-a.t0)/1000));gl.uniform2fv(u.M,a.M);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ requestAnimationFrame(boucle);
+}
+addEventListener('pointermove',e=>{if(!actif?.calque)return;const r=actif.face.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;souris=Math.abs(x)<.5&&Math.abs(y)<.5?[x,y]:null},{passive:true});
+setInterval(()=>{
+ const face=document.hidden?null:trouver();
+ /* une copie de la carte (zoom) peut emporter un calque vide : on l'enlève */
+ document.querySelectorAll('.lg-sc').forEach(c=>{if(c!==actif?.calque)c.remove()});
+ if(actif&&(actif.face!==face||(actif.calque&&!actif.calque.isConnected)))arreter();
+ if(face&&!actif)monter(face);
+ else if(actif?.calque){const d=departs.get(actif.url);if(d)d.vu=performance.now()}
+},150);
+})();
+</script>
 </body>
 <!-- Mirrored from https://yurocollection.fr/ by HTTrack Website Copier/3.x [XR&CO], Mon, 21 Dec 2026 08:10:35 GMT -->
 <style id="legend-ichigo-store">#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f18a0,#100f1855),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Store.webp") center/cover no-repeat!important;}#viewRoot .nl[data-legend-ichigo][data-view="shop"] .nl-snow{display:none!important}</style><script>(()=>{function sync(){const sel=globalThis.legendEventSelection;const active=!!sel&&/ichigo.*blood.*chain/i.test(sel.name);document.querySelectorAll('#viewRoot .nl').forEach(el=>{if(el.hasAttribute('data-legend-ichigo')!==active)el.toggleAttribute('data-legend-ichigo',active);});}new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();})();</script><style id="legend-ichigo-full-assets">html body #viewRoot .nl[data-legend-ichigo][data-view="lobby"] .nl-bg{display:block!important;background:linear-gradient(90deg,#100f1855,#100f1877),url("https://file.garden/awn-aFlv6nSoT-Jt/Card%20Event/1.%20Bleach/1.%20Ichigo%20Blood%20Chain/2.%20Asset/Menu.png") center/cover no-repeat!important;}
