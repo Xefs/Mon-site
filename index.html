@@ -19133,7 +19133,7 @@ if(!globalThis.__yuroSkip)try{(function(){
   const sImg=foeCard(s.next)||seriesCard(sW?.series)||top[0],rImg=foeCard(r.next)||seriesCard(rW?.series)||top[1];
   return {f,t,x,list:[
     
-   (()=>{const ls=typeof NOEL!=='undefined'?NOEL.levels.filter(l=>!l.boss):[],n=ls.length||3,d=typeof noelState==='function'?ls.filter(l=>noelState().c.includes(l.id)).length:0;return {id:'noel',img:'assets/noel-village.webp',st:d<n?'Niveau '+(d+1)+' / '+n:'Tous les niveaux gagnés',bar:[d,n,'niveaux'],gain:'<img class="ca-gain-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZmY4YTlhJy8+PHN0b3Agb2Zmc2V0PScuNScgc3RvcC1jb2xvcj0nI2ZmMWY0NScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzhjMDAxYycvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9J3VybCgjZyknIHN0cm9rZT0nI2ZmZDBkNicgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJyBkPSdNMzIgMyA1MCAxOSA0NiA0NSAzMiA2MSAxOCA0NSAxNCAxOXonLz48cGF0aCBmaWxsPScjZmZmZmZmJyBmaWxsLW9wYWNpdHk9Jy40NScgZD0nTTMyIDMgMjQgMjEgMTQgMTl6Jy8+PHBhdGggZmlsbD0nI2ZmZmZmZicgZmlsbC1vcGFjaXR5PScuMjInIGQ9J00yNCAyMWgxNkwzMiA2MXonLz48cGF0aCBmaWxsPSdub25lJyBzdHJva2U9JyNmZmUzZTcnIHN0cm9rZS1vcGFjaXR5PScuNycgc3Ryb2tlLXdpZHRoPScxLjQnIGQ9J00xNCAxOSAyNCAyMSAzMiAzIDQwIDIxIDUwIDE5TTI0IDIxIDMyIDYxIDQwIDIxTTI0IDIxaDE2Jy8+PC9zdmc+" alt="" draggable="false">Cristaux rouges',gs:'monnaie de l’événement',badge:live('noel')?'En cours':'Événement'};})(),
+   (()=>{const ls=typeof NOEL!=='undefined'?NOEL.levels.filter(l=>!l.boss):[],n=ls.length||3,d=typeof noelState==='function'?ls.filter(l=>noelState().c.includes(l.id)).length:0;return {id:'noel',img:'assets/noel-village.webp',st:d<n?'Niveau '+(d+1)+' / '+n:'Tous les niveaux gagnés',bar:[d,n,'niveaux'],gain:'<img class="ca-gain-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScxJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjZmY4YTlhJy8+PHN0b3Agb2Zmc2V0PScuNScgc3RvcC1jb2xvcj0nI2ZmMWY0NScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzhjMDAxYycvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9J3VybCgjZyknIHN0cm9rZT0nI2ZmZDBkNicgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJyBkPSdNMzIgMyA1MCAxOSA0NiA0NSAzMiA2MSAxOCA0NSAxNCAxOXonLz48cGF0aCBmaWxsPScjZmZmZmZmJyBmaWxsLW9wYWNpdHk9Jy40NScgZD0nTTMyIDMgMjQgMjEgMTQgMTl6Jy8+PHBhdGggZmlsbD0nI2ZmZmZmZicgZmlsbC1vcGFjaXR5PScuMjInIGQ9J00yNCAyMWgxNkwzMiA2MXonLz48cGF0aCBmaWxsPSdub25lJyBzdHJva2U9JyNmZmUzZTcnIHN0cm9rZS1vcGFjaXR5PScuNycgc3Ryb2tlLXdpZHRoPScxLjQnIGQ9J00xNCAxOSAyNCAyMSAzMiAzIDQwIDIxIDUwIDE5TTI0IDIxIDMyIDYxIDQwIDIxTTI0IDIxaDE2Jy8+PC9zdmc+" alt="" draggable="false">Cristaux rouges',gs:'à chaque boss vaincu',badge:live('noel')?'En cours':'Événement'};})(),
    {id:'story',img:sW?.background||(sImg&&art(sImg)),st:s.next?`Monde ${s.worldNo} · ${esc(s.world?.title||'')} · acte ${s.next.act}`:'Story terminée',bar:s.total?[s.done,s.total,'actes']:null,gain:s.firstKi?`+${fmt(s.firstKi)} ki`:'Objets d’évolution',gs:s.firstKi?'à la première victoire':'à chaque victoire',badge:live('story')?'En cours':''},
    {id:'raid',img:rW?.background||(rImg&&art(rImg)),st:r.next?`Boss : ${esc(r.next.title||'')}`:r.left?`${r.left} raids à gagner`:'Tous les raids gagnés',bar:r.total?[r.done,r.total,'raids']:null,gain:'+300 ki',gs:'par premier raid gagné',badge:live('raid')?'En cours':''},
    {id:'infinity',img:'assets/tour/escalier.webp',st:tw?`Chambre ${fmt(tw.best+1)}${tw.rank?' · #'+fmt(tw.rank):''}`:'Gravis les chambres',bar:urNext&&tw?[tw.best,urNext,'chambres']:null,gain:'Cartes UR',gs:urNext?`chambre ${urNext}`:'chambres 50, 100, 200',badge:live('infinity')?'En cours':''},
@@ -19206,7 +19206,7 @@ if(!globalThis.__yuroSkip)try{(function(){
  const tete=(petit,titre,retour)=>`<div class="ca-bg" aria-hidden="true"><i></i></div><header class="ca-head"><div class="ca-title"><small>${petit}</small><h1>${titre}</h1></div><button type="button" class="ca-btn" data-event-back>← ${retour}</button></header>`;
  const eventMarkup=overlay.innerHTML.replace('<small>Choisis ton aventure</small><h1>Événements</h1>','<small>Événements</small><h1>Personnage</h1>').replace('← Retour au combat','← Retour aux événements').replace(/<p class="ca-fam ca-fam-solo">[\s\S]*?<\/p>/,`<p class="ca-fam ca-fam-solo">Personnage <small>${events.filter(e=>e.id!=='noel').length} événements</small></p>`);
  const cats=[{id:'team',title:'Clan',color:'#4da3ff'},{id:'waifu',title:'Waifu',color:'#ff7ac8'},{id:'transfo',title:'Éveil',color:'#ffc24d'}];
- const catMarkup=tete('Choisis ton aventure','Événements','Retour au combat')+`<p class="ca-fam ca-fam-solo">Catégories <small>${cats.length} catégories</small></p><div class="legend-event-grid">${cats.map(c=>`<button type="button" class="ca-p legend-event-upcoming legend-cat-card" style="--event-color:${c.color}" data-legend-cat="${c.id}"><span class="ca-art"></span><i class="ca-edge"></i><span class="ca-body"><small class="ca-sub">CATÉGORIE</small><b class="ca-name">${c.title}</b><span class="ca-st">${'Boss · Booster'}</span></span></button>`).join('')}</div>`;
+ const catMarkup=tete('Choisis ton aventure','Événements','Retour au combat')+`<p class="ca-fam ca-fam-solo">Catégories <small>${cats.length} catégories</small></p><div class="legend-event-grid">${cats.map(c=>`<button type="button" class="ca-p legend-event-upcoming legend-cat-card" style="--event-color:${c.color}" data-legend-cat="${c.id}"><span class="ca-art"></span><i class="ca-edge"></i><span class="ca-body"><small class="ca-sub">CATÉGORIE</small><b class="ca-name">${c.title}</b><span class="ca-st">${'Boss'}</span></span></button>`).join('')}</div>`;
  let selected=null,cat=null;overlay.innerHTML=cat?eventMarkup:catMarkup;
  function showCat(id){cat=id;const c=cats.find(x=>x.id===id);if(!c)overlay.innerHTML=catMarkup;else if(id==='perso')overlay.innerHTML=eventMarkup;else{const l=lots[id]||[];overlay.innerHTML=tete('Événements',c.title,'Retour aux événements')+`<p class="ca-fam ca-fam-solo">${c.title} <small>${l.length} événements</small></p><div class="legend-event-grid">${l.map(u=>`<button type="button" class="ca-p legend-event-upcoming legend-lot-card" style="--event-color:${u.color}" data-legend-event="${u.id}"><span class="ca-art"></span><i class="ca-edge"></i><em class="ca-badge">BOSS</em><span class="ca-body"><small class="ca-sub">ÉVÉNEMENT</small><b class="ca-name">${esc(u.title)}</b><span class="ca-st">${u.noms.length} boss · Sélectionner</span></span></button>`).join('')}</div>`;for(const u of l){const art=overlay.querySelector(`[data-legend-event="${u.id}"] .ca-art`);art.style.setProperty('background',`url("${window.LEGEND_NEUFS[u.noms[0]].image}") center 20% / cover no-repeat`,'important');art.style.setProperty('inset','0','important');art.style.setProperty('position','absolute');}}scrollTo({top:0});}
  if(cat&&cat!=='perso')showCat(cat);
@@ -20128,7 +20128,7 @@ if(!globalThis.__yuroSkip)try{(function(){
   if(r.boosters)out.push({kind:'booster',img:window.legendSachetImg(),col:'#6fd0ff',qty:'×'+r.boosters,label:r.boosters+' booster'+(r.boosters>1?'s':'')+' Multivers'});
   if(r.eclipse)out.push({kind:'eclipse',img:'assets/ui/pack-eclipse.webp',col:'#b58cff',qty:'×'+r.eclipse,label:r.eclipse+' booster'+(r.eclipse>1?'s':'')+' Éclipse'});
    
-  if(r.cristaux)out.push({kind:'cristal',img:"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2056%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27r%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23e8213f%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23e8213f%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27b%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%231f7fe8%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231f7fe8%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27v%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%2317b861%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2317b861%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform%3D%27translate%280%2018%29%20scale%281.05%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23r%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2831%2018%29%20scale%281.05%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23b%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2813%200%29%20scale%281.2%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23v%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3C/svg%3E",col:'#c9a7ff',qty:'×'+r.cristaux,label:r.cristaux+' cristaux rouges, '+r.cristaux+' bleus et '+r.cristaux+' verts'});
+  if(r.cristaux)out.push({kind:'cristal',img:"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2056%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27r%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23e8213f%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23e8213f%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27b%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%231f7fe8%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231f7fe8%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27v%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%2317b861%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2317b861%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform%3D%27translate%280%2018%29%20scale%281.05%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23r%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2831%2018%29%20scale%281.05%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23b%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2813%200%29%20scale%281.2%29%27%3E%3Cpath%20d%3D%27M16%201%2029%2011%2023%2031H9L3%2011z%27%20fill%3D%27url%28%23v%29%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M16%201%2011%2012h10zM3%2011h8l5%2020zM29%2011h-8l-5%2020z%27%20fill%3D%27%23fff%27%20opacity%3D%27.28%27/%3E%3C/g%3E%3C/svg%3E",col:'#c9a7ff',qty:'×'+3*r.cristaux,label:3*r.cristaux+' boosters'});
   for(const [k,img,one,many,col] of BP_ECO_UI)if(r[k])out.push({kind:'eco',img,col,qty:'×'+fr(r[k]),label:fr(r[k])+' '+(r[k]>1?many:one)});
   return out;}
  function itemHTML(x,main){
@@ -43398,7 +43398,7 @@ function tauxEV(){
  const fr=(v,d)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
  li=document.createElement('li');li.className='lg-ev';li.dataset.lot=cle;
  li.style.setProperty('--r','linear-gradient(135deg,#f3e8ff 0%,#c084fc 45%,#9333ea 100%)');li.style.setProperty('--w',(Math.sqrt(b)*100).toFixed(1)+'%');
- li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Boosters event uniquement</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
+ li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Cartes Éveil</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
  const lignes=[...ul.children],nv=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='NV'),sc=lignes.find(x=>x.querySelector(':scope>b')?.textContent.trim()==='SC');
  if(nv)nv.before(li);else if(sc)sc.after(li);else ul.prepend(li);
 }
@@ -47864,7 +47864,7 @@ function habiller(){
  if(t){t.classList.add('lg-evenements');
   const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode())){const v=n.nodeValue.trim();
-   if(/^événement d.hiver$/i.test(v))n.nodeValue='Boss · Booster';else if(/^no[ëe]l$/i.test(v))n.nodeValue='Événements';
+   if(/^événement d.hiver$/i.test(v))n.nodeValue='Boss';else if(/^no[ëe]l$/i.test(v))n.nodeValue='Événements';
    else if(/^niveau\s+\d+\s*\/\s*\d+$/i.test(v))n.nodeValue='';
    else if(/niveaux gagnés|^\d+\s*\/\s*\d+ niveaux$|tous les niveaux/i.test(v))n.nodeValue='';}
   illustrer(t,['Team','Waifu','Transformation'].map(d=>({image:'https://file.garden/awn-aFlv6nSoT-Jt/Asset%20'+d+'/Menu.jpg'})));
@@ -58909,45 +58909,49 @@ window.legendPorteVideo=(box,video,me,card)=>{
 
 
 
-<style id="lg-bourse-css">html body #viewRoot .nl-flake img,html body dialog .nl-flake img{content:normal!important;filter:none!important}html body>.topbar>button.cr-wallet{display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;border:1px solid #ffffff40;background:#120d1de6;cursor:pointer;flex:0 0 auto}html body>.topbar>button.cr-wallet:hover,html body>.topbar>button.cr-wallet[aria-expanded=true]{border-color:#fff;background:#1d1730}html body>.topbar>button.cr-wallet img{width:18px;height:22px}.lg-bourse{position:fixed;z-index:2147483000;display:grid;gap:4px;min-width:230px;padding:8px;border-radius:16px;border:1px solid #ffffff2e;background:#120d1df7;box-shadow:0 14px 34px #000a}.lg-ligne{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border-left:3px solid #ff1f45;background:#ffffff0d;color:#fff;font:700 14px/1.2 Outfit,system-ui,sans-serif;text-align:left;text-transform:none;letter-spacing:0}.lg-ligne[data-k=crb]{border-left-color:#1f8bff}.lg-ligne[data-k=crv]{border-left-color:#17c653}.lg-ligne img{width:20px!important;height:24px!important;object-fit:contain;margin:0!important}.lg-ligne b{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}.lg-trio{display:grid;gap:4px;width:100%;margin-top:4px}.legend-cat-card .ca-name{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%}.lg-solde{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid #ffffff33;background:#0d0918d9;font:900 18px/1 Outfit,system-ui,sans-serif;letter-spacing:0}.lg-solde img{width:18px;height:22px;object-fit:contain}.lg-solde i{font-style:normal;font-variant-numeric:tabular-nums}</style><script id="lg-cristaux-js">(()=>{
-const rouge=window.legendCristal;if(!rouge)return;
-const teinte=(liste)=>{let t=atob(rouge.split(',')[1]);['#ff8a9a','#ff1f45','#8c001c','#ffd0d6','#ffe3e7'].forEach((c,i)=>t=t.split(c).join(liste[i]));return 'data:image/svg+xml;base64,'+btoa(t)};
-const ICONES={cr:rouge,crb:teinte(['#9ad8ff','#1f8bff','#052a8c','#d0ecff','#e3f4ff']),crv:teinte(['#a6ffc0','#17c653','#05591f','#d4ffe0','#e5ffec'])};
-const MOTS={cr:['rouge','rouges'],crb:['bleu','bleus'],crv:['vert','verts']};
-const ecran=()=>document.querySelector('#viewRoot .nl')||(state.story?.battle?.mode==='noel'&&document.querySelector('#viewRoot .story-battle'));
-const cle=()=>ecran()?noelCristalCle(noelState()):'cr';
-const dire=(t,k)=>t.replace(/(cristaux|cristal)(\s+)(rouges?|bleus?|verts?)/gi,(m,a,e,c)=>a+e+MOTS[k][/s$/i.test(c)?1:0]);
-const toutes=Object.values(ICONES);
-const peindre=()=>{const k=cle();
- for(const img of document.images){const v=img.getAttribute('src');if(v!==ICONES[k]&&(toutes.includes(v)||img.parentElement?.classList.contains('nl-flake'))&&!img.hasAttribute('data-fixe')&&!img.closest('#legendPlus,.lgx-pick,.ca-gain,.cv-tile-gain,.cv-poster-gain'))img.setAttribute('src',ICONES[k]);}
-  const z=ecran();if(!z)return;
- for(const racine of [z,...document.querySelectorAll('dialog[open]')]){const m=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT);let n;while((n=m.nextNode())){const v=dire(n.nodeValue,k);if(v!==n.nodeValue)n.nodeValue=v;}
-  for(const e of racine.querySelectorAll('[aria-label*="rist"],[title*="rist"],[alt*="rist"]'))for(const a of ['aria-label','title','alt']){const v=e.getAttribute(a);if(v&&dire(v,k)!==v)e.setAttribute(a,dire(v,k));}}};
-
-const GRIS=teinte(['#f6f7fa','#b7bcc8','#676d7d','#ffffff','#ffffff']),NOMS={cr:'Cristaux rouges',crb:'Cristaux bleus',crv:'Cristaux verts'},CLES=['cr','crb','crv'];
-const solde=k=>{try{return Math.floor(Number(noelState()[k])||0).toLocaleString('fr-FR')}catch(e){return '0'}};
-const img=k=>'<img data-fixe alt="" src="'+ICONES[k]+'">';
-const lignes=()=>CLES.map(k=>'<span class="lg-ligne" data-k="'+k+'">'+img(k)+'<span>'+NOMS[k]+'</span><b>'+solde(k)+'</b></span>').join('');
-const poser=(el,html)=>{if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;}};
-let bouton,panneau;
-const fermer=()=>{panneau?.remove();panneau=null;bouton?.setAttribute('aria-expanded','false')};
-const placer=()=>{const r=bouton.getBoundingClientRect();panneau.style.top=(r.bottom+8)+'px';panneau.style.left=Math.max(8,Math.min(innerWidth-panneau.offsetWidth-8,r.left+r.width/2-panneau.offsetWidth/2))+'px';};
-const ouvrir=()=>{panneau=document.createElement('div');panneau.className='lg-bourse';panneau.setAttribute('role','dialog');panneau.setAttribute('aria-label','Mes cristaux');poser(panneau,lignes());document.body.append(panneau);placer();bouton.setAttribute('aria-expanded','true');};
-document.addEventListener('click',e=>{if(panneau&&!panneau.contains(e.target)&&!bouton.contains(e.target))fermer()},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
-addEventListener('hashchange',fermer);
-const bourse=()=>{const p=document.querySelector('.topbar>.profile');
- if(p&&(!bouton||!bouton.isConnected)){fermer();bouton=document.createElement('button');bouton.type='button';bouton.className='cr-wallet';bouton.title='Mes cristaux';bouton.setAttribute('aria-label','Mes cristaux');bouton.setAttribute('aria-expanded','false');bouton.innerHTML='<img data-fixe alt="" src="'+GRIS+'">';bouton.onclick=()=>panneau?fermer():ouvrir();p.before(bouton);}
- if(panneau){poser(panneau,lignes());placer();}
- for(const c of document.querySelectorAll('.legend-cat-card')){const k={team:'cr',waifu:'crb',transfo:'crv'}[c.dataset.legendCat],n=c.querySelector('.ca-name');if(!k||!n)continue;let x=n.querySelector('.lg-solde');if(!x){x=document.createElement('span');x.className='lg-solde';n.append(x);}poser(x,img(k)+'<i>'+solde(k)+'</i>');}
- for(const g of document.querySelectorAll('.ca-gain,.cv-tile-gain,.cv-poster-gain')){let t=g.querySelector('.lg-trio');if(!t){if(!/cristaux rouges/i.test(g.textContent))continue;t=document.createElement('span');t.className='lg-trio';g.firstElementChild?.classList.add('lg-titre');g.classList.add('lg-avec');g.append(t);}poser(t,lignes());}};
-setInterval(()=>{try{bourse()}catch(e){}},300);
-setInterval(()=>{try{peindre()}catch(e){}},300);
-/* repeint avant même l'affichage : pas d'éclair rouge en changeant de section */
-for(const u of Object.values(ICONES)){const i=new Image();i.src=u;i.decode?.().catch(()=>{})}
-let prevu=false;new MutationObserver(()=>{if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;try{peindre()}catch(e){}})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src']});
-const dit=notify;notify=function(t,...a){try{if(typeof t==='string')t=dire(t,cle())}catch(e){}return dit.call(this,t,...a)};
-})();</script><style id="lg-tuiles-css">html body .ca-gain.lg-avec>:not([class]){display:none!important}section.ca:has(.lg-trio){height:auto!important;min-height:100dvh}.ca-grid:has(.lg-trio){min-height:500px!important;grid-template-rows:auto minmax(470px,1fr)!important}.ca-gain.lg-avec{display:grid!important;gap:4px}.lg-duo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%}.lg-duo>span{display:grid;gap:2px;text-align:left}.lg-duo>span+span{text-align:right}
+<style id="lg-origin-seul-css">
+html body #viewRoot .nly-orb.is-booster:not(.is-module),html body>#lgSolde#lgSolde,.cr-wallet,.lg-solde,.lg-trio{display:none!important}
+html:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z) body>#lgChoix>:is(.fleche,.voisin){display:none!important}
+</style><script id="lg-origin-seul">
+/* Un seul booster, Origin : les cartes Éveil y tombent, et les cristaux deviennent des boosters (1 cristal = 1 booster). */
+(()=>{
+const tirer=drawBooster;
+drawBooster=function(pool,weights,offer){
+ const t=tirer.apply(this,arguments);
+ if(offer?.id!=='multivers')return t;
+ const p=1-Math.pow(1-(window.legendTauxPlus?.eveil??.05)/100,1/5);
+ t.forEach((c,i)=>{if(['Rare','Légendaire'].includes(c?.rarity)&&Math.random()<p){const e=window.legendBossHasard?.('transfo');if(e?.image)t[i]=e}});
+ return t;
+};
+/* tout ce qui rapporte des cristaux (boss, quêtes, passe…) passe par ces trois soldes : ils sont convertis aussitôt gagnés */
+function convertir(){
+ const nl=typeof state!=='undefined'&&state.story?.eco?.nl;if(!nl)return;
+ let n=0;for(const k of ['cr','crb','crv']){const v=Math.floor(Number(nl[k])||0);if(v>0){n+=v;nl[k]=0}}
+ if(!n)return;
+ state.freeBoosters=Math.min(999999,(Number(state.freeBoosters)||0)+n);
+ save();try{updateStats();updateFreeBoosterNav()}catch(e){}
+ try{notify('+'+n.toLocaleString('fr-FR')+' booster'+(n>1?'s':'')+' Origin')}catch(e){}
+}
+setInterval(()=>{try{convertir()}catch(e){console.warn('[origin]',e)}},500);
+/* les textes et les icônes parlent de boosters */
+const dire=t=>t
+ .replace(/(\d[\d\s]*?)(\s+)cristaux de chaque couleur/gi,(m,n,e)=>(3*Number(n.replace(/\s/g,''))).toLocaleString('fr-FR')+e+'boosters')
+ .replace(/premier cristal/gi,'Premier booster')
+ .replace(/cristaux(\s+(rouges?|bleus?|verts?))?(\s+de Noël)?/gi,'boosters');
+const SACHET='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='#ffb020' d='M6 2l2 1.5L10 2l2 1.5L14 2l2 1.5L18 2v20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 22z'/><path fill='#fff6d0' d='M12 7l1.5 3.3 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5L7 10.700l3.500-.4z'/></svg>");
+const icone=i=>{const v=i.getAttribute('src');if(v&&v!==SACHET&&(v===window.legendCristal||i.parentElement?.classList.contains('nl-flake')))i.setAttribute('src',SACHET)};
+const texte=n=>{const v=n.nodeValue;if(!v||!/crista/i.test(v)||/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName))return;const d=dire(v);if(d!==v)n.nodeValue=d};
+const passer=n=>{
+ if(n.nodeType===3)return texte(n);
+ if(n.nodeType!==1)return;
+ if(n.nodeName==='IMG')icone(n);else n.querySelectorAll('img').forEach(icone);
+ const m=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=m.nextNode()))texte(t);
+};
+new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')texte(m.target);else if(m.type==='attributes')icone(m.target);else m.addedNodes.forEach(passer)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src']});
+passer(document.body);
+const dit=notify;notify=function(t,...a){return dit.call(this,typeof t==='string'?dire(t):t,...a)};
+})();
+</script><style id="lg-tuiles-css">html body .ca-gain.lg-avec>:not([class]){display:none!important}section.ca:has(.lg-trio){height:auto!important;min-height:100dvh}.ca-grid:has(.lg-trio){min-height:500px!important;grid-template-rows:auto minmax(470px,1fr)!important}.ca-gain.lg-avec{display:grid!important;gap:4px}.lg-duo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%}.lg-duo>span{display:grid;gap:2px;text-align:left}.lg-duo>span+span{text-align:right}
 .lg-infos{display:grid;gap:4px;width:100%}.lg-info{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;background:#ffffff12;border-left:3px solid var(--c,#ff4d6d);font:700 13px/1.2 Outfit,system-ui,sans-serif;color:#fff;text-transform:none;letter-spacing:0}.lg-info b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.lg-info.pret b{color:#7dffa8}
 .lg-gros{font:900 26px/1.05 Outfit,system-ui,sans-serif;color:#fff}.lg-petit{font:600 12px/1.3 Outfit,system-ui,sans-serif;opacity:.75}</style><script id="lg-tuiles-js">(()=>{
 const poser=(el,html)=>{if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;}};
@@ -59198,7 +59202,7 @@ function donner(lot){
  if(lot.b)state.questBoosters=Math.min(9999,(Number(state.questBoosters)||0)+lot.b);
  const n=noelState();for(const [k,c] of [['r','cr'],['u','crb'],['v','crv']])if(lot[k])n[c]=Math.min(999999,(Number(n[c])||0)+lot[k]);
 }
-const phrase=l=>[l.f&&'+'+l.f.toLocaleString('fr-FR')+' flammes',l.b&&'+'+l.b+' booster'+(l.b>1?'s':''),l.r&&'+'+l.r+' rouges',l.u&&'+'+l.u+' bleus',l.v&&'+'+l.v+' verts'].filter(Boolean).join(' · ');
+const phrase=l=>[l.f&&'+'+l.f.toLocaleString('fr-FR')+' flammes',l.b&&'+'+l.b+' booster'+(l.b>1?'s':''),(l.r||l.u||l.v)&&'+'+((l.r||0)+(l.u||0)+(l.v||0))+' boosters'].filter(Boolean).join(' · ');
 const ajouter=(a,l)=>{for(const k in l)a[k]=(a[k]||0)+l[k];return a};
 function fini(total){save();try{updateStats()}catch{}if(Object.keys(total).length)try{notify(phrase(total))}catch{}sale=true;peindre(true)}
 function prendre(ids){
@@ -61154,7 +61158,7 @@ globalThis.lgDechire={jouer,arreter:()=>{if(courant){courant.fini=true;nettoyer(
 </script>
 <script id="lg-eventail-js">
 (()=>{
-const LOTS=[['normal','Origin'],['team','Clan'],['waifu','Waifu'],['transfo','Éveil'],['prestige','Prestige']],CLE='lg-sachets-3d-v9';
+const LOTS=[['normal','Origin'],['prestige','Prestige']],CLE='lg-sachets-3d-v9';
 let images={};try{for(const v of [1,2,3,4,5,6,7,8])localStorage.removeItem('lg-sachets-3d-v'+v);images=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
 /* seul le sachet Prism est à rephotographier (ses couleurs ont changé) : les autres photos restent */
 if(images.teinte!=='vert-bleu'){delete images.mystere;images.teinte='vert-bleu'}
@@ -61458,7 +61462,7 @@ function ligneEV(){
  const fr=(v,d)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
  const li=document.createElement('li');li.className='lg-ev';
  li.style.setProperty('--r','linear-gradient(135deg,#f3e8ff 0%,#c084fc 45%,#9333ea 100%)');li.style.setProperty('--w',(Math.sqrt(b)*100).toFixed(1)+'%');
- li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Boosters event uniquement</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
+ li.innerHTML='<b>EV</b><span class="nlsb-bar"><small><em>Cartes Éveil</em></small><i></i></span><strong>'+fr(b*100,b<.01?3:1)+'<small>%</small><span class="lg-un">1 tous les '+fr(Math.round(1/(5*p)),0)+' boosters</span></strong>';
  const nv=[...ul.children].find(x=>x.querySelector(':scope>b')?.textContent.trim()==='NV');
  if(nv)nv.before(li);else ul.append(li);
 }
@@ -61922,6 +61926,8 @@ const hasard=l=>l[Math.floor(Math.random()*l.length)];
 const tirerCode=force=>{let r=force||0;if(!r){let x=Math.random();for(const [n,,,p] of RAR){x-=p;if(x<0){r=n;break}}r=r||3}return hasard(CODES[r])};
 const lire=()=>{try{return JSON.parse(localStorage.getItem(CLE))||{}}catch{return {}}};
 const cle=c=>c.catalogKey||c.name+'|'+c.series;
+/* seules les cartes LR, Nova, Éveil et secrètes peuvent être shiny */
+const peutShiny=c=>!!c&&(['Secret','Nova','Transcendant'].includes(c.rarity)||!!window.legendEstEveil?.(c));
 const fr=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:5});
 /* des dégradés en image : la direction artistique bleue du site ne les recolore pas */
 const svg=cols=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 8" preserveAspectRatio="none"><linearGradient id="a">'+cols.map((c,i)=>'<stop offset="'+(cols.length>1?i/(cols.length-1):0)+'" stop-color="'+c+'"/>').join('')+'</linearGradient><rect width="60" height="8" fill="url(#a)"/></svg>')+'")';
@@ -62107,7 +62113,7 @@ function tirerPour(ids,serveur){
  let tout=null;const noms=[];
  ids.forEach((id,i)=>{
   if(Math.random()>=CHANCE)return;
-  const c=cardById(id);if(!c?.image)return;
+  const c=cardById(id);if(!c?.image||!peutShiny(c))return;
   const code=tirerCode();tout??=lire();const k=cle(c);tout[k]??={};tout[k][code]=(tout[k][code]||0)+1;
   tirage.set(i,{url:c.image,code});noms.push(c.name+' ('+infos(code).nom+')');
  });
@@ -62124,8 +62130,9 @@ dialog.addEventListener('close',()=>{if(dialog.open)return;tirage.clear();dialog
 /* booster test : cinq shiny d'un coup, rien n'est gardé */
 function tester(){
  if(dialog.open)return;
- const offre=getBoosterDefinition('multivers'),tirees=drawBooster(boosterPool('multivers'),offre.weights,offre);
- if(tirees.length<5||!tirees.every(Boolean)){notify('Les cartes ne sont pas encore chargées.');return}
+ const reserve=boosterPool('multivers').filter(c=>peutShiny(c)&&c.image),tirees=[];
+ while(tirees.length<5&&reserve.length)tirees.push(reserve.splice(Math.floor(Math.random()*reserve.length),1)[0]);
+ if(tirees.length<5){notify('Les cartes ne sont pas encore chargées.');return}
  if(menu){menu.hidden=true;document.getElementById('legendTestOpen')?.setAttribute('aria-expanded','false')}
  dialog.classList.add('legend-test-pack');dialog.classList.remove('legend-godpack');
  if(typeof preloadCardArt==='function')preloadCardArt(tirees);
@@ -62143,7 +62150,7 @@ if(menu){const b=document.createElement('button');b.type='button';b.style.setPro
 /* ---- les cartes gardées, la carte en grand, la fenêtre de tous les shiny ---- */
 function miennes(){
  const parCle=new Map(cards.map(c=>[cle(c),c])),l=[];
- for(const [k,codes] of Object.entries(lire())){const c=parCle.get(k);if(!c)continue;
+ for(const [k,codes] of Object.entries(lire())){const c=parCle.get(k);if(!c||!peutShiny(c))continue;
   for(const [code,n] of Object.entries(codes)){const x=infos(code);if(x&&n>0)l.push({c,code,n,x})}}
  return l;
 }
@@ -62180,7 +62187,7 @@ function apercu(){
  let d=document.getElementById('lgShinyApercu');
  if(!d){d=document.createElement('dialog');d.id='lgShinyApercu';document.body.append(d)}
  const total=CODES[1].length+CODES[2].length+CODES[3].length,onglets=[[0,'Toutes',total],...RAR.map(r=>[r[0],r[1],CODES[r[0]].length]),[9,'Obtenues',new Set(miennes().map(p=>p.code)).size]];
- d.innerHTML='<div class="lg-gal-haut"><div class="lg-gal-titre"><i lang="ja" aria-hidden="true">色</i><div><h2>Cartes Shiny <span class="lg-sh-arc">SH</span></h2><p>色違い · 0,05 % sur chaque carte de chaque booster · survole pour voir la carte basculer, clique pour l’agrandir</p></div><button type="button" class="lg-gal-fermer" aria-label="Fermer">✕</button></div>'
+ d.innerHTML='<div class="lg-gal-haut"><div class="lg-gal-titre"><i lang="ja" aria-hidden="true">色</i><div><h2>Cartes Shiny <span class="lg-sh-arc">SH</span></h2><p>色違い · 0,05 % sur chaque carte LR, Nova, Éveil ou secrète · survole pour voir la carte basculer, clique pour l’agrandir</p></div><button type="button" class="lg-gal-fermer" aria-label="Fermer">✕</button></div>'
   +'<div class="lg-gal-outils"><div class="lg-gal-onglets" role="group" aria-label="Rareté">'+onglets.map(([v,n,k])=>'<button type="button" data-filtre="'+v+'">'+n+'<small>'+k+'</small></button>').join('')+'</div>'
   +'<input type="search" placeholder="Chercher une couleur…" aria-label="Chercher une couleur">'
   +'<div class="lg-gal-tailles" role="group" aria-label="Taille des cartes">'+[['s','Petites'],['m','Moyennes'],['g','Grandes']].map(([v,n])=>'<button type="button" data-taille="'+v+'">'+n+'</button>').join('')+'</div>'
@@ -62230,7 +62237,7 @@ function apercu(){
    }
    sec.append(zone);sections.push(sec);
   }
-  if(!sections.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent=GAL.filtre===9?'Tu n’as pas encore de shiny. Chaque carte de chaque booster a sa chance.':'Aucune couleur ne porte ce nom.';sections.push(v)}
+  if(!sections.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent=GAL.filtre===9?'Tu n’as pas encore de shiny. Seules les cartes LR, Nova, Éveil et secrètes peuvent l’être.':'Aucune couleur ne porte ce nom.';sections.push(v)}
   corps.replaceChildren(...sections);animer();
  };
  d.querySelector('.lg-gal-fermer').onclick=()=>d.close();
@@ -62253,7 +62260,7 @@ function grille(){
  const boite=document.createElement('div');boite.className='lg-shbox';
  const tout=document.createElement('button');tout.type='button';tout.className='lg-prism-plus';tout.textContent='✦ Voir tous les shiny';tout.onclick=e=>{e.stopPropagation();apercu()};
  boite.append(tout);
- if(!l.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent='Aucune carte shiny ici pour le moment. Chaque carte de chaque booster a 0,05 % de chance de l’être.';boite.append(v)}
+ if(!l.length){const v=document.createElement('p');v.className='lg-prism-vide';v.textContent='Aucune carte shiny ici pour le moment. Chaque carte LR, Nova, Éveil ou secrète a 0,05 % de chance de l’être.';boite.append(v)}
  else{
   const zone=document.createElement('div');zone.className='lg-prism-grille';
   l.slice(0,montre).forEach((p,i)=>{const b=document.createElement('button'),nom=document.createElement('small');b.type='button';b.className='lg-prism-tuile';b.title=p.c.name;
@@ -62284,7 +62291,7 @@ function taux(){
  if(!a||a.querySelector(':scope>.lg-case-shiny'))return;
  const d=document.createElement('div');d.className='lg-case-shiny';d.setAttribute('role','button');d.tabIndex=0;
  d.onclick=()=>apercu();d.onkeydown=e=>{if(e.key==='Enter')apercu()};
- d.innerHTML='<p><span class="lg-sh-arc">SH</span><b>Shiny<small>'+fr(CHANCE*100)+' % par carte · 1 sur '+fr(1/CHANCE)+'</small></b><em>voir les shiny ›</em></p><div class="lg-sh-cases">'+RAR.map(([n,nom,col,part,quoi])=>'<div><span data-lgr="'+n+'">'+nom+'</span><strong>'+Math.round(part*100)+' %</strong><small>'+quoi+'</small></div>').join('')+'</div>';
+ d.innerHTML='<p><span class="lg-sh-arc">SH</span><b>Shiny<small>'+fr(CHANCE*100)+' % par carte LR, Nova, Éveil ou secrète</small></b><em>voir les shiny ›</em></p><div class="lg-sh-cases">'+RAR.map(([n,nom,col,part,quoi])=>'<div><span data-lgr="'+n+'">'+nom+'</span><strong>'+Math.round(part*100)+' %</strong><small>'+quoi+'</small></div>').join('')+'</div>';
  a.append(d);
 }
 setInterval(()=>{if(!document.hidden)try{taux();onglet()}catch(e){console.warn('[shiny]',e)}},300);
