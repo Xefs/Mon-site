@@ -42404,7 +42404,7 @@ html body #packDialog.legend-test-pack::after{content:"BOOSTER TEST · RIEN N'ES
 <script id="legend-booster-test">
 (()=>{
 const open=document.getElementById('legendTestOpen'),menu=document.getElementById('legendTestMenu'),dialog=document.getElementById('packDialog');
-const choices=[['R','Rare','#79b8ff','5 cartes R'],['SSR','Légendaire','#f5ce65','4 R + 1 SSR'],['LR','Secret','#ff414e','4 R + 1 LR'],['NV','Nova','#39ff83','4 R + 1 Nova'],['SC','Transcendant','#ffffff','4 R + 1 secrète'],['Toutes','mix','#b79af6','R, SSR, LR, SC'],['ÉVEIL','eveil','#ffc24d','4 R + 1 Éveil'],['Test Bleach','bleach','#2fe37a','5 Nova de Bleach']];
+const choices=[['R','Rare','#79b8ff','5 cartes R'],['SSR','Légendaire','#f5ce65','4 R + 1 SSR'],['LR','Secret','#ff414e','4 R + 1 LR'],['NV','Nova','#39ff83','4 R + 1 Nova'],['ÉVEIL','eveil','#ffc24d','4 R + 1 Éveil'],['SC','Transcendant','#ffffff','4 R + 1 secrète'],['Toutes','mix','#b79af6','R, SSR, LR, SC']];
 const pick=(rarity,used)=>{const pool=cards.filter(c=>(rarity==='eveil'?c.rarity==='Secret'&&window.legendEstEveil?.(c):c.rarity===rarity&&!c.legendEvent)&&c.image&&!c.retired&&!used.has(c.id)&&(rarity==='eveil'||!window.legendHorsBooster?.(c)));const c=pool[Math.floor(Math.random()*pool.length)];if(c)used.add(c.id);return c;};
 function run(target){
  if(dialog.open)return;
@@ -42423,11 +42423,6 @@ function run(target){
  showDialog('packDialog');
 }
 for(const [label,rarity,color,detail] of choices){const b=document.createElement('button');b.type='button';b.style.setProperty('--c',color);b.innerHTML='<span></span><small></small>';b.firstChild.textContent=label;b.lastChild.textContent=detail;b.onclick=()=>run(rarity);menu.append(b);}
-{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#b184ff');b.innerHTML='<span>Pack secret</span><small>cinématique des SBC</small>';
- b.onclick=()=>{const l=cards.filter(c=>c.legendSecret&&c.videoUrl&&c.image&&!c.retired);if(!l.length||!window.legendCineSecrete){notify('Les cartes ne sont pas encore chargées.');return;}
-  const c=l[Math.floor(Math.random()*l.length)];menu.hidden=true;open.setAttribute('aria-expanded','false');if(typeof preloadCardArt==='function')preloadCardArt([c]);
-  window.legendCineSecrete(c,'<span class="sbc-mini lg-cf collectible-card portrait-card anime-card-frame shiny-v">'+cardFrontHTML(c)+'</span>',null,true);};
- menu.append(b);}
 open.onclick=()=>{menu.hidden=!menu.hidden;open.setAttribute('aria-expanded',String(!menu.hidden));};
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.classList.remove('legend-test-pack','legend-test-bleach');});
 if(typeof updatePackReviewLabels==='function'){const base=updatePackReviewLabels;updatePackReviewLabels=function(...a){const r=base.apply(this,a);if(dialog.classList.contains('legend-test-pack')&&packFlow.phase==='summary')$('revealHint').textContent='Booster test : rien n’est ajouté à ta collection.';return r;};}
